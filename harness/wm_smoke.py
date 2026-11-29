@@ -1,0 +1,19 @@
+"""Runs harness/wm_smoke.lua (the whole widget under a fake Ethos) with a real Lua.
+
+    pip3 install lupa
+    python3 harness/wm_smoke.py
+"""
+import os
+import sys
+
+import lupa
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(os.path.join(ROOT, "Wingman"))
+lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+test = open(os.path.join(ROOT, "harness", "wm_smoke.lua"), encoding="utf-8").read()
+try:
+    lua.execute(test)
+except lupa.LuaError as e:
+    print(e)
+    sys.exit(1)

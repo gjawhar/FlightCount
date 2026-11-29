@@ -1,0 +1,195 @@
+
+
+   21.3 ==== WMProbe v2 boot 2026-11-16 21:37:02 base=SCRIPTS:/WMProbe/
+   21.3 getVersion ok=true -> {board=X20RS,lcdHeight=480,lcdWidth=800,major=1,minor=6,revision=6,serial=3658346A3233,simulation=false,suffix=,version=1.6.6}
+   21.3 getMemoryUsage ok=true -> {luaBitmapsRamAvailable=2571104,luaRamAvailable=1584009,mainStackAvailable=0,ramAvailable=5289568}
+   21.4 model ok=true -> SKYWING 88 | FAVORITES/skywing 88.bin
+   21.5 system: compile emergency exit getAudioVoice getLocale getMemoryUsage getSource getStickMode getVersion isSensorDiscoverActive killEvents listFiles playFile playHaptic playNumber playText playTone registerCrossfireModule registerDeviceConfig registerElrsModule registerGhostModule registerLayout registerMultimoduleProtocol registerSource registerSystemTool registerTask registerWidget resetBacklightTimeout voltageRange
+   21.5 form: addBitmapField addBooleanField addButton addChoiceField addColorField addExpansionPanel addFileField addLine addNumberField addPot addRadioHardware addSensorField addSliderField addSourceField addStaticText addStick addSwitch addSwitchField addTextButton addTextField addTrim clear create getFieldSlots height invalidate openDialog openProgressDialog
+   21.6 model: bitmap createCurve createSensor createTimer dirty getChannel getCurve getModule getTimer id name path resetFlight
+   21.6 lcd: GREY RGB color darkMode drawAnnulusSector drawBitmap drawCircle drawFilledCircle drawFilledRectangle drawFilledTriangle drawLine drawMask drawNumber drawPoint drawRectangle drawText drawTriangle font getTextSize getWindowSize hasFocus invalidate isVisible loadBitmap loadFont loadMask pen resetFocusTimeout setClipping setWindowTitle themeColor
+   21.8 EVT: EVT_CLOSE=3 EVT_KEY=0 EVT_OPEN=4 EVT_SHUTDOWN=2 EVT_TOUCH=1
+   22.0 KEY: KEY_DISP=4 KEY_DISP_BREAK=36 KEY_DISP_FIRST=100 KEY_DISP_LONG=132 KEY_DISP_REPEAT=68 KEY_DOWN=3 KEY_DOWN_BREAK=35 KEY_DOWN_FIRST=99 KEY_DOWN_LONG=131 KEY_DOWN_REPEAT=67 KEY_ENTER=1 KEY_ENTER_BREAK=33 KEY_ENTER_FIRST=97 KEY_ENTER_LONG=129 KEY_ENTER_REPEAT=65 KEY_EXIT_BREAK=35 KEY_EXIT_FIRST=99 KEY_EXIT_LONG=131 KEY_LEFT=5 KEY_LEFT_BREAK=37 KEY_LEFT_FIRST=101 KEY_LEFT_LONG=133 KEY_LEFT_REPEAT=69 KEY_MDL=2 KEY_MDL_BREAK=34 KEY_MDL_FIRST=98 KEY_MDL_LONG=130 KEY_MDL_REPEAT=66 KEY_MODEL_BREAK=34 KEY_MODEL_FIRST=98 KEY_MODEL_LONG=130 KEY_PAGE=0 KEY_PAGE_BREAK=32 KEY_PAGE_DOWN=32 KEY_PAGE_FIRST=96 KEY_PAGE_LONG=128 KEY_PAGE_NEXT=32 KEY_PAGE_PREVIOUS=128 KEY_PAGE_REPEAT=64 KEY_PAGE_UP=128 KEY_RIGHT=4 KEY_RIGHT_BREAK=36 KEY_RIGHT_FIRST=100 KEY_RIGHT_LONG=132 KEY_RIGHT_REPEAT=68 KEY_ROTARY_LEFT=4099 KEY_ROTARY_RIGHT=4100 KEY_RTN=3 KEY_RTN_BREAK=35 KEY_RTN_FIRST=99 KEY_RTN_LONG=131 KEY_RTN_REPEAT=67 KEY_SYS=5 KEY_SYSTEM_BREAK=37 KEY_SYSTEM_FIRST=101 KEY_SYSTEM_LONG=133 KEY_SYS_BREAK=37 KEY_SYS_FIRST=101 KEY_SYS_LONG=133 KEY_SYS_REPEAT=69 KEY_UP=2 KEY_UP_BREAK=34 KEY_UP_FIRST=98 KEY_UP_LONG=130 KEY_UP_REPEAT=66
+   22.1 TOUCH: TOUCH_END=16641 TOUCH_MOVE=16642 TOUCH_START=16640
+   22.3 CATEGORY: CATEGORY_ALWAYS_ON CATEGORY_ANALOG CATEGORY_CHANNEL CATEGORY_FLIGHT CATEGORY_FLIGHT_VALUE CATEGORY_FUNCTION_SWITCH CATEGORY_GYRO CATEGORY_GYRO_SWITCH CATEGORY_LOGIC_SWITCH CATEGORY_NONE CATEGORY_SWITCH CATEGORY_SWITCH_POSITION CATEGORY_SYSTEM CATEGORY_SYSTEM_EVENT CATEGORY_TELEMETRY_SENSOR CATEGORY_TIMER CATEGORY_TRAINER CATEGORY_TRIM CATEGORY_TRIM_POSITION
+   22.3 units: VOLT=2 FAHRENHEIT=22 CELSIUS=21 RPM=39 TELEMETRY_ACTIVE=3 TEXT_LEFT=0
+   22.4 clock os.clock=22.366 os.time=1794865023 distinct=15 minStep=0.001
+   22.5 analogs 0:Rudder=-2.0 1:Elevator=0.0 2:Throttle=-1023.0 3:Aileron=1.0 4:Pot1=-1.0 5:Pot2=-2.0 6:Ext1=-73.0 7:Ext2=-26.0 8:Pot3=1024.0 9:Slider left=-188.0 10:Slider right=4.0 11:---=0.0
+   22.5 system.getSources not available; trying names
+   22.6 sensor name=RxBatt str=--- val=nil unit=2 dec=2 age=-1 appId=61700 state=false
+   22.6 sensor name=RSSI 2.4G str=--- val=nil unit=29 dec=0 age=-1 appId=61697 state=false
+   22.7 sensor name=RSSI 900M str=--- val=nil unit=29 dec=0 age=-1 appId=61697 state=false
+   22.7 sensor name=VFR 2.4G str=--- val=nil unit=23 dec=0 age=-1 appId=61456 state=false
+   22.7 sensor name=VFR 900M str=--- val=nil unit=23 dec=0 age=-1 appId=61456 state=false
+   22.8 sensor name=Rx VFR str=--- val=nil unit=23 dec=0 age=-1 appId=61457 state=false
+   22.8 sensor name=ENGINE RPM str=--- val=nil unit=39 dec=0 age=-1 appId=3504 state=false
+   22.8 sensor name=LEFT TEMP str=--- val=nil unit=22 dec=0 age=-1 appId=3536 state=false
+   22.9 sensor name=RIGHT TEMP str=--- val=nil unit=22 dec=0 age=-1 appId=3568 state=false
+   22.9 sensor name=ADC2 str=--- val=nil unit=2 dec=2 age=-1 appId=61699 state=false
+   22.9 sensors found by name: 10 of 15
+   23.0 trace check ok=true -> previous trace.csv bytes=12 last line='21.41,1,0,0'
+   23.3 task registered=true (enable it under Model > Lua)
+   23.3 boot dump done
+   29.7 write: ign=nil src=nil sensor=nil
+   31.4 tick wWake=223 wPaint=0 tWake=14 vis=false focus=false luaFree=1554k tel=false stick=1459 append n=5 avg=10.4ms max=14.0ms fail=0
+   31.5 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+   40.8 write: ign=nil src=nil sensor=nil
+   41.4 tick wWake=225 wPaint=0 tWake=225 vis=false focus=false luaFree=1551k tel=false stick=2976 append n=5 avg=11.4ms max=12.0ms fail=0
+   41.5 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+   51.5 tick wWake=217 wPaint=15 tWake=217 vis=true focus=false luaFree=1556k tel=false stick=3030 append n=5 avg=10.6ms max=13.0ms fail=0
+   51.5 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+   61.5 tick wWake=216 wPaint=19 tWake=216 vis=true focus=false luaFree=1547k tel=false stick=2951 append n=5 avg=10.8ms max=12.0ms fail=0
+   61.5 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+   71.5 tick wWake=212 wPaint=19 tWake=212 vis=true focus=false luaFree=1555k tel=false stick=2886 append n=5 avg=11.6ms max=14.0ms fail=0
+   71.5 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+   81.5 tick wWake=215 wPaint=19 tWake=215 vis=true focus=false luaFree=1546k tel=false stick=2926 append n=5 avg=10.6ms max=12.0ms fail=0
+   81.5 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+   91.5 tick wWake=212 wPaint=19 tWake=213 vis=true focus=false luaFree=1555k tel=false stick=3133 append n=5 avg=10.8ms max=12.0ms fail=0
+   91.5 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+   94.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=129 y=47
+   94.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=129 y=47
+   95.0 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=129 y=47
+   95.0 button 'Speak' via touch
+   95.0 playNumber 7.2 V ok=true -> nil
+   95.0 playNumber 385 F ok=true -> nil
+   95.0 playNumber 7.1 V (queue test) ok=true -> nil
+  101.6 tick wWake=202 wPaint=20 tWake=201 vis=true focus=false luaFree=1547k tel=false stick=2789 append n=5 avg=10.0ms max=12.0ms fail=0
+  101.6 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  111.6 tick wWake=216 wPaint=19 tWake=217 vis=true focus=false luaFree=1551k tel=false stick=2994 append n=5 avg=10.4ms max=12.0ms fail=0
+  111.6 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  121.6 tick wWake=218 wPaint=19 tWake=217 vis=true focus=false luaFree=1546k tel=false stick=3338 append n=5 avg=11.8ms max=14.0ms fail=0
+  121.6 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  123.9 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=330 y=34
+  123.9 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=330 y=34
+  124.2 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=330 y=34
+  124.2 button 'Tone + buzz' via touch
+  124.2 playTone ok=true -> nil
+  124.2 playHaptic pattern ok=true -> nil
+  126.1 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=324 y=49
+  126.1 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=324 y=49
+  126.5 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=324 y=49
+  126.5 button 'Tone + buzz' via touch
+  126.5 playTone ok=true -> nil
+  126.5 playHaptic pattern ok=true -> nil
+  131.6 tick wWake=209 wPaint=21 tWake=210 vis=true focus=false luaFree=1549k tel=false stick=3189 append n=5 avg=10.8ms max=12.0ms fail=0
+  131.6 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  141.7 tick wWake=219 wPaint=19 tWake=218 vis=true focus=false luaFree=1558k tel=false stick=3388 append n=5 avg=11.0ms max=12.0ms fail=0
+  141.7 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  148.9 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=687 y=41
+  149.0 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=687 y=41
+  149.2 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=687 y=41
+  149.2 button 'Dialog 15 s' via touch
+  149.2 widget dialog armed: go to another screen
+  151.7 tick wWake=212 wPaint=18 tWake=212 vis=false focus=false luaFree=1550k tel=false stick=3417 append n=5 avg=11.6ms max=14.0ms fail=0
+  151.7 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  161.7 tick wWake=231 wPaint=0 tWake=231 vis=false focus=false luaFree=1551k tel=false stick=3191 append n=5 avg=12.0ms max=12.0ms fail=0
+  161.7 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  164.2 openDialog[widget wakeup] table form ok=true Dialog: 0xd0261b08
+  164.3 system.toast not available
+  166.2 dialog[widget wakeup] pressed: Dismiss permanently
+  171.7 tick wWake=226 wPaint=0 tWake=226 vis=false focus=false luaFree=1551k tel=false stick=3524 append n=5 avg=13.2ms max=14.0ms fail=0
+  171.7 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  181.7 tick wWake=236 wPaint=0 tWake=236 vis=false focus=false luaFree=1546k tel=false stick=3422 append n=5 avg=13.0ms max=14.0ms fail=0
+  181.7 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  191.7 tick wWake=234 wPaint=0 tWake=234 vis=false focus=false luaFree=1547k tel=false stick=3238 append n=5 avg=13.0ms max=14.0ms fail=0
+  191.8 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  201.8 tick wWake=234 wPaint=0 tWake=234 vis=false focus=false luaFree=1548k tel=false stick=3216 append n=5 avg=12.6ms max=14.0ms fail=0
+  201.8 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  211.8 tick wWake=233 wPaint=0 tWake=234 vis=false focus=false luaFree=1549k tel=false stick=3723 append n=5 avg=10.6ms max=12.0ms fail=0
+  211.8 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  221.8 tick wWake=235 wPaint=0 tWake=236 vis=false focus=false luaFree=1550k tel=false stick=3414 append n=5 avg=11.4ms max=14.0ms fail=0
+  221.8 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  231.8 tick wWake=235 wPaint=1 tWake=235 vis=false focus=false luaFree=1544k tel=false stick=3304 append n=5 avg=10.6ms max=12.0ms fail=0
+  231.8 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  233.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=498 y=73
+  233.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=498 y=73
+  234.0 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=498 y=73
+  234.0 button 'Line test' via touch
+  234.1 line test: 360 segments in 64.00 ms
+  241.8 tick wWake=186 wPaint=20 tWake=185 vis=true focus=false luaFree=1546k tel=false stick=2625 append n=5 avg=11.0ms max=12.0ms fail=0
+  241.8 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  248.2 configure form built
+  251.8 tick wWake=202 wPaint=10 tWake=202 vis=false focus=false luaFree=1548k tel=false stick=3068 append n=5 avg=10.0ms max=10.0ms fail=0
+  251.8 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  260.2 ignition switch 'SF↑' state=true
+  261.9 tick wWake=215 wPaint=0 tWake=215 vis=false focus=false luaFree=1550k tel=false stick=3018 append n=5 avg=10.0ms max=12.0ms fail=0
+  261.9 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  270.3 write: ign=SF↑ src=nil sensor=nil
+  271.9 tick wWake=210 wPaint=0 tWake=210 vis=false focus=false luaFree=1543k tel=false stick=3195 append n=5 avg=10.4ms max=12.0ms fail=0
+  271.9 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  281.9 tick wWake=185 wPaint=0 tWake=185 vis=false focus=false luaFree=1547k tel=false stick=2908 append n=5 avg=11.4ms max=12.0ms fail=0
+  281.9 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  291.9 tick wWake=224 wPaint=0 tWake=224 vis=false focus=false luaFree=1548k tel=false stick=3471 append n=5 avg=10.8ms max=12.0ms fail=0
+  291.9 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  301.9 tick wWake=198 wPaint=0 tWake=198 vis=false focus=false luaFree=1553k tel=false stick=3066 append n=4 avg=10.5ms max=12.0ms fail=0
+  301.9 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  311.9 tick wWake=200 wPaint=0 tWake=200 vis=false focus=false luaFree=1545k tel=false stick=3133 append n=5 avg=11.2ms max=13.0ms fail=0
+  311.9 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  321.9 tick wWake=214 wPaint=0 tWake=215 vis=false focus=false luaFree=1546k tel=false stick=3232 append n=5 avg=10.0ms max=10.0ms fail=0
+  322.0 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  324.2 live value in settings form ok=true shown='---' nil
+  332.0 tick wWake=227 wPaint=0 tWake=226 vis=false focus=false luaFree=1547k tel=false stick=3538 append n=5 avg=10.6ms max=12.0ms fail=0
+  332.0 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  334.3 write: ign=SF↑ src=RIGHT TEMP sensor=nil
+  342.0 tick wWake=227 wPaint=0 tWake=227 vis=false focus=false luaFree=1553k tel=false stick=3382 append n=5 avg=10.8ms max=12.0ms fail=0
+  342.0 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  352.0 tick wWake=229 wPaint=0 tWake=229 vis=false focus=false luaFree=1545k tel=false stick=3322 append n=5 avg=10.8ms max=12.0ms fail=0
+  352.0 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  353.6 ignition switch 'SF↑' state=false
+  354.6 ignition switch 'SF↑' state=true
+  355.4 ignition switch 'SF↑' state=false
+  358.0 ignition switch 'SF↑' state=true
+  362.0 tick wWake=217 wPaint=0 tWake=217 vis=false focus=false luaFree=1547k tel=false stick=3047 append n=5 avg=10.0ms max=12.0ms fail=0
+  362.0 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  372.0 tick wWake=226 wPaint=3 tWake=227 vis=false focus=false luaFree=1548k tel=false stick=3190 append n=5 avg=11.6ms max=12.0ms fail=0
+  372.0 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  382.0 tick wWake=238 wPaint=0 tWake=237 vis=false focus=false luaFree=1549k tel=false stick=2924 append n=5 avg=11.2ms max=12.0ms fail=0
+  382.0 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  392.1 tick wWake=239 wPaint=0 tWake=239 vis=false focus=false luaFree=1545k tel=false stick=3605 append n=5 avg=11.8ms max=14.0ms fail=0
+  392.1 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  402.1 tick wWake=238 wPaint=0 tWake=238 vis=false focus=false luaFree=1546k tel=false stick=3400 append n=5 avg=11.2ms max=12.0ms fail=0
+  402.1 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  412.1 tick wWake=237 wPaint=0 tWake=237 vis=false focus=false luaFree=1547k tel=false stick=3341 append n=5 avg=12.2ms max=14.0ms fail=0
+  412.1 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  422.1 tick wWake=238 wPaint=0 tWake=238 vis=false focus=false luaFree=1548k tel=false stick=3410 append n=5 avg=11.6ms max=14.0ms fail=0
+  422.1 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  432.1 tick wWake=238 wPaint=0 tWake=238 vis=false focus=false luaFree=1550k tel=false stick=3471 append n=5 avg=12.4ms max=14.0ms fail=0
+  432.1 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  442.1 tick wWake=238 wPaint=0 tWake=239 vis=false focus=false luaFree=1545k tel=false stick=3167 append n=5 avg=12.4ms max=14.0ms fail=0
+  442.1 rate per 10s (changes/maxAge) RxBatt:0 RSSI 2.4G:0 RSSI 900M:0 VFR 2.4G:0 VFR 900M:0 Rx VFR:0 ENGINE RPM:0 LEFT TEMP:0 RIGHT TEMP:0 ADC2:0
+  445.9 tevt 2 0 0 0
+  446.0 write: ign=SF↑ src=RIGHT TEMP sensor=nil
+    4.2 read: ign=SF↑ src=RIGHT TEMP sensor=nil
+
+    4.4 ==== WMProbe v2 boot 2026-11-16 21:44:16 base=SCRIPTS:/WMProbe/
+    4.4 getVersion ok=true -> {board=X20RS,lcdHeight=480,lcdWidth=800,major=1,minor=6,revision=6,serial=3658346A3233,simulation=false,suffix=,version=1.6.6}
+    4.4 getMemoryUsage ok=true -> {luaBitmapsRamAvailable=2571104,luaRamAvailable=1553237,mainStackAvailable=0,ramAvailable=5289568}
+    4.4 model ok=true -> SKYWING 88 | FAVORITES/skywing 88.bin
+    4.4 ignition switch 'SF↑' state=true
+    4.6 system: compile emergency exit getAudioVoice getLocale getMemoryUsage getSource getStickMode getVersion isSensorDiscoverActive killEvents listFiles playFile playHaptic playNumber playText playTone registerCrossfireModule registerDeviceConfig registerElrsModule registerGhostModule registerLayout registerMultimoduleProtocol registerSource registerSystemTool registerTask registerWidget resetBacklightTimeout voltageRange
+    4.6 form: addBitmapField addBooleanField addButton addChoiceField addColorField addExpansionPanel addFileField addLine addNumberField addPot addRadioHardware addSensorField addSliderField addSourceField addStaticText addStick addSwitch addSwitchField addTextButton addTextField addTrim clear create getFieldSlots height invalidate openDialog openProgressDialog
+    4.8 model: bitmap createCurve createSensor createTimer dirty getChannel getCurve getModule getTimer id name path resetFlight
+    4.8 lcd: GREY RGB color darkMode drawAnnulusSector drawBitmap drawCircle drawFilledCircle drawFilledRectangle drawFilledTriangle drawLine drawMask drawNumber drawPoint drawRectangle drawText drawTriangle font getTextSize getWindowSize hasFocus invalidate isVisible loadBitmap loadFont loadMask pen resetFocusTimeout setClipping setWindowTitle themeColor
+    4.9 EVT: EVT_CLOSE=3 EVT_KEY=0 EVT_OPEN=4 EVT_SHUTDOWN=2 EVT_TOUCH=1
+    5.0 TOUCH: TOUCH_END=16641 TOUCH_MOVE=16642 TOUCH_START=16640
+    5.1 KEY: KEY_DISP=4 KEY_DISP_BREAK=36 KEY_DISP_FIRST=100 KEY_DISP_LONG=132 KEY_DISP_REPEAT=68 KEY_DOWN=3 KEY_DOWN_BREAK=35 KEY_DOWN_FIRST=99 KEY_DOWN_LONG=131 KEY_DOWN_REPEAT=67 KEY_ENTER=1 KEY_ENTER_BREAK=33 KEY_ENTER_FIRST=97 KEY_ENTER_LONG=129 KEY_ENTER_REPEAT=65 KEY_EXIT_BREAK=35 KEY_EXIT_FIRST=99 KEY_EXIT_LONG=131 KEY_LEFT=5 KEY_LEFT_BREAK=37 KEY_LEFT_FIRST=101 KEY_LEFT_LONG=133 KEY_LEFT_REPEAT=69 KEY_MDL=2 KEY_MDL_BREAK=34 KEY_MDL_FIRST=98 KEY_MDL_LONG=130 KEY_MDL_REPEAT=66 KEY_MODEL_BREAK=34 KEY_MODEL_FIRST=98 KEY_MODEL_LONG=130 KEY_PAGE=0 KEY_PAGE_BREAK=32 KEY_PAGE_DOWN=32 KEY_PAGE_FIRST=96 KEY_PAGE_LONG=128 KEY_PAGE_NEXT=32 KEY_PAGE_PREVIOUS=128 KEY_PAGE_REPEAT=64 KEY_PAGE_UP=128 KEY_RIGHT=4 KEY_RIGHT_BREAK=36 KEY_RIGHT_FIRST=100 KEY_RIGHT_LONG=132 KEY_RIGHT_REPEAT=68 KEY_ROTARY_LEFT=4099 KEY_ROTARY_RIGHT=4100 KEY_RTN=3 KEY_RTN_BREAK=35 KEY_RTN_FIRST=99 KEY_RTN_LONG=131 KEY_RTN_REPEAT=67 KEY_SYS=5 KEY_SYSTEM_BREAK=37 KEY_SYSTEM_FIRST=101 KEY_SYSTEM_LONG=133 KEY_SYS_BREAK=37 KEY_SYS_FIRST=101 KEY_SYS_LONG=133 KEY_SYS_REPEAT=69 KEY_UP=2 KEY_UP_BREAK=34 KEY_UP_FIRST=98 KEY_UP_LONG=130 KEY_UP_REPEAT=66
+    5.1 CATEGORY: CATEGORY_ALWAYS_ON CATEGORY_ANALOG CATEGORY_CHANNEL CATEGORY_FLIGHT CATEGORY_FLIGHT_VALUE CATEGORY_FUNCTION_SWITCH CATEGORY_GYRO CATEGORY_GYRO_SWITCH CATEGORY_LOGIC_SWITCH CATEGORY_NONE CATEGORY_SWITCH CATEGORY_SWITCH_POSITION CATEGORY_SYSTEM CATEGORY_SYSTEM_EVENT CATEGORY_TELEMETRY_SENSOR CATEGORY_TIMER CATEGORY_TRAINER CATEGORY_TRIM CATEGORY_TRIM_POSITION
+    5.2 units: VOLT=2 FAHRENHEIT=22 CELSIUS=21 RPM=39 TELEMETRY_ACTIVE=3 TEXT_LEFT=0
+    5.2 clock os.clock=5.163 os.time=1794865457 distinct=11 minStep=0.001
+    5.2 analogs 0:Rudder=-1.0 1:Elevator=4.0 2:Throttle=-1017.0 3:Aileron=1.0 4:Pot1=-1.0 5:Pot2=-3.0 6:Ext1=-56.0 7:Ext2=14.0 8:Pot3=1024.0 9:Slider left=-1.0 10:Slider right=0.0 11:---=0.0
+    5.2 system.getSources not available; trying names
+    5.2 sensor name=RxBatt str=--- val=nil unit=2 dec=2 age=-1 appId=61700 state=false
+    5.3 sensor name=RSSI 2.4G str=--- val=nil unit=29 dec=0 age=-1 appId=61697 state=false
+    5.3 sensor name=RSSI 900M str=--- val=nil unit=29 dec=0 age=-1 appId=61697 state=false
+    5.3 sensor name=VFR 2.4G str=--- val=nil unit=23 dec=0 age=-1 appId=61456 state=false
+    5.3 sensor name=VFR 900M str=--- val=nil unit=23 dec=0 age=-1 appId=61456 state=false
+    5.3 sensor name=Rx VFR str=--- val=nil unit=23 dec=0 age=-1 appId=61457 state=false
+    5.3 sensor name=ENGINE RPM str=--- val=nil unit=39 dec=0 age=-1 appId=3504 state=false
+    5.3 sensor name=LEFT TEMP str=--- val=nil unit=22 dec=0 age=-1 appId=3536 state=false
+    5.3 sensor name=RIGHT TEMP str=--- val=nil unit=22 dec=0 age=-1 appId=3568 state=false
+    5.3 sensor name=ADC2 str=--- val=nil unit=2 dec=2 age=-1 appId=61699 state=false
+    5.4 sensors found by name: 10 of 15
+    5.4 trace check ok=true -> previous trace.csv bytes=3359 last line='4.40,1,0,0'
+    5.5 task registered=true (enable it under Model > Lua)
+    5.5 boot dump done
+   10.2 write: ign=SF↑ src=RIGHT TEMP sensor=nil

@@ -2,7 +2,7 @@
 from the files of a git tag (default: the latest tag), so the ZIP is exactly
 the released code.
 
-    python3 tools/make_zip.py              # latest tag -> ~/Downloads/FlightCount2-v<version>.zip
+    python3 tools/make_zip.py              # latest tag -> ~/Downloads/Wingman-v<version>.zip
     python3 tools/make_zip.py v1.2.3       # a specific tag
     python3 tools/make_zip.py HEAD 1.2.4   # any ref, with an explicit version
 
@@ -24,8 +24,8 @@ import json, os, re, subprocess, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
-FOLDER, KEY, NAME, PREFIX = "FlightCount2", "flcnt20", "Flight Counter 2", "FlightCount2"
-INTRO = "Counts your flights for any kind of model: pick a switch, and a flight is counted when it turns on and stays on. Shows today, this month, this year, a 12-month chart and a lifetime total."
+FOLDER, KEY, NAME, PREFIX = "Wingman", "flcnt20", "Wingman", "Wingman"
+INTRO = "Flight Counter 3. Counts your flights for any kind of model: pick a switch, and a flight is counted when it turns on and stays on. Shows today, this month, this year, a 12-month chart and a lifetime total. Switch on the Wingman assistant for spoken temperature and voltage limits, a live pre-flight screen, and a post-flight report that flags what changed on this plane. Same key and data as Flight Counter 2: nothing is lost on update. Delete the old FlightCount2 folder after installing."
 RELEASES = "https://github.com/gjawhar/FlightCount/releases"
 MANIFEST = "ethos_lua_manifest.json"
 

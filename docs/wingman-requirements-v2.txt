@@ -1,0 +1,218 @@
+# Wingman requirements v2
+·
+This version replaces the first requirements document. It includes every decision from your comments and the facts from the Flight Counter 2.0.1 code summary.
+## What Wingman does
+Wingman is the flight counter with an assistant added: it counts flights as it does today, speaks the value when a hard limit is crossed, and shows a pop-up after the flight when a metric has changed from the plane's own history. It never judges whether a change is good or bad.
+| Job | When | Compared against | How the pilot finds out |
+| Count | Every flight | Nothing | Silent, on the home screen as today |
+| Limits | Engine running or in flight | Fixed thresholds | The current value is spoken and repeated |
+| Changes | After ignition kill | The plane's last 10 flights | Pop-up with vibration and tone |
+
+- Optional: one switch turns every Wingman feature off, leaving only the flight counter. The features are on by default.
+- Same widget: the existing widget key and data folder stay, so settings and flight logs carry over. Only the displayed name changes.
+- Theme: screens follow the Ethos system theme, as the counter does today.
+- Radios: optimized for the X20 and its variants.
+Out of scope: jets, any report off the radio, custom spoken phrases, settings shared across models, a separate day or night setting, and VFR or RSSI limit alerts (Ethos already gives those).
+## What exists today and what is added
+The counter already handles flight start, storage and model identity, so Wingman adds a flight end, telemetry, sound and navigation on top of them.
+| Area | Flight Counter 2.0.1 today | Wingman adds |
+| Flight start | Trigger switch on for the delay; one count per power cycle by default | Nothing. That moment also starts in-flight sampling |
+| Flight end | None | Ignition kill |
+| Telemetry | None read | 1 or 2 cylinder temps, RPM, voltage, and VFR and RSSI for each link band |
+| Screens | One counter screen in five sizes | Flight report, live, metric detail, pop-up |
+| Touch and keys | None | Needed to move between screens |
+| Sound and vibration | None | Spoken values in flight; vibration and tone with the pop-up |
+| Storage | One row per flight in a per-model log, keyed by the model file | A summary per flight and a trace for the last 5 flights, in the same folder under the same model key |
+| Settings | Trigger switch, delay, one count per power cycle, flights before, border, undo, erase | A Wingman section below them |
+
+A flight is whatever the counter counts. With one count per power cycle on, a second flight without a power cycle is not counted, so Wingman does not track it either.
+## How a flight is divided
+A session has four phases, and the phase decides what is sampled, so idle temperatures, shutdown heat soak and power-off zeros never enter the numbers.
+[embed id='.15472' h='c1f74410' caption='session phases · 4 phases, 3 boundaries' ref='node/7460e252-2f4c']
+The flight starts when the counter counts it: the trigger switch has been on for the delay. The flight ends at ignition kill, which is new, because the counter has no flight end today.
+## Screens
+The existing counter screen stays the home screen and five screens are added; only the pop-up and the live screen ever appear on their own. The widget screens are drawn at the real full-page size, 784 by 294. Every number is an invented placeholder.
+### Home
+[embed id='.15921' h='a363e2b1' caption='home screen · existing counter layout plus one status line' ref='node/28358116-a66c']
+Nothing on the counter screen moves. The last flight's result is a small mark beside the last flight time: \"All clear\" in green when nothing changed, or the number of changes in yellow or red. The status line at the bottom is left to the counter's own messages. The home screen is drawn from the code summary, not from a screenshot, so details may differ.
+### Flight report
+[embed id='.16191' h='1d21cf30' caption='flight report · 9 metrics for a 2-cylinder plane' ref='node/c78e34bc-242c']
+The metric list never reorders. Metrics that are switched off are not shown, and a plane still learning shows gray rows. Two cylinders and two link bands make 10 rows, which fit the screen. Low RPM is not tracked. Every screen works with the scroll wheel as well as touch: the wheel moves a highlight between rows or buttons, Enter opens the highlighted item, and the return key goes back. The counter has no touch or key handling today, so this is new.
+### Live
+[embed id='.16475' h='284ff170' caption='live screen · 4 pre-flight tiles' ref='node/75c5a9fd-6041']
+This is the pre-flight check screen. A switch chosen in settings, such as the low idle switch, brings it up. The usual full-throttle RPM sits beside the live RPM. The voltage number is green at 7.6 V or higher, yellow from 7.4 V up to 7.6 V, and red below 7.4 V. Digits are 49 pixels tall at most, the largest built-in font.
+### Post-flight pop-up
+[embed id='.16720' h='cf0ef392' caption='post-flight pop-up · 3 changes, 3 actions' ref='node/31b29c81-f6c4']
+Dismiss closes the dialog for this flight. Dismiss permanently accepts every listed change as the new usual value. Details opens the flight report. Doing nothing counts as Dismiss.
+### Metric detail
+[embed id='.16916' h='56501e47' caption='metric detail · flight timeline and 12-flight trend' ref='node/f9c15537-9148']
+The red stretch of the line is the time spent outside the usual range. The bars underneath show whether the change was sudden or built up over several flights. The detail view shows one metric at a time. With two or more changes, a \"Change 1 of 3\" count and a Next change button show there is more to see; Next change cycles through the changed metrics. Back returns to the flight report, where every changed row is marked.
+### Settings
+[embed id='.17086' h='c02855cc' caption='settings · Wingman section of the Ethos form' ref='node/b5d8e184-2013']
+Sensors are pre-filled from the default Ethos sensor names when those sensors exist on the model. A metric with no matching sensor shows Not set and stays off. Find sensors repeats the pre-fill, for a widget added before sensors were discovered. Each chosen sensor shows its current value in parentheses, so the pilot can confirm it is the right one. Link quality rows follow voltage sag as the form scrolls: one for 2.4G and one for 900M when the receiver has both. Temp1, Temp2 and RPM are placeholder names until the probe lists the real defaults.
+## Status colors
+Every tracked metric shows one of four statuses, and red means a significant change up or down, never a verdict.
+| Status | Meaning | Triggers the pop-up |
+| Green | Within the plane's usual range | No |
+| Yellow | A smaller change, or a tracked sensor that sent no data this flight | Yes |
+| Red | A significant change in either direction, or an in-flight limit was reached | Yes |
+| Gray | Not tracked, or still learning (a new plane's first 5 flights) | No |
+
+The usual range comes from the last 10 flights. A change is flagged only when a value is a new high or a new low: outside the whole range of the last 10 flights by at least the step below. The average is not used. Replaying 88 Skywing flights, this rule would have shown a pop-up on 12 of them (13%), against 63 (71%) for a rule measured from the middle of the range. Nothing in the table below is a target value: each metric's usual value, including the cylinder spread, is learned from the plane's own flights. The steps are only the smallest movement away from that learned value that is worth flagging.
+| Metric | Yellow at least | Red at least | Status |
+| Cylinder max temp | 15°F | 25°F | Decided |
+| Cylinder spread (hottest minus coolest) | 10°F | 20°F | Decided |
+| Ground run-up RPM | 125 RPM | 250 RPM | Decided |
+| Full-throttle RPM in the air | 125 RPM | 250 RPM | Decided |
+| Voltage sag | 0.05 V | 0.10 V | Decided |
+| VFR low | 10 points | 20 points | Decided |
+| RSSI low | 6 dB | 10 dB | Decided |
+
+Sensitivity is not a setting in the first version, because the rule already adapts to each plane's own flight-to-flight variation.
+Link metrics are tracked for each band the receiver reports. A dual-band receiver has VFR and RSSI for both 2.4G and 900M, so it gets four link rows; a single-band receiver gets two. The VFR and RSSI steps apply to each band separately.
+In the air, RPM is tracked at full throttle and not as a single peak: it is the typical RPM across every moment the throttle stick is at full. A flight needs 10 seconds at full throttle in total, added up across the whole flight and not in one stretch, to get a value; otherwise the row shows gray. On the Skywing logs, 90 of 93 flights qualify. On the Skywing logs this caught the prop change from 24x10 to 24x9, at about 290 RPM above the previous ten flights, while peak RPM moved by only 44. It needs the throttle stick position, which the probe checks along with stick movement.
+On the ground, RPM is recorded only from a deliberate run-up: full throttle held for 3 seconds or more before the flight is counted. The value is the typical RPM during that hold, after the first second while the engine spools up. A normal one-second throttle check before takeoff is too short to give a steady number, so those flights show gray for this row and it never flags. The comparison is against the last 10 run-ups, not the last 10 flights. The 3 seconds is decided. It could not be tested against real run-ups, because the logs start in the air.
+Voltage sag is the single lowest reading in the flight, compared with the voltage in the 20 seconds around it, so the pack running down is not counted as sag. No hold time applies, because a dip from a hard maneuver rarely lasts a second. On the Skywing logs the typical sag is 0.09 V and the largest was 0.16 V. The low-voltage limit keeps its 3-second hold, so it ignores the same brief dips that sag records.
+How a change settles:
+- The first flight outside the usual range is flagged.
+- Dismiss permanently makes the new value the usual value immediately.
+- Dismiss, or doing nothing, leaves the usual range alone, so a change that is still there next flight is flagged again.
+- A flagged value stays out of the range until it is dismissed permanently, or until the same change has been flagged on 3 flights in a row, when it joins the range on its own.
+## In-flight limits
+Two limits work with built-in defaults, and when one is crossed the radio speaks the current value and repeats it until the value recovers.
+| Limit | Default | Fires when | Spoken |
+| High temperature | 375°F on any cylinder | Above the limit for 3 seconds, engine running | Hottest cylinder's value, for example \"385 degrees\" |
+| Low voltage | 7.2 V (2S LiPo) | Below the limit for 3 seconds continuously | Current value, for example \"6.9 volts\" |
+
+- Repeat: every 5 seconds while the condition lasts.
+- Both at once: the two values alternate; the spoken unit tells them apart.
+- Which cylinder: not spoken. The flight report shows it.
+- Record: any limit reached is logged on the flight and shows red in the pop-up.
+- No setup: the voltage limit arms from the receiver's own voltage sensor, and the temperature limit arms once a cylinder sensor is found or picked.
+- Other batteries: no special handling. A pilot with a different pack changes the limit or accepts the callouts.
+- Celsius: if the sensor reports Celsius, the default is the same temperature converted (190°C).
+\"Engine running\" is decided by the first of these that is available: RPM above 1,000 for 2 seconds, the ignition switch being on, or a flight being in progress.
+## Defaults
+A pilot who updates and touches nothing keeps the flight counter and gets both limits and the live screen; change tracking starts once an ignition switch is set.
+| Setting | Default | Status |
+| Wingman features | On; one switch leaves only the flight counter | Decided |
+| Tracked metrics | All on, where a sensor is found | Decided |
+| Sensor for each metric | Pre-filled from default Ethos sensor names; Not set if none is found | Decided |
+| Cylinders supported | 1 or 2. Engines with more cylinders are not supported | Decided |
+| Temperature limit | 375°F, held 3 seconds | Decided |
+| Voltage limit | 7.2 V, held 3 seconds | Decided |
+| Battery assumed | 2S LiPo | Decided |
+| Callout repeat | Every 5 seconds | Decided |
+| History used for the usual range | Last 10 flights | Decided |
+| Ignition switch | Not set. It is the only flight-end signal, so change tracking waits for it | Decided |
+| Pop-up delay | Sticks still for 2 seconds after the flight ends | Decided |
+| Idle threshold for \"engine running\" | 1,000 RPM, held for 2 seconds | Decided |
+| Engine counted as stopped | RPM reads zero for 3 seconds (brief zero readings of up to 1.6 seconds are common in the logs) | Decided |
+| Screen theme | Follows Ethos | Decided |
+| Live screen switch | Not set | Decided |
+| Learning period for a new plane | First 5 flights are recorded but nothing is flagged, because there is no history to compare with yet | Decided |
+| Sampling | Every 2 seconds; voltage and VFR keep the worst value in each window | Decided |
+| Flight traces kept for the detail view | Last 5 flights | Decided |
+| Flight summaries kept | All | Decided |
+| Settling time after a telemetry dropout | 2 seconds | Decided |
+| Voltage readings ignored below | 3.7 V (half of nominal) | Decided |
+| Ground run-up counted when full throttle is held for | 3 seconds or more | Decided |
+| Telemetry counted as lost for good after | 10 seconds | Decided |
+| Live screen voltage color | Green at 7.6 V or higher, yellow from 7.4 V, red below 7.4 V | Decided |
+
+## Edge cases
+Every case below has a rule, and none of them changes the screens; the ones marked Proposed are my reading and still need your yes.
+### Flight boundaries
+| Case | Rule |
+| Engine run on the ground, trigger switch never fires | Not a flight. Nothing is counted or compared. Limits still work while the engine runs |
+| Ground run before the flight | A run-up of 3 seconds or more before the flight is counted is attached to that flight |
+| Second flight without a power cycle | Not counted by the counter, so not tracked or compared. Limits still work |
+| One count per power cycle switched off | Each count starts a flight, which ends at the next ignition kill |
+| No ignition switch set | Change tracking and the pop-up stay off, and the home status line says to set one. Limits and the live screen still work |
+| Ignition killed in the air, or a dead-stick landing | The flight ends there. The pop-up waits until the sticks have been still for 2 seconds |
+| Engine stops in flight with ignition on | The engine counts as stopped after RPM reads zero for 3 seconds. Temperature and RPM sampling stop, zero is never recorded as a new low, and the report notes the stop |
+| Plane powered off before the ignition switch is moved | Telemetry lost for 10 seconds ends the flight, which is evaluated on the data already collected |
+| Radio switched off, model changed, or a crash before ignition kill | Samples are written as they arrive, so the flight is closed at the next start-up, marked incomplete, and left out of the history |
+| Trigger switch already on at power-up | Unchanged from today: the counter must see it off first |
+
+### Telemetry and sensors
+| Case | Rule |
+| Telemetry dropout in flight | Samples are ignored during the dropout and for 2 seconds after. The dropout is counted for the link metric |
+| Zero or implausible readings | Voltage under 3.7 V and temperatures outside a plausible range are ignored for both limits and changes |
+| A tracked sensor sends nothing for a whole flight | Yellow, \"No data\", so an unplugged sensor is noticed |
+| A single-sample spike | RPM metrics are typical values over many readings, so one spike cannot set them; limits must hold 3 seconds |
+| Sensor reports Celsius | Values and defaults follow the sensor's unit |
+| Sensor changed in settings | That metric's history restarts |
+| Widget added before sensors were discovered | Find sensors in settings repeats the pre-fill |
+| No RPM sensor | \"Engine running\" falls back to the ignition switch, then to flight in progress |
+| Single-cylinder engine | The second cylinder row and the cylinder spread row are not shown |
+
+### History and the usual range
+| Case | Rule |
+| New plane, fewer than 5 flights | Gray, \"Learning 3 of 5\". Limits still work |
+| Slow seasonal drift in temperature | Absorbed by the rolling 10-flight history without an alert |
+| Values that alternate between two levels, such as two props | Each switch is flagged. Dismiss permanently adopts the new level |
+| Model renamed | History follows the counter's model record, which already follows a rename |
+| Model copied | The copy starts with empty history, as its flight count does today |
+| Radio clock wrong | Flights are ordered by their position in the log, not by date |
+| A different flying style, such as IMAC practice | Flagged like any other change, which is expected when the pilot is doing something different. There is no separate history per flying style. Decided |
+
+### Pop-up and alerts
+| Case | Rule |
+| Several metrics changed | One pop-up lists them all. Dismiss permanently accepts all of them |
+| Pop-up ignored, or the radio is switched off with it showing | Counts as Dismiss. The mark on the home screen keeps the result and the report stays available |
+| Pilot is in an Ethos menu or on another screen when the flight ends | The pop-up should still appear. This depends on the probe |
+| Limit reached while Ethos is speaking something else | The value should queue behind it, not cut it off. This depends on the probe |
+| Radio volume muted | The limit still shows on the live screen and in the report |
+| Detail view for a flight older than the last 5 | Trend across flights only; no timeline |
+
+### Storage and screen
+| Case | Rule |
+| SD card full or a write fails | Same pattern as the counter: keep running, retry every second, and say so on the status line |
+| Widget placed in a smaller slot | The counter's smaller layouts are unchanged apart from a status mark. The report, live and detail screens need the full page |
+| Two Wingman widgets on one model | They share one state, as the counter's widgets do today |
+| Time resolution | The radio clock ticks in whole seconds, so a 2-second hold lasts between 1 and 2 seconds unless the probe finds a finer clock |
+
+## Ethos constraints
+These come from the existing counter's code and its measurements on the X20RS, so the wireframes are drawn to them.
+| Element | What is known |
+| Canvas | A full-page widget is 784 by 294 pixels on the X20RS |
+| Type | Built-in fonts only, in six heights: 15, 18, 25, 27, 37 and 49 pixels. Bold exists for the four smaller sizes; the two largest use the counter's drawn-twice bold. No text drawn as images |
+| Shapes | Rectangles, lines, circles, dotted lines, and rounded corners built from circles |
+| Color | The counter's existing light and dark palettes, chosen by the Ethos theme. Its green, amber and red become the status colors, always beside a word |
+| Settings | The Ethos form. Switch, number, on and off, choice, static text and text button fields are proven. The form only scrolls to rows that can take focus |
+| Pop-up | Assumed to be the standard Ethos dialog. Not used by the counter today |
+| Timeline | A line of about 360 short segments over a filled band. Line drawing is proven; speed at that count is not |
+
+The wireframes are drawn in this document's font and scaled down slightly, so letter shapes and exact text widths will differ on the radio.
+## What the probe has to prove
+Four answers decide whether the product works as designed; the other nine shape how it is built. File appends, model identity, fonts and the basic settings fields are already proven by the counter.
+| # | Question | If the answer is no |
+| 1 | Does the widget keep running when its screen is not showing, and how often? | Blocking. Limits and logging would only work with the widget on screen |
+| 2 | Can one widget take touch, scroll wheel and key events and switch between its own screens? | Blocking. Each screen becomes a separate widget page |
+| 3 | For each telemetry sensor: value, unit, and whether the reading is current or lost | Blocking. No metrics without it |
+| 4 | Can it speak a number with its unit, and does that queue behind system speech? | Fall back to a tone pattern, or revisit recorded callouts |
+| 5 | Can it raise a dialog over another screen or an Ethos menu, with three buttons? | Vibration and tone only, with the result waiting on the home screen mark |
+| 6 | Can it play a vibration and a tone? | Pop-up is visual only |
+| 7 | Can a switch bring the live screen to the front and return to the previous screen? | The pilot pages to the live screen by hand |
+| 8 | Can it read stick movement? | Pop-up timing falls back to a fixed delay |
+| 9 | Can the settings form hold a sensor picker and show its live value, can the script list the model's sensors, and what are the default names for RPM and temperature? | Only the receiver voltage, VFR and RSSI are pre-filled |
+| 10 | Is there a clock finer than one second? | Hold times stay accurate to about a second |
+| 11 | How often do RPM, temperature, voltage, VFR and RSSI update? | Sets the sampling and hold times |
+| 12 | How much memory does a widget get, and how fast does a 360-segment line draw? | Thin the timeline further |
+| 13 | Does appending a sample every 2 seconds for a whole flight stay smooth and survive a power cut? | Keep summaries only, and drop the flight timeline |
+
+## Checking the rules against real logs
+Existing telemetry log files will be replayed as mock flights before anything is built, so the rules are tested on real data.
+- Phases: confirm that engine start, the flight count and ignition kill can be found in a real log.
+- Minimum steps: see how much each metric varies from flight to flight, and set the yellow and red steps from that.
+- Hold times: check that the 1, 2 and 3 second holds reject real glitches without hiding real events.
+- Dropouts: find real telemetry dropouts and confirm they are ignored for metrics and counted for the link.
+- Update rates: read how often each sensor updates, which answers probe question 11 without the radio.
+## Open questions
+Five points are still my reading, not your decision.
+- What Dismiss does. Decided: Dismiss applies to this flight only, leaving the usual range alone, so a lasting change is flagged again next flight.
+- Live screen switch. Decided: the live screen shows while the switch is on and the previous screen returns when it goes off.
+- No ignition switch set. Decided: change tracking stays off until one is set, with a note on the home status line.
+- Plane powered off first. Decided: 10 seconds without telemetry ends the flight when the ignition switch was never moved.
+- Minimum steps. Decided: every step in the status table is settled, after testing against 88 Skywing flights. A minimum step is the smallest change from the usual value that gets flagged, such as 15°F for yellow on cylinder temperature. You set the RPM numbers yourself; the others are my guesses, to be confirmed or adjusted when we replay your logs.
