@@ -1,17 +1,42 @@
-# Flight Counter 2
+# Wingman (Flight Counter 3)
 
-A FrSky Ethos widget that counts your flights. You decide what a flight is:
-pick any switch, logic switch or function switch, and a flight is counted when
-it turns on and stays on for the delay you set. Built for any kind of model —
-jets, electrics, gas aerobatics, gliders.
+A FrSky Ethos widget that counts your flights and, when you switch the
+assistant on, watches your engine and your link while you fly.
 
-Version 2 is a rewrite of Flight Counter 1.x. Every flight is recorded as its
-own line, so the widget can show today, this month, this year, a 12-month
-history chart and a lifetime total. Counts follow a model through a rename,
-and a storage glitch can no longer zero your counts.
+**The counter** is Flight Counter 2, unchanged: pick any switch, logic switch
+or function switch, and a flight is counted when it turns on and stays on for
+the delay you set. Every flight is its own line, so the widget shows today,
+this month, this year, a 12-month chart and a lifetime total. Counts follow a
+model through a rename, and a storage glitch cannot zero them.
+
+**The Wingman assistant** is off until you switch it on in the widget's
+settings. On, it adds:
+
+- Spoken limits in flight: cylinder temperature above 375°F and receiver
+  voltage below 7.2 V, each after 3 seconds, repeated every 5 seconds while it
+  lasts. Both limits are adjustable.
+- A live pre-flight screen, shown while a switch you choose is on: both
+  cylinders, RPM with the plane's usual full-throttle RPM beside it, and
+  voltage.
+- Change tracking. After each flight, every tracked value (cylinder maxima,
+  spread, run-up and full-throttle RPM, voltage sag, VFR and RSSI per band) is
+  compared with the plane's last 10 flights. A new high or low pops up when the
+  flight ends, with three choices: Keep watching, New normal, or Show details.
+  After each flight the widget shows the flight report by itself; a Flight
+  report button on the home screen (tap, or Enter when the widget has focus)
+  opens it again later, and each row opens a per-metric detail view.
+- The last flight on the home screen. On the full page, the space that held the
+  12-month chart shows the last tracked flight instead: every value with the
+  plane's usual range and its status. Tap it to open the flight report. Until
+  the first tracked flight on a model, and whenever the assistant is off, the
+  chart is shown as before.
+
+Wingman replaces Flight Counter 2 in place: same widget key, same data folder,
+so your counts and settings carry over. Only the install folder is new (see
+[Installation](#installation)).
 
 Field-tested on an X20RS running Ethos 1.6, and in the FrSky Suite X20RS
-simulator on Ethos 1.6.7 and 26.1.2. Please report anything odd (see
+simulator on Ethos 1.6.8 and 26.1.2. Please report anything odd (see
 [Feedback](#feedback)).
 
 ## Screenshots
@@ -35,7 +60,8 @@ Captured from the FrSky Suite X20RS simulator.
 - **Flights per month** — the last 12 months as a bar chart, this month in
   green. Months before logging began are left blank and labelled with the
   number of earlier flights, so a new install never looks like "you didn't fly
-  for a year".
+  for a year". With the Wingman assistant on, the last flight takes this
+  space (see above).
 - **Last flight** time, and a status line: the trigger in use, the delay
   countdown, "Flight 254 logged", or "Counted - power-cycle to count again".
 
@@ -104,7 +130,7 @@ Flight Counter 2 keeps its data in its **own folder**, next to the script:
 
 ```
 scripts/
-├── FlightCount2/       the widget (replaced when you install an update)
+├── Wingman/            the widget (replaced when you install an update)
 └── FlightCountData/    your flights (created by the widget, never shipped)
     ├── models.csv      one line per model: key, model file, receiver ID, name
     ├── M1.csv          that model's flights, one line each
@@ -151,7 +177,7 @@ flights: Today starts at 0 and the chart starts on the day you install.
 
 ### Install with FrSky Suite
 
-1. Download `FlightCount2-v2.0.0.zip` from the
+1. Download `Wingman-v3.0.0.zip` from the
    [Releases page](https://github.com/gjawhar/FlightCount/releases). It
    carries the `ethos_lua_manifest.json` that FrSky Suite's Lua installer
    requires.
@@ -164,7 +190,7 @@ ZIP structure:
 
 ```
 ethos_lua_manifest.json
-FlightCount2/
+Wingman/
 ├── main.lua
 ├── core.lua
 ├── draw.lua
@@ -181,8 +207,13 @@ Ethos radios keep scripts on the SD card or in internal storage — use
 whichever your radio uses.
 
 1. Connect the radio to your computer.
-2. Copy the `FlightCount2` folder into `scripts/`, so the path is
-   `scripts/FlightCount2/main.lua`.
+2. Copy the `Wingman` folder into `scripts/`, so the path is
+   `scripts/Wingman/main.lua`.
+3. If a `scripts/FlightCount2` folder is still there from Flight Counter 2,
+   delete it: both register the same widget. Your data folder,
+   `scripts/FlightCountData`, stays and is picked up as it is. Wingman shows
+   "Delete the old FlightCount2 folder from scripts" on its status line until
+   the old folder is gone.
 3. Eject, restart the radio, and add the widget to a model screen.
 
 ## Requirements

@@ -15,7 +15,7 @@
 
 local core = {}
 
-core.VERSION = "2.0.1"
+core.VERSION = "3.0.0"
 
 local DEDUPE_SEC   = 5     -- two widgets firing for the same activation
 local RETRY_SEC    = 1
@@ -47,7 +47,8 @@ local S = {
   bootAt = nil, bootRowDone = false,
   pathSeenAt = nil,     -- first wakeup that saw a different model file name
   version = 0,          -- bumps whenever totals change (view cache)
-  viewCache = nil, viewAt = nil, viewVersion = nil,
+  viewCache = nil, viewDay = nil, viewVersion = nil,
+  needNl = {},          -- path -> true while its last line lacks a newline
 }
 core.S = S
 
@@ -58,7 +59,13 @@ end
 
 -- ---------------------------------------------------------------- time
 
-local function today(t) return os.date("%Y-%m-%d", t or os.time()) end
+-- os.date builds a string; it is asked for many times a second, so one per second.
+local dayAt, dayStr = nil, nil
+local function today(t)
+  t = t or os.time()
+  if t ~= dayAt then dayAt, dayStr = t, os.date("%Y-%m-%d", t) end
+  return dayStr
+end
 core.today = today
 
 local function ymOf(date) return string.sub(date or "", 1, 7) end
@@ -121,12 +128,30 @@ end
 
 local function clean(s) return (tostring(s or ""):gsub("[,\r\n]", " ")) end
 
+-- Append one line. Success means the file grew by it: on a full card the open and
+-- the write both "succeed" and the row would be lost without a trace.
 local function appendLine(p, fields)
+  local _, st = exists(p)
+  local before = (st and type(st.size) == "number") and st.size or nil
   local f = io.open(p, "a")
   if not f then return false end
-  local ok = pcall(function() f:write(table.concat(fields, ",") .. "\n") end)
+  local text = table.concat(fields, ",") .. "\n"
+  -- the file's last line lost its newline (power off or a full card mid-write):
+  -- start on a fresh line, or this row would glue to it and both would be lost
+  if S.needNl[p] then text = "\n" .. text end
+  local ok = pcall(function() f:write(text) end)
   pcall(function() f:close() end)
-  return ok
+  if not ok then return false end
+  if before then
+    local _, after = exists(p)
+    if after and type(after.size) == "number" then
+      if after.size >= before + #text then S.needNl[p] = nil return true end
+      if after.size > before then S.needNl[p] = true end     -- part of the row landed
+      return false
+    end
+  end
+  S.needNl[p] = nil
+  return true
 end
 
 -- models.csv is the only file ever rewritten: written to a temp file first,
@@ -168,6 +193,11 @@ end
 
 local function diag(code, detail)
   if not S.dir then return false end
+  if S.diagCount == nil then
+    -- first write this power-up: a diag.csv that grew over many boots is trimmed now
+    local _, st = exists(S.dir .. "diag.csv")
+    S.diagCount = (st and type(st.size) == "number" and st.size > 40000) and (DIAG_CAP + 50) or 0
+  end
   detail = clean(detail)
   if S.diagLost > 0 then detail = detail .. " lost=" .. S.diagLost end
   local ok = appendLine(S.dir .. "diag.csv", { tostring(os.time()), clean(S.name or "?"), code, detail })
@@ -250,8 +280,17 @@ end
 local function loadIndex()
   local content, err = readFile(S.dir .. "models.csv")
   if err == "missing" then
-    S.index, S.indexError = {}, nil
-    return true
+    -- Power lost between removing the old index and renaming the new one in:
+    -- the finished temp file is the index. Without this the next boot started
+    -- a fresh index and handed another plane the key M1 of an existing log.
+    local tmpContent = readFile(S.dir .. "models.tmp")
+    if tmpContent and string.find(tmpContent, "# Flight Counter 2 models", 1, true) then
+      content, err = tmpContent, nil
+      if os.rename then pcall(os.rename, S.dir .. "models.tmp", S.dir .. "models.csv") end
+    else
+      S.index, S.indexError = {}, nil
+      return true
+    end
   end
   if not content then
     S.indexError = err
@@ -281,7 +320,10 @@ local function nextKey()
     local n = tonumber(string.match(S.index[i].key, "^M(%d+)$") or "")
     if n and n > maxN then maxN = n end
   end
-  return "M" .. (maxN + 1)
+  -- never a key whose log already exists on the card (a lost index must not cross-wire planes)
+  local n = maxN + 1
+  while n < maxN + 100 and exists(S.dir .. "M" .. n .. ".csv") do n = n + 1 end
+  return "M" .. n
 end
 
 local function logPath(key) return S.dir .. key .. ".csv" end
@@ -320,33 +362,50 @@ end
 -- ---------------------------------------------------------------- log
 
 local function emptyLog()
-  return { before = 0, beforeV1 = false, flights = {}, startDate = nil, lastTs = nil }
+  return { before = 0, beforeV1 = false, ts = {}, date = {}, startDate = nil, lastTs = nil }
 end
 
 -- Rows after the latest erase count. Flights are kept as a list of
 -- { ts=, date= }; an undo removes the latest remaining flight.
+-- Flights are two parallel arrays (ts[], date[]), not a table per flight: a
+-- multi-year log of 2000 flights is then ~60 KB in memory instead of ~200 KB.
+-- Lines are parsed one at a time, never materialised as a table of rows.
+local function addFlight(L, ts, date)
+  local n = #L.ts + 1
+  L.ts[n], L.date[n] = math.floor(tonumber(ts) or 0), date or ""   -- os.date refuses a float
+end
+local function removeFlight(L)
+  local n = #L.ts
+  if n > 0 then L.ts[n], L.date[n] = nil, nil end
+end
+core.addFlight, core.removeFlight = addFlight, removeFlight
+
 local function parseLog(content)
   local L = emptyLog()
-  for _, r in ipairs(lines(content)) do
-    local ts, date, kind, n, extra = tonumber(r[1]), r[2], r[3], tonumber(r[4]) or 0, r[5] or ""
-    if kind == "e" then
-      L = emptyLog()
-      L.startDate = date
-    elseif kind == "id" then
-      L.startDate = L.startDate or date
-    elseif kind == "b" then
-      L.before = math.max(0, math.floor(n))
-      L.beforeV1 = (extra == "v1")
-    elseif kind == "f" then
-      L.flights[#L.flights + 1] = { ts = ts, date = date }
-      L.startDate = L.startDate or date
-    elseif kind == "u" then
-      table.remove(L.flights)
+  for line in (content or ""):gmatch("[^\r\n]+") do
+    if line ~= "" and string.sub(line, 1, 1) ~= "#" then
+      local r = splitLine(line)
+      local ts, date, kind, n, extra = tonumber(r[1]), r[2], r[3], tonumber(r[4]) or 0, r[5] or ""
+      if kind == "e" then
+        L = emptyLog()
+        L.startDate = date
+      elseif kind == "id" then
+        L.startDate = L.startDate or date
+      elseif kind == "b" then
+        L.before = math.max(0, math.floor(n))
+        L.beforeV1 = (extra == "v1")
+      elseif kind == "f" then
+        addFlight(L, ts, date)
+        L.startDate = L.startDate or date
+      elseif kind == "u" then
+        removeFlight(L)
+      end
     end
   end
   L.lastTs = nil
-  for _, f in ipairs(L.flights) do
-    if f.ts and (not L.lastTs or f.ts > L.lastTs) then L.lastTs = f.ts end
+  for i = 1, #L.ts do
+    local t = L.ts[i]
+    if t > 0 and (not L.lastTs or t > L.lastTs) then L.lastTs = t end
   end
   return L
 end
@@ -355,13 +414,17 @@ local function queue(key, fields)
   S.pending[#S.pending + 1] = { key = key, fields = fields }
 end
 
+-- Writes the queued rows in order, once a second from service(). The first failure
+-- ends the pass: a full card fails every row, at ~12 ms a try, so one try a second
+-- is all it costs until there is space again.
 local function flushPending()
-  local kept = {}
+  local kept, failed = {}, false
   for i = 1, #S.pending do
     local p = S.pending[i]
-    if S.dir and appendLine(logPath(p.key), p.fields) then
+    if not failed and S.dir and appendLine(logPath(p.key), p.fields) then
       diag("saved_late", p.key .. " " .. p.fields[3])
     else
+      failed = true
       kept[#kept + 1] = p
     end
   end
@@ -387,18 +450,20 @@ local function loadLog()
     S.loaded, S.loadError = false, err
     return false
   end
+  S.needNl[logPath(S.key)] = (content ~= "" and string.sub(content, -1) ~= "\n") or nil
   S.log = parseLog(content)
   -- Rows still waiting to be written belong to this model too.
   for i = 1, #S.pending do
     local p = S.pending[i]
     if p.key == S.key then
       local f = p.fields
-      if f[3] == "f" then S.log.flights[#S.log.flights + 1] = { ts = tonumber(f[1]), date = f[2] }
-      elseif f[3] == "u" then table.remove(S.log.flights) end
+      if f[3] == "f" then
+        addFlight(S.log, tonumber(f[1]), f[2])
+        local t = tonumber(f[1]) or 0
+        if t > (S.log.lastTs or 0) then S.log.lastTs = t end
+      elseif f[3] == "u" then removeFlight(S.log) end
     end
   end
-  local last = S.log.flights[#S.log.flights]
-  S.log.lastTs = last and last.ts or nil
   S.log.startDate = S.log.startDate or (S.rec and S.rec.created) or today()
   S.loaded, S.loadError = true, nil
   S.version = S.version + 1
@@ -490,6 +555,9 @@ end
 -- Called every wakeup: cheap string compares, file checks only on change.
 function core.checkModel()
   if not S.key then return end
+  local t = os.time()
+  if S.modelCheckedAt == t then return end     -- two model.* calls a second are plenty
+  S.modelCheckedAt = t
   local path = modelPath()
   if not path then return end
   local name = modelName()
@@ -510,6 +578,7 @@ function core.checkModel()
   if S.modelsDir and not exists(S.modelsDir .. oldFile) and not findBy("file", path) then
     updateRecord(S.rec, path, name, modelRxid(), "renamed")
     S.cfgByModel[path] = S.cfgByModel[path] or S.cfgByModel[oldFile]
+    if core.onPathChanged then pcall(core.onPathChanged, oldFile, path) end
     S.path, S.name, S.pathSeenAt = path, name, nil
     return
   end
@@ -517,6 +586,7 @@ function core.checkModel()
   -- deciding that a different model was loaded.
   if S.modelsDir and not findBy("file", path) then
     S.pathSeenAt = S.pathSeenAt or now
+    if now < S.pathSeenAt then S.pathSeenAt = now end      -- clock set back mid-settle
     if now - S.pathSeenAt < SETTLE_SEC then return end
   end
   S.pathSeenAt = nil
@@ -543,7 +613,7 @@ end
 -- Retries whatever failed (folder, index, log, unsaved rows) once a second.
 function core.service()
   local now = os.time()
-  if now < S.retryAt then return end
+  if now < S.retryAt and now > S.retryAt - RETRY_SEC - 5 then return end   -- a clock set back runs now
   S.retryAt = now + RETRY_SEC
   if not S.dir then
     S.dir = resolveDataDir()
@@ -556,6 +626,7 @@ function core.service()
   elseif not S.loaded then
     if loadLog() then diag("load_retry_ok", S.key) end
   end
+  if S.bootAt and now < S.bootAt then S.bootAt = now end
   if not S.bootRowDone and now - S.bootAt >= 1 then
     S.bootRowDone = diag("boot", "v" .. core.VERSION .. " " .. tostring(S.key) .. " "
       .. (S.loaded and ("life=" .. core.lifetime()) or ("err=" .. tostring(S.loadError)))
@@ -570,24 +641,34 @@ function core.error() return (not S.loaded) and S.loadError or nil end
 
 function core.lifetime()
   if not core.ready() then return nil end
-  return S.log.before + #S.log.flights
-end
-
-local function countWhere(pred)
-  local n = 0
-  for _, f in ipairs(S.log.flights) do if pred(f.date or "") then n = n + 1 end end
-  return n
+  return S.log.before + #S.log.ts
 end
 
 -- Everything the screens need, computed once per call.
+local function refreshView(v, now)
+  v.just = (S.just and math.abs(now - S.just.at) < JUST_SEC) and S.just.n or nil
+  v.note = (S.note and math.abs(now - S.note.at) < S.note.sec) and S.note.text or nil
+  v.pending = #S.pending
+  v.error = core.error()
+  return v
+end
+
 function core.view(now)
   now = now or os.time()
-  if S.viewCache and S.viewAt == now and S.viewVersion == S.version and S.viewReady == core.ready() then
-    return S.viewCache
+  local d = today(now)
+  local v = S.viewCache
+  if not (v and S.viewDay == d and S.viewVersion == S.version and S.viewReady == core.ready()) then
+    v = core.computeView(now)
+    S.viewCache, S.viewDay, S.viewVersion, S.viewReady = v, d, S.version, core.ready()
   end
-  local v = core.computeView(now)
-  S.viewCache, S.viewAt, S.viewVersion, S.viewReady = v, now, S.version, core.ready()
-  return v
+  return refreshView(v, now)
+end
+
+-- For paint: never computes. Wakeup keeps the cache fresh; until the first wakeup
+-- a paint gets a not-ready view and shows "Loading...".
+function core.cachedView(now)
+  if S.viewCache then return refreshView(S.viewCache, now or os.time()) end
+  return { ready = false, error = core.error(), name = S.name or modelName(), pending = #S.pending }
 end
 
 function core.computeView(now)
@@ -599,16 +680,26 @@ function core.computeView(now)
   local L = S.log
   v.before = L.before
   v.beforeV1 = L.beforeV1
-  v.logged = #L.flights
-  v.lifetime = L.before + #L.flights
-  v.today = countWhere(function(x) return x == d end)
-  v.month = countWhere(function(x) return ymOf(x) == ym end)
-  v.year = countWhere(function(x) return string.sub(x, 1, 4) == yr end)
+  v.logged = #L.ts
+  v.lifetime = L.before + #L.ts
+  -- One pass over the flight list for every count (the view is built in wakeup,
+  -- see main.lua; before 2026-11-23 it ran 15 passes inside the first paint of
+  -- each second and would have hit the 1.6 paint budget at ~50 logged flights).
+  local byMonth, nToday, nYear = {}, 0, 0
+  local dates = L.date
+  for i = 1, #dates do
+    local x = dates[i]
+    if x == d then nToday = nToday + 1 end
+    if string.sub(x, 1, 4) == yr then nYear = nYear + 1 end
+    local mk = ymOf(x)
+    byMonth[mk] = (byMonth[mk] or 0) + 1
+  end
+  v.today, v.month, v.year = nToday, byMonth[ym] or 0, nYear
   v.lastTs = L.lastTs
   v.startDate = L.startDate
   -- Year tile: "Since 9/26" while the current year began before logging did.
   local sd = L.startDate or d
-  if string.sub(sd, 1, 4) == yr and string.sub(sd, 6) ~= "01-01" then
+  if #sd >= 10 and string.sub(sd, 1, 4) == yr and string.sub(sd, 6) ~= "01-01" then
     v.yearLabel = "Since " .. tonumber(string.sub(sd, 6, 7)) .. "/" .. tonumber(string.sub(sd, 9, 10))
   else
     v.yearLabel = yr
@@ -623,14 +714,14 @@ function core.computeView(now)
     while mm < 1 do mm = mm + 12; yy = yy - 1 end
     local key = string.format("%04d-%02d", yy, mm)
     months[#months + 1] = { ym = key, month = mm, year = yy,
-                            n = (key >= startYm) and countWhere(function(x) return ymOf(x) == key end) or nil }
+                            n = (key >= startYm) and (byMonth[key] or 0) or nil }
   end
   v.months = months
   local total, shown = 0, 0
   for _, mo in ipairs(months) do if mo.n then total = total + mo.n; shown = shown + 1 end end
   v.avg = shown > 0 and total / shown or 0
-  v.just = (S.just and now - S.just.at < JUST_SEC) and S.just.n or nil
-  v.note = (S.note and now - S.note.at < S.note.sec) and S.note.text or nil
+  v.just = (S.just and math.abs(now - S.just.at) < JUST_SEC) and S.just.n or nil
+  v.note = (S.note and math.abs(now - S.note.at) < S.note.sec) and S.note.text or nil
   return v
 end
 
@@ -652,6 +743,9 @@ end
 function core.cfg()
   local k = S.path or modelPath() or "?"
   local c = S.cfgByModel[k]
+  if not c and k ~= "?" and S.cfgByModel["?"] then     -- a copy read before the model path was known is ours
+    c = S.cfgByModel["?"]; S.cfgByModel["?"] = nil; S.cfgByModel[k] = c
+  end
   if not c then c = defaultCfg(); S.cfgByModel[k] = c end
   return c
 end
@@ -690,15 +784,15 @@ function core.counter() return S.counter end
 
 local function logFlight(now)
   if not S.key then return false end
-  if S.lastLoggedAt and now - S.lastLoggedAt < DEDUPE_SEC then return true end
+  if S.lastLoggedAt and math.abs(now - S.lastLoggedAt) < DEDUPE_SEC then return true end
   writeRow(S.key, "f", 1, "", now)
   S.lastLoggedAt = now
   S.countedThisPower[S.key] = true
   if S.log then
-    S.log.flights[#S.log.flights + 1] = { ts = now, date = today(now) }
+    addFlight(S.log, now, today(now))
     S.log.lastTs = now
   end
-  S.just = { n = S.log and (S.log.before + #S.log.flights) or nil, at = now }
+  S.just = { n = S.log and (S.log.before + #S.log.ts) or nil, at = now }
   S.version = S.version + 1
   return true
 end
@@ -711,7 +805,7 @@ function core.poll(now)
   now = now or os.time()
   local cfg, c = core.cfg(), S.counter
   if not cfg.switch then c.state = "noswitch" return c end
-  local ok, active = pcall(function() return cfg.switch:state() end)
+  local ok, active = pcall(cfg.switch.state, cfg.switch)
   active = ok and active == true
   local done = cfg.onePerCycle and S.key and S.countedThisPower[S.key]
   if not active then
@@ -721,6 +815,7 @@ function core.poll(now)
       c.startAt = nil
     else
       c.startAt = c.startAt or now
+      if now < c.startAt then c.startAt = now end          -- clock set back mid-delay: restart it
       if now - c.startAt >= (cfg.delay or 0) then
         if logFlight(now) then c.latched, c.startAt = true, nil end
       end
@@ -752,15 +847,27 @@ end
 
 function core.lastFlight()
   if not core.ready() then return nil end
-  return S.log.flights[#S.log.flights]
+  local n = #S.log.ts
+  if n == 0 then return nil end
+  return { ts = S.log.ts[n], date = S.log.date[n] }
+end
+
+-- The flight number (lifetime count) of the flight logged at ts, or nil.
+function core.flightNumberAt(ts)
+  if not core.ready() or not ts then return nil end
+  local L = S.log
+  for i = #L.ts, 1, -1 do
+    if L.ts[i] <= ts then return L.before + i end
+  end
+  return nil
 end
 
 function core.undo()
   local last = core.lastFlight()
   if not last then return false end
   writeRow(S.key, "u", -1, last.date or "")
-  table.remove(S.log.flights)
-  local nl = S.log.flights[#S.log.flights]
+  removeFlight(S.log)
+  local nl = core.lastFlight()
   S.log.lastTs = nl and nl.ts or nil
   S.version = S.version + 1
   diag("undo", S.key .. " " .. tostring(last.ts))

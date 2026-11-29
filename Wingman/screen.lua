@@ -13,6 +13,7 @@ end
 screen.shortDate = shortDate
 
 function screen.clockText(ts)
+  ts = math.floor(tonumber(ts) or 0)        -- a float would kill the paint
   local h = tonumber(os.date("%H", ts))
   local m = os.date("%M", ts)
   local suffix = h >= 12 and "PM" or "AM"
@@ -23,7 +24,7 @@ end
 
 local function lastFlightText(v, now)
   if not v.lastTs then return "No flights logged yet" end
-  local d = os.date("%Y-%m-%d", v.lastTs)
+  local d = os.date("%Y-%m-%d", math.floor(v.lastTs))
   if d == os.date("%Y-%m-%d", now) then return "Last flight today " .. screen.clockText(v.lastTs) end
   return "Last flight " .. shortDate(d) .. " " .. screen.clockText(v.lastTs)
 end
@@ -48,22 +49,26 @@ function screen.status(v, inst, cfg)
   if v.pending and v.pending > 0 then
     return "warn", v.pending .. (v.pending == 1 and " flight" or " flights") .. " not saved yet - retrying"
   end
+  if screen.wm then
+    local okw, kind, text, short = pcall(screen.wm.status)
+    if okw and kind then return kind, text, short end
+  end
   if inst.state == "counted" then return "sub", "Counted - power-cycle to count again", "Counted this power-up" end
   local sw = switchName(cfg) or "?"
   return "idle", "Trigger " .. sw .. " - " .. (cfg.delay or 0) .. " s delay"
 end
 
-local function statusLine(x, y, w, v, inst, cfg, p, size)
-  local kind, text, extra = screen.status(v, inst, cfg)
+-- kind/text/extra come from one screen.status call per paint (the caller's)
+local function statusLine(x, y, w, p, size, kind, text, extra)
   -- a shorter wording when the long one would be cut off
   if type(extra) == "string" then
-    draw.font(size or "s")
-    if draw.size(text) > w then text = extra end
+    if draw.measure(size or "s", text) > w then text = extra end
   end
   if kind == "counting" then
-    local tw = draw.text(x, y, text, p.warn, size or "s")
+    draw.font(size or "s")
+    local tw, th = draw.measure(size or "s", text)
+    draw.text(x, y, text, p.warn)
     local bx = x + tw + 12
-    local _, th = draw.size(text)
     draw.bar(bx, y + math.floor(th / 2) - 4, math.max(20, x + w - bx), 8, extra, p.warn, p.tile)
   elseif kind == "just" then
     draw.pill(x, y - 3, text, p.acc, p.accInk, "sb")
@@ -87,10 +92,26 @@ end
 
 -- ---------------------------------------------------------------- full page
 
-local function paintFull(w, h, v, inst, cfg, p, now)
+local function paintFull(w, h, v, inst, cfg, p, now, widget)
   local left = 18
-  draw.text(left, 6, v.name, p.text, "lb", 290)
-  draw.textRight(w - 14, 10, v.ready and lastFlightText(v, now) or "", p.sub, "s")
+  -- A frame of a page slide (main.lua, widget.lite) draws the four tiles only: on the X20RS
+  -- every text costs 1-3 ms, and the header, status line and chart are 27 of the 38 draws.
+  -- The full page follows a quarter second after the slide stops (Gihad, 2026-11-25).
+  local lite = widget ~= nil and widget.lite == true
+  local mark = screen.mark or function() end     -- timing probe sections (main.lua)
+  if not lite then
+    draw.text(left, 6, v.name, p.text, "lb", 290)
+    -- Wingman's Flight report button at the far right; the last-flight time slides left to make room
+    local xr = w - 14
+    if screen.wms and widget then
+      local focused = lcd.hasFocus and lcd.hasFocus() or false
+      local ok, rect = pcall(screen.wms.drawReportButton, xr, 4, p, focused)
+      widget.reportBtn = ok and rect or nil       -- a lite frame keeps the last rect for touch
+      if ok and rect then xr = rect.x - 12 end
+    end
+    draw.textRight(xr, 10, v.ready and lastFlightText(v, now) or "", p.sub, "s")
+  end
+  mark("hdr")
 
   -- Two tile rows fill the height between the header and the status line.
   local note = (v.ready and v.before and v.before > 0) and ("incl. " .. v.before .. " earlier") or nil
@@ -103,19 +124,42 @@ local function paintFull(w, h, v, inst, cfg, p, now)
   draw.tile(left + 138, top, 156, r1, "Lifetime", num(v, "lifetime"), p, { note = note, sizes = second })
   draw.tile(left, top + r1 + gap, 128, r2, v.monthLabel or "Month", num(v, "month"), p, { sizes = second })
   draw.tile(left + 138, top + r1 + gap, 156, r2, v.yearLabel or "Year", num(v, "year"), p, { sizes = second })
+  mark("tiles")
 
-  statusLine(left, h - 30, 290, v, inst, cfg, p, "s")
+  if not lite then statusLine(left, h - 30, 290, p, "s", screen.status(v, inst, cfg)) end
+  mark("status")
 
-  if v.ready then
+  -- Wingman on with a flight to show: the last flight takes the chart's place (Gihad,
+  -- 2026-11-28). Off, or no Wingman flight on this model yet: the bars as before.
+  local panel = nil
+  if v.ready and screen.wms and screen.wm and widget then
+    local okc, c = pcall(screen.wm.cfg)
+    if okc and c and c.on then
+      local ok, rect = pcall(screen.wms.drawLastFlight, 322, 42, w - 336, h - 46, p, lite)
+      panel = ok and rect or nil
+    end
+    widget.lastFlightRect = panel
+  end
+  if v.ready and not lite and not panel then
     draw.chart(322, 42, w - 336, h - 46, v, p, {
       title = true, values = true, letters = true, range = true, avg = true,
       earlier = (v.before and v.before > 0) and (v.before .. " earlier") or nil,
       started = "logging started " .. shortDate(v.startDate),
     })
   end
+  mark("chart")
 end
 
 -- ---------------------------------------------------------------- full width, short
+
+local function markWord(xr, y, p)
+  if not screen.wm then return end
+  local ok, mk = pcall(screen.wm.mark)
+  if ok and mk then
+    local col = (mk.colour == "green" and p.acc) or (mk.colour == "yellow" and p.warn) or (mk.colour == "red" and p.bad) or p.sub
+    draw.textRight(xr, y, mk.text, col, "sb")
+  end
+end
 
 local function paintWide(w, h, v, inst, cfg, p, now)
   draw.tile(8, 8, 124, h - 16, "Today", num(v, "today"), p,
@@ -124,18 +168,19 @@ local function paintWide(w, h, v, inst, cfg, p, now)
   local lifeLabel = (v.ready and v.before and v.before > 0) and ("Lifetime, " .. v.before .. " earlier") or "Lifetime"
   draw.label(lx, 10, lifeLabel, p)
   draw.number(lx, 28, num(v, "lifetime"), { "lb", "b" }, 214, p.text)
-  local kind = screen.status(v, inst, cfg)
+  local kind, text, extra = screen.status(v, inst, cfg)
   if kind == "idle" or kind == "sub" then
     if v.ready then
       draw.text(lx, h - 30, (v.monthLabel or "") .. " " .. v.month .. "    " .. (v.yearLabel or "") .. " " .. v.year, p.sub, "sb", 214)
     end
   else
-    statusLine(lx, h - 30, 214, v, inst, cfg, p, "s")
+    statusLine(lx, h - 30, 214, p, "s", kind, text, extra)
   end
   if v.ready then
     draw.chart(372, 6, w - 384, h - 10, v, p, { values = true, letters = true,
       earlier = (v.before and v.before > 0) and (v.before .. " earlier") or nil })
   end
+  markWord(w - 10, h - 30, p)
 end
 
 -- ---------------------------------------------------------------- half page
@@ -151,12 +196,13 @@ local function paintHalf(w, h, v, inst, cfg, p, now)
   if v.ready then
     draw.text(rx, 78, (v.monthLabel or "") .. " " .. v.month .. "    " .. (v.yearLabel or "") .. " " .. v.year, p.sub, "s", w - rx - 8)
   end
-  local kind = screen.status(v, inst, cfg)
+  markWord(w - 8, 4, p)
+  local kind, text, extra = screen.status(v, inst, cfg)
   if kind == "idle" and v.ready then
     draw.chart(10, h - 30, w - 20, 26, v, p, {
       earlier = (v.before and v.before > 0) and (v.before .. " earlier") or nil })
   else
-    statusLine(10, h - 28, w - 20, v, inst, cfg, p, "s")
+    statusLine(10, h - 28, w - 20, p, "s", kind, text, extra)
   end
 end
 
@@ -205,12 +251,13 @@ end
 
 local PAINT = { full = paintFull, wide = paintWide, half = paintHalf, small = paintSmall, tiny = paintTiny }
 
-function screen.paint(w, h, inst, cfg, now)
+function screen.paint(w, h, inst, cfg, now, widget)
   now = now or os.time()
+  draw.begin()
   local p = draw.palette()
-  local v = core.view(now)
+  local v = core.cachedView(now)       -- built in wakeup; a paint never walks the log
   draw.rect(0, 0, w, h, p.bg)
-  PAINT[screen.layout(w, h)](w, h, v, inst, cfg, p, now)
+  PAINT[screen.layout(w, h)](w, h, v, inst, cfg, p, now, widget)
   if cfg.border then
     lcd.color(p.grid)
     lcd.drawRectangle(0, 0, w, h)

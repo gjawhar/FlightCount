@@ -17,7 +17,7 @@ local clock = BASE
 local function tick(s) clock = clock + s end
 
 local FS, DIRS = {}, {}
-local glitch = {}           -- pattern -> { mode = "open"|"short"|"append"|"stat", left = n }
+local glitch = {}           -- pattern -> { mode = "open"|"short"|"append"|"stat"|"full", left = n }
 
 local function dirOf(p) return p:match("^(.*)/[^/]*$") end
 local function glitchFor(p, mode)
@@ -31,8 +31,9 @@ local function handle(p, mode)
   local buf = (mode == "w") and "" or (FS[p] or "")
   local pos = 1
   local short = (mode == "r") and glitchFor(p, "short")
+  local full = (mode == "a") and glitchFor(p, "full")     -- card full: the write "works", nothing lands
   local h = {}
-  function h:write(v) buf = buf .. tostring(v) end
+  function h:write(v) if not full then buf = buf .. tostring(v) end end
   function h:read(n)
     if type(n) ~= "number" then error("bad argument #1 to 'read'") end
     local limit = short and math.floor(#buf / 2) or #buf
@@ -375,6 +376,55 @@ for k in pairs(FS) do if k:find("^/models/") then FS[k] = nil end end
 MODEL.path = "extra renamed.bin"
 core = boot()
 check("models folder unknown: new file = new model", core.S.key == "M2")
+
+-- 21 index lost mid-write: the finished temp file is adopted, no plane gets another's key
+reset(); core = boot(); inst = armed(core); flight(core, inst)
+FS["SCRIPTS:/FlightCountData/models.tmp"] = FS[IDX]     -- power lost after remove, before rename
+FS[IDX] = nil
+core = boot()
+check("index lost mid-write: temp index adopted, still M1", core.S.key == "M1", core.S.key)
+check("index lost mid-write: models.csv restored", FS[IDX] ~= nil)
+check("index lost mid-write: the flight is still there", core.view(clock).lifetime == 1)
+-- no temp file either: a new index must still not hand out a key whose log exists
+FS[IDX] = nil; FS["SCRIPTS:/FlightCountData/models.tmp"] = nil
+core = boot()
+check("index gone: a fresh key skips the existing M1.csv", core.S.key ~= "M1" and core.S.key ~= nil, core.S.key)
+
+-- 22 full card: a write that "succeeds" without growing the file is queued, not lost
+reset(); core = boot(); inst = armed(core)
+glitch["M1.csv"] = { mode = "full", left = 1 }
+flight(core, inst)
+check("full card: the row is queued", core.view(clock).pending == 1, core.view(clock).pending)
+check("full card: the file did not get a half row", (FS[LOG1] or ""):find(",f,1,", 1, true) == nil)
+tick(2); core.service()
+check("full card: queued row written once there is space", (FS[LOG1] or ""):find(",f,1,", 1, true) ~= nil and core.view(clock).pending == 0, core.view(clock).pending)
+
+-- 23 power lost mid-write: the last line has no newline; the next row must not glue to it
+reset(); core = boot(); inst = armed(core); flight(core, inst)
+FS[LOG1] = (FS[LOG1] or ""):gsub("\n$", "")      -- as the card is left after a power loss mid-append
+core = boot(); inst = armed(core); flight(core, inst)
+check("no trailing newline: both flights load", core.view(clock).lifetime == 2, core.view(clock).lifetime)
+core = boot()
+check("no trailing newline: both flights survive a reboot", core.view(clock).lifetime == 2, core.view(clock).lifetime)
+
+-- 24 clock set back during the delay (GPS sync): the flight still counts after the delay
+reset(); core = boot(); inst = armed(core)
+local DELAY = { switch = switch, delay = 30, onePerCycle = false }
+SW.on = true; poll(core, inst, DELAY, clock)
+tick(2); poll(core, inst, DELAY, clock)
+clock = clock - 100
+poll(core, inst, DELAY, clock)
+check("clock back mid-delay: still counting, not stuck", inst.state == "counting" and (inst.left or 0) <= 30, inst.left)
+for _ = 1, 31 do tick(1); poll(core, inst, DELAY, clock) end
+check("clock back mid-delay: the flight counts once the delay has run", core.view(clock).lifetime == 1, core.view(clock).lifetime)
+SW.on = false; poll(core, inst, DELAY, clock)
+
+-- 25 a float timestamp in the log (a glued line on a card without size checks) must not reach os.date
+reset(); core = boot(); inst = armed(core); flight(core, inst)
+FS[LOG1] = FS[LOG1] .. "1763000000.5,2026-09-26,f,1,\n"
+core = boot()
+check("float timestamp: loads", core.view(clock).lifetime == 2, core.view(clock).lifetime)
+check("float timestamp: last flight time is an integer", math.type(core.view(clock).lastTs) == "integer", math.type(core.view(clock).lastTs))
 
 print(string.format("\n%d checks, %d failed", checks, failures))
 if failures > 0 then error(failures .. " TEST(S) FAILED") end

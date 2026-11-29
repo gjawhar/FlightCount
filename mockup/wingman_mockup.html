@@ -1,0 +1,199 @@
+<title>Wingman screens</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: one radio frame per screen at 1 css px = 1 radio px (X20RS full page 784 x 294), dark Ethos theme. */
+  :root {
+    --bg: #1b1f26; --text: #f2f4f8; --sub: #8f98a8; --dim: #4f5868; --tile: #2b323e; --bar: #404c5e;
+    --acc: #3ccf6e; --warn: #f0a02c; --bad: #ff5d5d; --grid: #3a4250; --info: #345068;
+    --page: #0f1218; --paper: #161a21; --ink: #e8ecf2; --muted: #9aa3b2; --line: #2a3140;
+    --font: "Roboto", "Helvetica Neue", Arial, sans-serif;
+    color-scheme: dark;
+  }
+  body { background: var(--page); color: var(--ink); margin: 0; font: 15px/1.6 var(--font);
+         padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 26px; font-weight: 500; margin: 0 0 4px; }
+  h2 { font-size: 18px; font-weight: 500; margin: 44px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+  p.lead, p.cap { color: var(--muted); margin: 6px 0 0; max-width: 784px; }
+  p.cap { font-size: 13px; }
+  .frame { width: 784px; max-width: 100%; overflow-x: auto; }
+  .w { position: relative; width: 784px; height: 294px; background: var(--bg); color: var(--text); border-radius: 4px; overflow: hidden;
+       font-family: var(--font); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px #2a3140; }
+  .w * { position: absolute; margin: 0; white-space: nowrap; box-sizing: border-box; }
+  /* Ethos built-in fonts, line box = measured height: XS 15 S 18 STD 25 L 27 XL 37 XXL 49 */
+  .xs { font-size: 13px; line-height: 15px; } .s { font-size: 15px; line-height: 18px; } .std { font-size: 21px; line-height: 25px; }
+  .l { font-size: 23px; line-height: 27px; } .xl { font-size: 32px; line-height: 37px; } .xxl { font-size: 42px; line-height: 49px; }
+  .b { font-weight: 700; } .sub { color: var(--sub); } .acc { color: var(--acc); } .warn { color: var(--warn); } .bad { color: var(--bad); } .dim { color: var(--dim); }
+  .tile { background: var(--tile); border-radius: 8px; }
+  .sq { width: 11px; height: 11px; display: inline-block; position: static; vertical-align: 1px; margin-right: 6px; }
+  .btn { border: 1px solid var(--grid); border-radius: 6px; text-align: center; }
+  .btn.hi { background: var(--acc); color: #0d1a12; border-color: var(--acc); font-weight: 700; }
+  .rowhi { background: var(--tile); border-radius: 4px; }
+  .form { width: 784px; max-width: 100%; background: var(--bg); color: var(--text); border-radius: 4px; font-family: var(--font); box-shadow: 0 0 0 1px #2a3140; overflow: hidden; }
+  .form .hdr { background: #262c36; padding: 8px 16px; font-size: 15px; line-height: 18px; font-weight: 700; }
+  .form .ln { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 36px; border-top: 1px solid #2c3340; font-size: 15px; }
+  .form .ln .lab { flex: 1; } .form .ln .sec { color: var(--sub); font-weight: 700; }
+  .form .fld { border: 1px solid #3a4250; border-radius: 4px; padding: 2px 10px; width: 150px; text-align: center; background: #222831; }
+  .form .fld.sw { width: 70px; }
+  .form .fld.val { border-color: transparent; background: transparent; color: var(--sub); width: 90px; text-align: left; }
+  .form .note { color: var(--sub); font-size: 13px; }
+  ul.list { color: var(--muted); max-width: 784px; margin: 8px 0 0; padding-left: 20px; } ul.list li { margin: 2px 0; }
+</style>
+<main>
+<h1>Wingman screens</h1>
+<p class="lead">Six screens at the X20RS full-page size, 784 by 294 pixels, in the dark Ethos theme. Text sizes are the six built-in Ethos fonts (15, 18, 25, 27, 37 and 49 pixels tall), nothing else. Numbers are from the Skywing logs: flight 154 ran cylinder 2 to 297° and full-throttle RPM to 7,290. The radio's own font will differ slightly in shape; sizes and positions are what to judge.</p>
+
+<h2>1. Home</h2>
+<p class="cap">The counter screen as today. The only addition is the result mark at the far right of the top line, with the last-flight time moved left to make room. The assistant is on here; with it off, the mark is absent and this is Flight Counter 2 unchanged.</p>
+<div class="frame"><div class="w">
+  <div class="l b" style="left:18px;top:6px">SKYWING 88</div>
+  <div class="s sub" style="right:124px;top:10px">Last flight today 2:14 PM</div>
+  <div class="s b" style="right:14px;top:10px"><span class="sq" style="background:var(--bad)"></span>2 changes</div>
+  <div class="tile" style="left:18px;top:42px;width:128px;height:106px"></div>
+  <div class="xs sub" style="left:28px;top:50px;letter-spacing:.08em">TODAY</div>
+  <div class="xxl b acc" style="left:28px;top:84px">1</div>
+  <div class="tile" style="left:156px;top:42px;width:156px;height:106px"></div>
+  <div class="xs sub" style="left:166px;top:50px;letter-spacing:.08em">LIFETIME</div>
+  <div class="l b" style="left:166px;top:84px">154</div>
+  <div class="xs sub" style="left:166px;top:120px">incl. 60 earlier</div>
+  <div class="tile" style="left:18px;top:158px;width:128px;height:96px"></div>
+  <div class="xs sub" style="left:28px;top:166px;letter-spacing:.08em">NOV</div>
+  <div class="l b" style="left:28px;top:200px">3</div>
+  <div class="tile" style="left:156px;top:158px;width:156px;height:96px"></div>
+  <div class="xs sub" style="left:166px;top:166px;letter-spacing:.08em">2026</div>
+  <div class="l b" style="left:166px;top:200px">31</div>
+  <div class="xs sub" style="left:322px;top:46px;letter-spacing:.08em">FLIGHTS PER MONTH</div>
+  <svg style="left:322px;top:64px" width="448" height="184" viewBox="0 0 448 184">
+    <g fill="#404c5e"><rect x="6" y="150" width="24" height="20"/><rect x="43" y="130" width="24" height="40"/><rect x="80" y="110" width="24" height="60"/><rect x="117" y="86" width="24" height="84"/><rect x="154" y="70" width="24" height="100"/><rect x="191" y="50" width="24" height="120"/><rect x="228" y="58" width="24" height="112"/><rect x="265" y="80" width="24" height="90"/><rect x="302" y="112" width="24" height="58"/><rect x="339" y="130" width="24" height="40"/><rect x="376" y="146" width="24" height="24"/></g>
+    <rect x="413" y="140" width="24" height="30" fill="#3ccf6e"/>
+    <line x1="0" y1="171" x2="448" y2="171" stroke="#3a4250"/>
+    <g fill="#8f98a8" font-size="13" font-family="Roboto, Arial, sans-serif"><text x="10" y="184">D</text><text x="47" y="184">J</text><text x="84" y="184">F</text><text x="121" y="184">M</text><text x="158" y="184">A</text><text x="195" y="184">M</text><text x="232" y="184">J</text><text x="269" y="184">J</text><text x="306" y="184">A</text><text x="343" y="184">S</text><text x="380" y="184">O</text><text x="417" y="184">N</text></g>
+  </svg>
+  <div class="s sub" style="left:18px;top:264px">Counted - power-cycle to count again</div>
+</div></div>
+
+<h2>2. Flight report</h2>
+<p class="cap">Opened by tapping the mark or pressing Enter. Left panel: flight, result, the two limits, Back. Right: ten rows in a fixed order, 23 pixels apart in the 18-pixel font. The highlighted row has a tile behind it; the wheel moves it, Enter opens that metric's detail. Spread is up 5° over its usual range, below the 10° step, so it stays Normal.</p>
+<div class="frame"><div class="w">
+  <div class="xs sub" style="left:18px;top:10px">Flight</div>
+  <div class="xl b" style="left:18px;top:24px">154</div>
+  <div class="s b" style="left:18px;top:66px"><span class="sq" style="background:var(--bad)"></span>2 changes</div>
+  <div class="xs sub" style="left:18px;top:98px">today 2:14 PM · 10 min</div>
+  <div class="xs sub" style="left:18px;top:134px">Limits</div>
+  <div class="s" style="left:18px;top:150px">375 degrees</div>
+  <div class="s" style="left:18px;top:170px">7.2 volts</div>
+  <div class="btn s" style="left:18px;top:250px;width:120px;height:28px;line-height:26px">Back</div>
+  <div style="left:172px;top:10px;width:1px;height:274px;background:var(--grid)"></div>
+  <div class="xs sub" style="left:188px;top:8px">Metric</div><div class="xs sub" style="left:400px;top:8px">This flight</div><div class="xs sub" style="left:500px;top:8px">Usual</div><div class="xs sub" style="left:614px;top:8px">Status</div>
+  <div class="rowhi" style="left:182px;top:50px;width:594px;height:22px"></div>
+  <div class="s" style="left:188px;top:29px">Cylinder 1 max temp</div><div class="s" style="left:400px;top:29px">225°</div><div class="s sub" style="left:500px;top:29px">208–241</div><div class="s" style="left:614px;top:29px"><span class="sq" style="background:var(--acc)"></span>Normal</div>
+  <div class="s b" style="left:188px;top:52px">Cylinder 2 max temp</div><div class="s b" style="left:400px;top:52px">297°</div><div class="s sub" style="left:500px;top:52px">275–282</div><div class="s b" style="left:614px;top:52px"><span class="sq" style="background:var(--warn)"></span>Up 15°</div>
+  <div class="s" style="left:188px;top:75px">Cylinder spread</div><div class="s" style="left:400px;top:75px">72°</div><div class="s sub" style="left:500px;top:75px">41–67</div><div class="s" style="left:614px;top:75px"><span class="sq" style="background:var(--acc)"></span>Normal</div>
+  <div class="s" style="left:188px;top:98px">Ground run-up RPM</div><div class="s sub" style="left:400px;top:98px">—</div><div class="s sub" style="left:500px;top:98px">6,310–6,450</div><div class="s sub" style="left:614px;top:98px"><span class="sq" style="background:var(--dim)"></span>Not compared</div>
+  <div class="s b" style="left:188px;top:121px">Full-throttle RPM</div><div class="s b" style="left:400px;top:121px">7,290</div><div class="s sub" style="left:500px;top:121px">6,596–7,027</div><div class="s b" style="left:614px;top:121px"><span class="sq" style="background:var(--bad)"></span>Up 263</div>
+  <div class="s" style="left:188px;top:144px">Voltage sag</div><div class="s" style="left:400px;top:144px">0.06 V</div><div class="s sub" style="left:500px;top:144px">0.02–0.12</div><div class="s" style="left:614px;top:144px"><span class="sq" style="background:var(--acc)"></span>Normal</div>
+  <div class="s" style="left:188px;top:167px">VFR 2.4G low</div><div class="s" style="left:400px;top:167px">76%</div><div class="s sub" style="left:500px;top:167px">74–82</div><div class="s" style="left:614px;top:167px"><span class="sq" style="background:var(--acc)"></span>Normal</div>
+  <div class="s" style="left:188px;top:190px">VFR 900M low</div><div class="s" style="left:400px;top:190px">70%</div><div class="s sub" style="left:500px;top:190px">62–88</div><div class="s" style="left:614px;top:190px"><span class="sq" style="background:var(--acc)"></span>Normal</div>
+  <div class="s" style="left:188px;top:213px">RSSI 2.4G low</div><div class="s" style="left:400px;top:213px">38 dB</div><div class="s sub" style="left:500px;top:213px">36–40</div><div class="s" style="left:614px;top:213px"><span class="sq" style="background:var(--acc)"></span>Normal</div>
+  <div class="s" style="left:188px;top:236px">RSSI 900M low</div><div class="s" style="left:400px;top:236px">37 dB</div><div class="s sub" style="left:500px;top:236px">36–41</div><div class="s" style="left:614px;top:236px"><span class="sq" style="background:var(--acc)"></span>Normal</div>
+  <div class="xs sub" style="left:188px;top:268px">Scroll wheel moves between rows · Enter or tap opens the detail · Return goes home</div>
+</div></div>
+
+<h2>3. Metric detail</h2>
+<p class="cap">Full-throttle RPM for the same flight. Timeline from engine start to ignition off, with the counted moment marked, the usual range as a band, and the stretch above the band in the status colour. Below: the last 12 flights as bars, this one in red, with a one-line reading. Buttons bottom right; the wheel moves between them, Return is Back.</p>
+<div class="frame"><div class="w">
+  <div class="s b" style="left:18px;top:8px">Full-throttle RPM, flight 154: above usual for 3:50 of 10:00</div>
+  <div class="xs sub" style="right:14px;top:10px">Change 2 of 2</div>
+  <svg style="left:18px;top:34px" width="600" height="150" viewBox="0 0 600 150">
+    <rect x="0" y="62" width="500" height="34" fill="#2b323e"/>
+    <line x1="120" y1="0" x2="120" y2="120" stroke="#3a4250" stroke-dasharray="4 4"/>
+    <line x1="0" y1="120" x2="500" y2="120" stroke="#3a4250"/>
+    <polyline fill="none" stroke="#f2f4f8" stroke-width="2" points="0,118 40,110 90,96 120,88 150,80 180,74 200,66"/>
+    <polyline fill="none" stroke="#ff5d5d" stroke-width="3" points="200,66 240,52 290,40 340,36 390,42 440,50 470,58"/>
+    <polyline fill="none" stroke="#f2f4f8" stroke-width="2" points="470,58 486,80 500,112"/>
+    <g fill="#8f98a8" font-size="13" font-family="Roboto, Arial, sans-serif"><text x="510" y="84">Usual range</text><text x="510" y="62">6,596–7,027</text><text x="0" y="138">Engine start</text><text x="120" y="138" text-anchor="middle">Flight counted</text><text x="500" y="138" text-anchor="end">Ignition off</text></g>
+  </svg>
+  <svg style="left:18px;top:200px" width="200" height="60" viewBox="0 0 200 60">
+    <g fill="#404c5e"><rect x="0" y="34" width="9" height="26"/><rect x="14" y="40" width="9" height="20"/><rect x="28" y="37" width="9" height="23"/><rect x="42" y="36" width="9" height="24"/><rect x="56" y="34" width="9" height="26"/><rect x="70" y="36" width="9" height="24"/><rect x="84" y="35" width="9" height="25"/><rect x="98" y="33" width="9" height="27"/><rect x="112" y="33" width="9" height="27"/><rect x="126" y="34" width="9" height="26"/><rect x="140" y="26" width="9" height="34"/></g>
+    <rect x="154" y="18" width="9" height="42" fill="#ff5d5d"/>
+  </svg>
+  <div class="xs sub" style="left:232px;top:212px">Full-throttle RPM, last 12 flights</div>
+  <div class="s" style="left:232px;top:232px">Sudden change.</div>
+  <div class="btn s" style="left:532px;top:254px;width:120px;height:28px;line-height:26px">Next change</div>
+  <div class="btn s hi" style="left:664px;top:254px;width:104px;height:28px;line-height:26px">Back</div>
+</div></div>
+
+<h2>4. Live</h2>
+<p class="cap">Shown while the live switch is on. Four tiles, values in the largest font, the usual full-throttle RPM beside the live RPM in the standard font. Voltage is green here at 7.9 V. Return, Enter or a tap leaves it; with one cylinder the top row has one tile.</p>
+<div class="frame"><div class="w">
+  <div class="tile" style="left:18px;top:12px;width:369px;height:130px"></div>
+  <div class="xs sub" style="left:34px;top:24px;letter-spacing:.08em">CYLINDER 1</div>
+  <div class="xxl b" style="left:34px;top:50px">212°</div>
+  <div class="s sub" style="left:34px;top:112px">Alarm limit 375°</div>
+  <div class="tile" style="left:397px;top:12px;width:369px;height:130px"></div>
+  <div class="xs sub" style="left:413px;top:24px;letter-spacing:.08em">CYLINDER 2</div>
+  <div class="xxl b" style="left:413px;top:50px">268°</div>
+  <div class="s sub" style="left:413px;top:112px">Alarm limit 375°</div>
+  <div class="tile" style="left:18px;top:152px;width:369px;height:130px"></div>
+  <div class="xs sub" style="left:34px;top:164px;letter-spacing:.08em">RPM</div>
+  <div class="xxl b" style="left:34px;top:190px">1,480</div>
+  <div class="s sub" style="left:214px;top:196px">Usual full throttle</div>
+  <div class="std" style="left:214px;top:218px">6,850</div>
+  <div class="tile" style="left:397px;top:152px;width:369px;height:130px"></div>
+  <div class="xs sub" style="left:413px;top:164px;letter-spacing:.08em">VOLTAGE</div>
+  <div class="xxl b acc" style="left:413px;top:190px">7.9 V</div>
+  <div class="s sub" style="left:413px;top:252px">Alarm limit 7.2 V</div>
+</div></div>
+
+<h2>5. Post-flight pop-up</h2>
+<p class="cap">A standard Ethos dialog over whatever is on screen, here the home screen dimmed behind it. Plain text only: an Ethos dialog message cannot carry colour squares or bold, so each change is two lines and the Report, one button away, carries the colours. The buttons say what happens to the plane's usual values; two help lines explain the first two. The wheel moves between the three buttons.</p>
+<div class="frame"><div class="w">
+  <div style="left:0;top:0;width:784px;height:294px;background:#1b1f26"></div>
+  <div class="l b" style="left:18px;top:6px;opacity:.35">SKYWING 88</div>
+  <div class="tile" style="left:18px;top:42px;width:128px;height:106px;opacity:.5"></div>
+  <div class="tile" style="left:156px;top:42px;width:156px;height:106px;opacity:.5"></div>
+  <div class="tile" style="left:18px;top:158px;width:128px;height:96px;opacity:.5"></div>
+  <div class="tile" style="left:156px;top:158px;width:156px;height:96px;opacity:.5"></div>
+  <div style="left:122px;top:10px;width:540px;height:276px;background:#262c36;border:1px solid #4a5468;border-radius:8px"></div>
+  <div class="std b" style="left:142px;top:18px">Flight 154: 2 changes</div>
+  <div style="left:123px;top:50px;width:538px;height:1px;background:#4a5468"></div>
+  <div class="s" style="left:142px;top:60px">Cylinder 2 max temp</div>
+  <div class="s sub" style="left:142px;top:80px">297°, usual 275 to 282, up 15°</div>
+  <div class="s" style="left:142px;top:106px">Full-throttle RPM</div>
+  <div class="s sub" style="left:142px;top:126px">7,290, usual 6,596 to 7,027, up 263</div>
+  <div class="s sub" style="left:142px;top:160px">Keep watching: warn again if it repeats next flight.</div>
+  <div class="s sub" style="left:142px;top:180px">New normal: treat these values as usual from now on.</div>
+  <div class="btn s hi" style="left:142px;top:236px;width:150px;height:32px;line-height:30px">Keep watching</div>
+  <div class="btn s" style="left:304px;top:236px;width:150px;height:32px;line-height:30px">New normal</div>
+  <div class="btn s" style="left:466px;top:236px;width:150px;height:32px;line-height:30px">Show details</div>
+</div></div>
+
+<h2>6. Settings</h2>
+<p class="cap">The Wingman section of the widget's settings, scrolled past the counter's own rows. The assistant switch is Off by default; here it is On so the rows below show. Each sensor row has three slots: its On/Off, the picker with the sensor's name, and the live value, which updates twice a second while the form is open. Cylinder 2 switched Off means a single-cylinder engine.</p>
+<div class="form">
+  <div class="hdr">Configure widget</div>
+  <div class="ln"><span class="lab sec">Wingman</span></div>
+  <div class="ln"><span class="lab">Wingman assistant</span><span class="fld">On</span></div>
+  <div class="ln"><span class="lab">Ignition switch (ends the flight)</span><span class="fld">SF↑</span></div>
+  <div class="ln"><span class="lab">Live screen switch</span><span class="fld">SH↓</span></div>
+  <div class="ln"><span class="lab">Temperature limit</span><span class="fld">375 °F</span></div>
+  <div class="ln"><span class="lab">Voltage limit</span><span class="fld">7.2 V</span></div>
+  <div class="ln"><span class="lab">Sensors</span><span class="fld">Find sensors</span></div>
+  <div class="ln"><span class="lab">Cylinder 1 temp</span><span class="fld sw">On</span><span class="fld">LEFT TEMP</span><span class="fld val">212°</span></div>
+  <div class="ln"><span class="lab">Cylinder 2 temp</span><span class="fld sw">On</span><span class="fld">RIGHT TEMP</span><span class="fld val">268°</span></div>
+  <div class="ln"><span class="lab">RPM, ground and air</span><span class="fld sw">On</span><span class="fld">ENGINE RPM</span><span class="fld val">1,480</span></div>
+  <div class="ln"><span class="lab">Voltage sag</span><span class="fld sw">On</span><span class="fld">RxBatt</span><span class="fld val">7.9 V</span></div>
+  <div class="ln"><span class="lab">VFR 2.4G</span><span class="fld sw">On</span><span class="fld">VFR 2.4G</span><span class="fld val">98%</span></div>
+  <div class="ln"><span class="lab">VFR 900M</span><span class="fld sw">On</span><span class="fld">VFR 900M</span><span class="fld val">96%</span></div>
+  <div class="ln"><span class="lab">RSSI 2.4G</span><span class="fld sw">On</span><span class="fld">RSSI 2.4G</span><span class="fld val">62 dB</span></div>
+  <div class="ln"><span class="lab">RSSI 900M</span><span class="fld sw">Off</span><span class="fld">Not set</span><span class="fld val">—</span></div>
+  <div class="ln"><span class="note">Changing a sensor restarts that metric's history</span></div>
+</div>
+
+<h2>What is not exact here</h2>
+<ul class="list">
+  <li>The glyph shapes. Ethos draws its own font; sizes, line heights and positions match the measured fonts, the letterforms will not.</li>
+  <li>The Ethos dialog and form chrome. Their exact borders and spacing come from Ethos, not from Wingman.</li>
+  <li>Light theme. All colours come from the counter's existing palette, which already has a light set; only the dark one is drawn here.</li>
+</ul>
+</main>

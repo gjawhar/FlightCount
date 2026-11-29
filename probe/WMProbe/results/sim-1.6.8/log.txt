@@ -1,0 +1,346 @@
+   38.5 configure form built
+   39.5 write: ign=nil src=nil sensor=nil
+
+   57.4 ==== WMProbe v1 boot 2026-11-15 20:52:06 base=SCRIPTS:/WMProbe/
+   57.4 getVersion ok=true -> {board=X20RS,lcdHeight=480,lcdWidth=800,major=1,minor=6,revision=8,serial=8799439955AA,simulation=true,suffix=,version=1.6.8}
+   57.4 getMemoryUsage ok=true -> {luaBitmapsRamAvailable=2621440,luaRamAvailable=1679221,mainStackAvailable=1000000,ramAvailable=1000000}
+   57.4 model ok=true -> New model | model00.bin
+   57.4 system: compile emergency exit getAudioVoice getLocale getMemoryUsage getSource getStickMode getVersion isSensorDiscoverActive killEvents listFiles playFile playHaptic playNumber playText playTone registerCrossfireModule registerDeviceConfig registerElrsModule registerGhostModule registerLayout registerMultimoduleProtocol registerSource registerSystemTool registerTask registerWidget resetBacklightTimeout voltageRange
+   57.4 form: addBitmapField addBooleanField addButton addChoiceField addColorField addExpansionPanel addFileField addLine addNumberField addPot addRadioHardware addSensorField addSliderField addSourceField addStaticText addStick addSwitch addSwitchField addTextButton addTextField addTrim clear create getFieldSlots height invalidate openDialog openProgressDialog
+   57.4 model: bitmap createCurve createSensor createTimer dirty getChannel getCurve getModule getTimer id name path resetFlight
+   57.4 lcd: GREY RGB color darkMode drawAnnulusSector drawBitmap drawCircle drawFilledCircle drawFilledRectangle drawFilledTriangle drawLine drawMask drawNumber drawPoint drawRectangle drawText drawTriangle font getTextSize getWindowSize hasFocus invalidate isVisible loadBitmap loadFont loadMask pen resetFocusTimeout setClipping setWindowTitle themeColor
+   57.5 EVT: EVT_CLOSE=3 EVT_KEY=0 EVT_OPEN=4 EVT_SHUTDOWN=2 EVT_TOUCH=1
+   57.5 KEY: KEY_DISP=4 KEY_DISP_BREAK=36 KEY_DISP_FIRST=100 KEY_DISP_LONG=132 KEY_DISP_REPEAT=68 KEY_DOWN=3 KEY_DOWN_BREAK=35 KEY_DOWN_FIRST=99 KEY_DOWN_LONG=131 KEY_DOWN_REPEAT=67 KEY_ENTER=1 KEY_ENTER_BREAK=33 KEY_ENTER_FIRST=97 KEY_ENTER_LONG=129 KEY_ENTER_REPEAT=65 KEY_EXIT_BREAK=35 KEY_EXIT_FIRST=99 KEY_EXIT_LONG=131 KEY_LEFT=5 KEY_LEFT_BREAK=37 KEY_LEFT_FIRST=101 KEY_LEFT_LONG=133 KEY_LEFT_REPEAT=69 KEY_MDL=2 KEY_MDL_BREAK=34 KEY_MDL_FIRST=98 KEY_MDL_LONG=130 KEY_MDL_REPEAT=66 KEY_MODEL_BREAK=34 KEY_MODEL_FIRST=98 KEY_MODEL_LONG=130 KEY_PAGE=0 KEY_PAGE_BREAK=32 KEY_PAGE_DOWN=32 KEY_PAGE_FIRST=96 KEY_PAGE_LONG=128 KEY_PAGE_NEXT=32 KEY_PAGE_PREVIOUS=128 KEY_PAGE_REPEAT=64 KEY_PAGE_UP=128 KEY_RIGHT=4 KEY_RIGHT_BREAK=36 KEY_RIGHT_FIRST=100 KEY_RIGHT_LONG=132 KEY_RIGHT_REPEAT=68 KEY_ROTARY_LEFT=4099 KEY_ROTARY_RIGHT=4100 KEY_RTN=3 KEY_RTN_BREAK=35 KEY_RTN_FIRST=99 KEY_RTN_LONG=131 KEY_RTN_REPEAT=67 KEY_SYS=5 KEY_SYSTEM_BREAK=37 KEY_SYSTEM_FIRST=101 KEY_SYSTEM_LONG=133 KEY_SYS_BREAK=37 KEY_SYS_FIRST=101 KEY_SYS_LONG=133 KEY_SYS_REPEAT=69 KEY_UP=2 KEY_UP_BREAK=34 KEY_UP_FIRST=98 KEY_UP_LONG=130 KEY_UP_REPEAT=66
+   57.5 TOUCH: TOUCH_END=16641 TOUCH_MOVE=16642 TOUCH_START=16640
+   57.5 CATEGORY: CATEGORY_ALWAYS_ON CATEGORY_ANALOG CATEGORY_CHANNEL CATEGORY_FLIGHT CATEGORY_FLIGHT_VALUE CATEGORY_FUNCTION_SWITCH CATEGORY_GYRO CATEGORY_GYRO_SWITCH CATEGORY_LOGIC_SWITCH CATEGORY_NONE CATEGORY_SWITCH CATEGORY_SWITCH_POSITION CATEGORY_SYSTEM CATEGORY_SYSTEM_EVENT CATEGORY_TELEMETRY_SENSOR CATEGORY_TIMER CATEGORY_TRAINER CATEGORY_TRIM CATEGORY_TRIM_POSITION
+   57.5 units: VOLT=2 FAHRENHEIT=22 CELSIUS=21 RPM=39 TELEMETRY_ACTIVE=3 TEXT_LEFT=0
+   57.5 clock os.clock=57.545 os.time=1794793926 distinct=2 minStep=0.001
+   57.6 analogs 0:Rudder=0.0 1:Elevator=0.0 2:Throttle=0.0 3:Aileron=0.0 4:Pot1=0.0 5:Pot2=0.0 6:Ext1=0.0 7:Ext2=0.0 8:Pot3=0.0 9:Slider left=0.0 10:Slider right=0.0 11:---=0.0
+   57.6 system.getSources not available; trying names
+   57.6 sensors found by name: 0 of 15
+   57.6 trace check ok=true -> previous trace.csv bytes=12 last line='57.37,1,0,0'
+   57.6 task registered=true (enable it under Model > Lua)
+   57.6 boot dump done
+   67.4 tick wWake=614 wPaint=0 tWake=0 vis=false focus=false luaFree=1645k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+   72.8 write: ign=nil src=nil sensor=nil
+   77.4 tick wWake=615 wPaint=0 tWake=350 vis=false focus=false luaFree=1639k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+   87.4 tick wWake=612 wPaint=0 tWake=612 vis=false focus=false luaFree=1638k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+   97.4 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1638k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  107.4 tick wWake=618 wPaint=0 tWake=618 vis=false focus=false luaFree=1649k tel=false stick=0 append n=5 avg=0.4ms max=1.0ms fail=0
+  117.4 tick wWake=613 wPaint=0 tWake=613 vis=false focus=false luaFree=1648k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  127.4 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1647k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  137.4 tick wWake=618 wPaint=0 tWake=618 vis=false focus=false luaFree=1646k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  147.4 tick wWake=616 wPaint=0 tWake=616 vis=false focus=false luaFree=1644k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  157.4 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1639k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  167.4 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1638k tel=false stick=0 append n=5 avg=0.8ms max=2.0ms fail=0
+  177.4 tick wWake=616 wPaint=0 tWake=616 vis=false focus=false luaFree=1637k tel=false stick=0 append n=5 avg=0.8ms max=2.0ms fail=0
+  187.5 tick wWake=617 wPaint=3 tWake=617 vis=true focus=false luaFree=1649k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  197.5 tick wWake=614 wPaint=19 tWake=614 vis=true focus=false luaFree=1647k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  207.5 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1644k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  207.9 wevt cat=0(EVT_KEY) val=4100(KEY_ROTARY_RIGHT) x=1 y=0
+  208.1 wevt cat=0(EVT_KEY) val=4100(KEY_ROTARY_RIGHT) x=1 y=0
+  209.1 wevt cat=0(EVT_KEY) val=97(KEY_ENTER_FIRST) x=0 y=0
+  209.4 wevt cat=0(EVT_KEY) val=33(KEY_ENTER_BREAK) x=0 y=0
+  209.4 button 'Dialog now' via enter key
+  209.4 openDialog[event] table form ok=true Dialog: 0xc48020
+  209.4 system.toast not available
+  217.5 tick wWake=602 wPaint=24 tWake=602 vis=true focus=true luaFree=1639k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  221.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=86 y=36
+  221.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=86 y=36
+  221.9 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=86 y=36
+  221.9 button 'Speak' via touch
+  222.0 playNumber 7.2 V ok=true -> nil
+  222.0 playNumber 385 F ok=true -> nil
+  222.0 playNumber 7.1 V (queue test) ok=true -> nil
+  227.5 tick wWake=611 wPaint=21 tWake=611 vis=true focus=true luaFree=1636k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  227.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=89 y=35
+  227.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=89 y=35
+  227.8 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=89 y=35
+  227.8 button 'Speak' via touch
+  227.8 playNumber 7.2 V ok=true -> nil
+  227.8 playNumber 385 F ok=true -> nil
+  227.8 playNumber 7.1 V (queue test) ok=true -> nil
+  228.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=145 y=40
+  228.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=145 y=40
+  229.0 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=145 y=40
+  229.0 button 'Speak' via touch
+  229.0 playNumber 7.2 V ok=true -> nil
+  229.0 playNumber 385 F ok=true -> nil
+  229.0 playNumber 7.1 V (queue test) ok=true -> nil
+  232.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=271 y=42
+  232.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=271 y=42
+  233.2 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=271 y=42
+  233.2 button 'Tone + buzz' via touch
+  233.2 playTone ok=true -> nil
+  233.2 playHaptic pattern ok=true -> nil
+  234.4 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=100 y=26
+  234.4 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=100 y=26
+  234.7 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=100 y=26
+  234.7 button 'Speak' via touch
+  234.7 playNumber 7.2 V ok=true -> nil
+  234.7 playNumber 385 F ok=true -> nil
+  234.7 playNumber 7.1 V (queue test) ok=true -> nil
+  235.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=282 y=37
+  235.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=282 y=37
+  235.9 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=282 y=37
+  235.9 button 'Tone + buzz' via touch
+  235.9 playTone ok=true -> nil
+  235.9 playHaptic pattern ok=true -> nil
+  237.5 tick wWake=612 wPaint=24 tWake=612 vis=true focus=true luaFree=1621k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  247.5 tick wWake=616 wPaint=20 tWake=616 vis=true focus=true luaFree=1636k tel=false stick=0 append n=5 avg=0.8ms max=2.0ms fail=0
+  253.7 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=498 y=39
+  253.7 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=498 y=39
+  253.9 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=498 y=39
+  253.9 button 'Dialog now' via touch
+  253.9 openDialog[event] table form ok=true Dialog: 0xc0b888
+  253.9 system.toast not available
+  257.5 tick wWake=610 wPaint=21 tWake=610 vis=true focus=false luaFree=1632k tel=false stick=0 append n=5 avg=0.4ms max=1.0ms fail=0
+  261.9 dialog[event] pressed: Dismiss
+  265.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=662 y=40
+  265.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=662 y=40
+  266.0 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=662 y=40
+  266.0 button 'Dialog 15 s' via touch
+  266.0 widget dialog armed: go to another screen
+  267.5 tick wWake=607 wPaint=22 tWake=607 vis=true focus=true luaFree=1648k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  275.5 wevt cat=0(EVT_KEY) val=99(KEY_EXIT_FIRST) x=0 y=0
+  275.7 wevt cat=0(EVT_KEY) val=35(KEY_EXIT_BREAK) x=0 y=0
+  277.5 tick wWake=613 wPaint=20 tWake=613 vis=true focus=false luaFree=1647k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  281.0 openDialog[widget wakeup] table form ok=true Dialog: 0xc47738
+  281.0 system.toast not available
+  285.2 dialog[widget wakeup] pressed: Dismiss
+  287.5 tick wWake=615 wPaint=3 tWake=615 vis=false focus=false luaFree=1640k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  297.5 tick wWake=614 wPaint=0 tWake=614 vis=false focus=false luaFree=1640k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  307.5 tick wWake=616 wPaint=0 tWake=616 vis=false focus=false luaFree=1639k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  317.5 tick wWake=616 wPaint=0 tWake=616 vis=false focus=false luaFree=1638k tel=false stick=0 append n=5 avg=1.4ms max=2.0ms fail=0
+  327.5 tick wWake=615 wPaint=11 tWake=615 vis=true focus=false luaFree=1635k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  337.5 tick wWake=612 wPaint=18 tWake=612 vis=true focus=false luaFree=1632k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  340.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=282 y=75
+  340.6 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=282 y=75
+  342.0 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=282 y=79
+  342.0 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=282 y=79
+  342.2 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=282 y=79
+  342.2 button 'Page 15 s' via touch
+  342.2 openPage armed: go to another screen
+  346.4 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=509 y=84
+  346.4 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=509 y=84
+  346.7 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=509 y=84
+  346.7 button 'Line test' via touch
+  346.7 line test: 360 segments in 0.00 ms
+  347.6 tick wWake=612 wPaint=22 tWake=612 vis=true focus=false luaFree=1612k tel=false stick=0 append n=5 avg=0.6ms max=2.0ms fail=0
+  357.2 system.openPage not available
+  357.6 tick wWake=613 wPaint=19 tWake=613 vis=true focus=false luaFree=1628k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  367.6 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1642k tel=false stick=0 append n=5 avg=1.4ms max=2.0ms fail=0
+  377.6 tick wWake=613 wPaint=20 tWake=613 vis=true focus=false luaFree=1641k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  387.6 tick wWake=613 wPaint=20 tWake=613 vis=true focus=false luaFree=1638k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  397.6 tick wWake=612 wPaint=20 tWake=613 vis=true focus=false luaFree=1636k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  407.6 tick wWake=612 wPaint=19 tWake=611 vis=true focus=false luaFree=1635k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  417.6 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1634k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  427.6 tick wWake=611 wPaint=20 tWake=611 vis=true focus=false luaFree=1631k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  437.6 tick wWake=612 wPaint=19 tWake=612 vis=true focus=false luaFree=1632k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  447.6 tick wWake=610 wPaint=20 tWake=610 vis=true focus=false luaFree=1629k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  450.4 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=641 y=42
+  450.4 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=641 y=42
+  450.8 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=641 y=42
+  450.8 button 'Dialog 15 s' via touch
+  450.8 widget dialog armed: go to another screen
+  457.6 tick wWake=613 wPaint=19 tWake=613 vis=false focus=false luaFree=1642k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  465.8 openDialog[widget wakeup] table form ok=true Dialog: 0xc4cc50
+  465.8 system.toast not available
+  467.6 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1639k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  477.6 tick wWake=616 wPaint=0 tWake=616 vis=false focus=false luaFree=1638k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  487.7 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1637k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  488.0 dialog[widget wakeup] pressed: Dismiss permanently
+  497.7 tick wWake=614 wPaint=16 tWake=614 vis=true focus=false luaFree=1633k tel=false stick=0 append n=5 avg=0.6ms max=2.0ms fail=0
+  502.2 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=56 y=83
+  502.2 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=56 y=83
+  502.4 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=56 y=83
+  502.4 button 'Task dlg 15 s' via touch
+  502.4 task dialog armed: go to another screen
+  507.7 tick wWake=613 wPaint=21 tWake=613 vis=true focus=false luaFree=1630k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  517.5 openDialog[task] table form ok=true nil
+  517.5 system.toast not available
+  517.7 tick wWake=617 wPaint=2 tWake=617 vis=false focus=false luaFree=1624k tel=false stick=0 append n=5 avg=1.8ms max=2.0ms fail=0
+  527.7 tick wWake=616 wPaint=9 tWake=616 vis=true focus=false luaFree=1629k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  529.0 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=100 y=80
+  529.0 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=100 y=80
+  529.4 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=100 y=80
+  529.4 button 'Task dlg 15 s' via touch
+  529.4 task dialog armed: go to another screen
+  537.7 tick wWake=613 wPaint=20 tWake=613 vis=true focus=false luaFree=1628k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  544.5 openDialog[task] table form ok=true nil
+  544.5 system.toast not available
+  547.7 tick wWake=614 wPaint=9 tWake=614 vis=false focus=false luaFree=1639k tel=false stick=0 append n=5 avg=1.4ms max=2.0ms fail=0
+  557.7 tick wWake=620 wPaint=0 tWake=620 vis=false focus=false luaFree=1639k tel=false stick=0 append n=5 avg=1.4ms max=2.0ms fail=0
+  567.7 tick wWake=621 wPaint=0 tWake=621 vis=false focus=false luaFree=1638k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  575.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=134 y=81
+  575.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=134 y=81
+  576.1 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=134 y=81
+  576.1 button 'Task dlg 15 s' via touch
+  576.1 task dialog armed: go to another screen
+  577.7 tick wWake=617 wPaint=9 tWake=617 vis=true focus=false luaFree=1634k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  587.7 tick wWake=616 wPaint=0 tWake=616 vis=false focus=false luaFree=1636k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  591.1 openDialog[task] table form ok=true nil
+  591.1 system.toast not available
+  597.7 tick wWake=618 wPaint=0 tWake=618 vis=false focus=false luaFree=1635k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  607.7 tick wWake=618 wPaint=0 tWake=618 vis=false focus=false luaFree=1634k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  617.7 tick wWake=617 wPaint=0 tWake=618 vis=false focus=false luaFree=1633k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  627.7 tick wWake=617 wPaint=2 tWake=616 vis=true focus=false luaFree=1628k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  637.7 tick wWake=613 wPaint=18 tWake=613 vis=false focus=false luaFree=1639k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  638.3 configure form built
+  647.8 tick wWake=616 wPaint=0 tWake=616 vis=false focus=false luaFree=1637k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  653.0 ignition switch 'SF↓' state=true
+  654.1 write: ign=SF↓ src=nil sensor=nil
+  657.8 tick wWake=615 wPaint=0 tWake=615 vis=false focus=false luaFree=1636k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  665.8 write: ign=SF↓ src=Throttle sensor=nil
+  667.8 tick wWake=614 wPaint=0 tWake=614 vis=false focus=false luaFree=1635k tel=false stick=625 append n=5 avg=1.0ms max=1.0ms fail=0
+  667.8 rate per 10s (changes/maxAge) Throttle:0
+  677.8 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1634k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  677.8 rate per 10s (changes/maxAge) Throttle:0
+  687.8 tick wWake=615 wPaint=12 tWake=615 vis=true focus=false luaFree=1635k tel=false stick=10086 append n=4 avg=1.3ms max=3.0ms fail=0
+  687.8 rate per 10s (changes/maxAge) Throttle:88
+  697.8 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1634k tel=false stick=5601 append n=5 avg=1.6ms max=5.0ms fail=0
+  697.8 rate per 10s (changes/maxAge) Throttle:46
+  703.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=524 y=91
+  703.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=524 y=91
+  704.0 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=524 y=91
+  704.0 button 'Line test' via touch
+  704.0 line test: 360 segments in 0.00 ms
+  707.8 tick wWake=613 wPaint=21 tWake=613 vis=true focus=false luaFree=1627k tel=false stick=14427 append n=5 avg=0.6ms max=1.0ms fail=0
+  707.8 rate per 10s (changes/maxAge) Throttle:104
+  709.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=714 y=77
+  709.8 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=714 y=77
+  710.0 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=714 y=77
+  710.0 button 'Sensors' via touch
+  710.0 analogs 0:Rudder=195.0 1:Elevator=0.0 2:Throttle=952.0 3:Aileron=0.0 4:Pot1=0.0 5:Pot2=0.0 6:Ext1=0.0 7:Ext2=0.0 8:Pot3=0.0 9:Slider left=0.0 10:Slider right=0.0 11:---=0.0
+  710.0 system.getSources not available; trying names
+  710.0 sensors found by name: 0 of 15
+  717.8 tick wWake=612 wPaint=21 tWake=612 vis=true focus=false luaFree=1627k tel=false stick=3543 append n=5 avg=1.0ms max=1.0ms fail=0
+  727.8 tick wWake=614 wPaint=19 tWake=614 vis=true focus=false luaFree=1643k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  737.8 tick wWake=610 wPaint=20 tWake=610 vis=true focus=false luaFree=1642k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  747.8 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1638k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  757.8 tick wWake=613 wPaint=20 tWake=613 vis=true focus=false luaFree=1637k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  767.8 tick wWake=613 wPaint=19 tWake=613 vis=true focus=false luaFree=1636k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  777.8 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1631k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  787.8 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1627k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  797.8 tick wWake=610 wPaint=20 tWake=611 vis=true focus=false luaFree=1626k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  807.8 tick wWake=612 wPaint=19 tWake=611 vis=true focus=false luaFree=1625k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  817.9 tick wWake=613 wPaint=20 tWake=613 vis=true focus=false luaFree=1642k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  827.9 tick wWake=611 wPaint=20 tWake=611 vis=true focus=false luaFree=1638k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  837.9 tick wWake=611 wPaint=19 tWake=611 vis=true focus=false luaFree=1640k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  847.9 tick wWake=610 wPaint=20 tWake=610 vis=true focus=false luaFree=1632k tel=false stick=0 append n=5 avg=1.6ms max=2.0ms fail=0
+  857.9 tick wWake=613 wPaint=20 tWake=613 vis=true focus=false luaFree=1631k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  867.9 tick wWake=611 wPaint=19 tWake=611 vis=true focus=false luaFree=1631k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  877.9 tick wWake=611 wPaint=20 tWake=611 vis=true focus=false luaFree=1630k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  887.9 tick wWake=611 wPaint=20 tWake=611 vis=true focus=false luaFree=1627k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  897.9 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1626k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  907.9 tick wWake=612 wPaint=19 tWake=612 vis=true focus=false luaFree=1625k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  917.9 tick wWake=610 wPaint=20 tWake=610 vis=true focus=false luaFree=1642k tel=false stick=0 append n=5 avg=0.6ms max=1.0ms fail=0
+  928.0 tick wWake=611 wPaint=20 tWake=611 vis=true focus=false luaFree=1634k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  938.0 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1633k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+    1.2 read: ign=SF↓ src=Throttle sensor=nil
+
+    1.2 ==== WMProbe v1 boot 2026-11-15 21:06:54 base=SCRIPTS:/WMProbe/
+    1.2 getVersion ok=true -> {board=X20RS,lcdHeight=480,lcdWidth=800,major=1,minor=6,revision=8,serial=8799439955AA,simulation=true,suffix=,version=1.6.8}
+    1.2 getMemoryUsage ok=true -> {luaBitmapsRamAvailable=2621440,luaRamAvailable=1685017,mainStackAvailable=1000000,ramAvailable=1000000}
+    1.2 model ok=true -> New model | model00.bin
+    1.2 ignition switch 'SF↓' state=false
+    1.2 system: compile emergency exit getAudioVoice getLocale getMemoryUsage getSource getStickMode getVersion isSensorDiscoverActive killEvents listFiles playFile playHaptic playNumber playText playTone registerCrossfireModule registerDeviceConfig registerElrsModule registerGhostModule registerLayout registerMultimoduleProtocol registerSource registerSystemTool registerTask registerWidget resetBacklightTimeout voltageRange
+    1.2 form: addBitmapField addBooleanField addButton addChoiceField addColorField addExpansionPanel addFileField addLine addNumberField addPot addRadioHardware addSensorField addSliderField addSourceField addStaticText addStick addSwitch addSwitchField addTextButton addTextField addTrim clear create getFieldSlots height invalidate openDialog openProgressDialog
+    1.2 model: bitmap createCurve createSensor createTimer dirty getChannel getCurve getModule getTimer id name path resetFlight
+    1.3 lcd: GREY RGB color darkMode drawAnnulusSector drawBitmap drawCircle drawFilledCircle drawFilledRectangle drawFilledTriangle drawLine drawMask drawNumber drawPoint drawRectangle drawText drawTriangle font getTextSize getWindowSize hasFocus invalidate isVisible loadBitmap loadFont loadMask pen resetFocusTimeout setClipping setWindowTitle themeColor
+    1.3 EVT: EVT_CLOSE=3 EVT_KEY=0 EVT_OPEN=4 EVT_SHUTDOWN=2 EVT_TOUCH=1
+    1.3 KEY: KEY_DISP=4 KEY_DISP_BREAK=36 KEY_DISP_FIRST=100 KEY_DISP_LONG=132 KEY_DISP_REPEAT=68 KEY_DOWN=3 KEY_DOWN_BREAK=35 KEY_DOWN_FIRST=99 KEY_DOWN_LONG=131 KEY_DOWN_REPEAT=67 KEY_ENTER=1 KEY_ENTER_BREAK=33 KEY_ENTER_FIRST=97 KEY_ENTER_LONG=129 KEY_ENTER_REPEAT=65 KEY_EXIT_BREAK=35 KEY_EXIT_FIRST=99 KEY_EXIT_LONG=131 KEY_LEFT=5 KEY_LEFT_BREAK=37 KEY_LEFT_FIRST=101 KEY_LEFT_LONG=133 KEY_LEFT_REPEAT=69 KEY_MDL=2 KEY_MDL_BREAK=34 KEY_MDL_FIRST=98 KEY_MDL_LONG=130 KEY_MDL_REPEAT=66 KEY_MODEL_BREAK=34 KEY_MODEL_FIRST=98 KEY_MODEL_LONG=130 KEY_PAGE=0 KEY_PAGE_BREAK=32 KEY_PAGE_DOWN=32 KEY_PAGE_FIRST=96 KEY_PAGE_LONG=128 KEY_PAGE_NEXT=32 KEY_PAGE_PREVIOUS=128 KEY_PAGE_REPEAT=64 KEY_PAGE_UP=128 KEY_RIGHT=4 KEY_RIGHT_BREAK=36 KEY_RIGHT_FIRST=100 KEY_RIGHT_LONG=132 KEY_RIGHT_REPEAT=68 KEY_ROTARY_LEFT=4099 KEY_ROTARY_RIGHT=4100 KEY_RTN=3 KEY_RTN_BREAK=35 KEY_RTN_FIRST=99 KEY_RTN_LONG=131 KEY_RTN_REPEAT=67 KEY_SYS=5 KEY_SYSTEM_BREAK=37 KEY_SYSTEM_FIRST=101 KEY_SYSTEM_LONG=133 KEY_SYS_BREAK=37 KEY_SYS_FIRST=101 KEY_SYS_LONG=133 KEY_SYS_REPEAT=69 KEY_UP=2 KEY_UP_BREAK=34 KEY_UP_FIRST=98 KEY_UP_LONG=130 KEY_UP_REPEAT=66
+    1.3 TOUCH: TOUCH_END=16641 TOUCH_MOVE=16642 TOUCH_START=16640
+    1.3 CATEGORY: CATEGORY_ALWAYS_ON CATEGORY_ANALOG CATEGORY_CHANNEL CATEGORY_FLIGHT CATEGORY_FLIGHT_VALUE CATEGORY_FUNCTION_SWITCH CATEGORY_GYRO CATEGORY_GYRO_SWITCH CATEGORY_LOGIC_SWITCH CATEGORY_NONE CATEGORY_SWITCH CATEGORY_SWITCH_POSITION CATEGORY_SYSTEM CATEGORY_SYSTEM_EVENT CATEGORY_TELEMETRY_SENSOR CATEGORY_TIMER CATEGORY_TRAINER CATEGORY_TRIM CATEGORY_TRIM_POSITION
+    1.3 units: VOLT=2 FAHRENHEIT=22 CELSIUS=21 RPM=39 TELEMETRY_ACTIVE=3 TEXT_LEFT=0
+    1.3 clock os.clock=1.318 os.time=1794794814 distinct=2 minStep=0.001
+    1.3 analogs 0:Rudder=0.0 1:Elevator=0.0 2:Throttle=0.0 3:Aileron=0.0 4:Pot1=0.0 5:Pot2=0.0 6:Ext1=0.0 7:Ext2=0.0 8:Pot3=0.0 9:Slider left=0.0 10:Slider right=0.0 11:---=0.0
+    1.3 system.getSources not available; trying names
+    1.3 sensors found by name: 0 of 15
+    1.3 trace check ok=true -> previous trace.csv bytes=7446 last line='1.22,1,0,0'
+    1.4 task registered=true (enable it under Model > Lua)
+    1.4 boot dump done
+   11.2 tick wWake=616 wPaint=0 tWake=615 vis=false focus=false luaFree=1660k tel=false stick=0 append n=5 avg=0.6ms max=2.0ms fail=0
+   11.2 rate per 10s (changes/maxAge) Throttle:0
+   21.2 tick wWake=616 wPaint=13 tWake=616 vis=true focus=false luaFree=1657k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+   21.2 rate per 10s (changes/maxAge) Throttle:0
+   31.2 tick wWake=612 wPaint=20 tWake=612 vis=true focus=false luaFree=1656k tel=false stick=0 append n=5 avg=1.4ms max=2.0ms fail=0
+   31.2 rate per 10s (changes/maxAge) Throttle:0
+   34.5 configure form built
+   34.5 live value in settings form ok=true nil
+   41.2 tick wWake=609 wPaint=4 tWake=609 vis=false focus=false luaFree=1656k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+   41.2 rate per 10s (changes/maxAge) Throttle:0
+   51.3 tick wWake=614 wPaint=17 tWake=614 vis=true focus=false luaFree=1653k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+   51.3 rate per 10s (changes/maxAge) Throttle:0
+   61.3 tick wWake=614 wPaint=20 tWake=614 vis=true focus=false luaFree=1646k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+   61.3 rate per 10s (changes/maxAge) Throttle:0
+   71.3 tick wWake=611 wPaint=20 tWake=611 vis=true focus=false luaFree=1645k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+   71.3 rate per 10s (changes/maxAge) Throttle:0
+   81.3 tick wWake=615 wPaint=19 tWake=615 vis=true focus=false luaFree=1646k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+   81.3 rate per 10s (changes/maxAge) Throttle:0
+    1.9 read: ign=SF↓ src=Throttle sensor=nil
+
+    2.0 ==== WMProbe v2 boot 2026-11-15 21:09:06 base=SCRIPTS:/WMProbe/
+    2.0 getVersion ok=true -> {board=X20RS,lcdHeight=480,lcdWidth=800,major=1,minor=6,revision=8,serial=8799439955AA,simulation=true,suffix=,version=1.6.8}
+    2.0 getMemoryUsage ok=true -> {luaBitmapsRamAvailable=2621440,luaRamAvailable=1684942,mainStackAvailable=1000000,ramAvailable=1000000}
+    2.0 model ok=true -> New model | model00.bin
+    2.0 ignition switch 'SF↓' state=false
+    2.0 system: compile emergency exit getAudioVoice getLocale getMemoryUsage getSource getStickMode getVersion isSensorDiscoverActive killEvents listFiles playFile playHaptic playNumber playText playTone registerCrossfireModule registerDeviceConfig registerElrsModule registerGhostModule registerLayout registerMultimoduleProtocol registerSource registerSystemTool registerTask registerWidget resetBacklightTimeout voltageRange
+    2.0 form: addBitmapField addBooleanField addButton addChoiceField addColorField addExpansionPanel addFileField addLine addNumberField addPot addRadioHardware addSensorField addSliderField addSourceField addStaticText addStick addSwitch addSwitchField addTextButton addTextField addTrim clear create getFieldSlots height invalidate openDialog openProgressDialog
+    2.0 model: bitmap createCurve createSensor createTimer dirty getChannel getCurve getModule getTimer id name path resetFlight
+    2.1 lcd: GREY RGB color darkMode drawAnnulusSector drawBitmap drawCircle drawFilledCircle drawFilledRectangle drawFilledTriangle drawLine drawMask drawNumber drawPoint drawRectangle drawText drawTriangle font getTextSize getWindowSize hasFocus invalidate isVisible loadBitmap loadFont loadMask pen resetFocusTimeout setClipping setWindowTitle themeColor
+    2.1 EVT: EVT_CLOSE=3 EVT_KEY=0 EVT_OPEN=4 EVT_SHUTDOWN=2 EVT_TOUCH=1
+    2.1 KEY: KEY_DISP=4 KEY_DISP_BREAK=36 KEY_DISP_FIRST=100 KEY_DISP_LONG=132 KEY_DISP_REPEAT=68 KEY_DOWN=3 KEY_DOWN_BREAK=35 KEY_DOWN_FIRST=99 KEY_DOWN_LONG=131 KEY_DOWN_REPEAT=67 KEY_ENTER=1 KEY_ENTER_BREAK=33 KEY_ENTER_FIRST=97 KEY_ENTER_LONG=129 KEY_ENTER_REPEAT=65 KEY_EXIT_BREAK=35 KEY_EXIT_FIRST=99 KEY_EXIT_LONG=131 KEY_LEFT=5 KEY_LEFT_BREAK=37 KEY_LEFT_FIRST=101 KEY_LEFT_LONG=133 KEY_LEFT_REPEAT=69 KEY_MDL=2 KEY_MDL_BREAK=34 KEY_MDL_FIRST=98 KEY_MDL_LONG=130 KEY_MDL_REPEAT=66 KEY_MODEL_BREAK=34 KEY_MODEL_FIRST=98 KEY_MODEL_LONG=130 KEY_PAGE=0 KEY_PAGE_BREAK=32 KEY_PAGE_DOWN=32 KEY_PAGE_FIRST=96 KEY_PAGE_LONG=128 KEY_PAGE_NEXT=32 KEY_PAGE_PREVIOUS=128 KEY_PAGE_REPEAT=64 KEY_PAGE_UP=128 KEY_RIGHT=4 KEY_RIGHT_BREAK=36 KEY_RIGHT_FIRST=100 KEY_RIGHT_LONG=132 KEY_RIGHT_REPEAT=68 KEY_ROTARY_LEFT=4099 KEY_ROTARY_RIGHT=4100 KEY_RTN=3 KEY_RTN_BREAK=35 KEY_RTN_FIRST=99 KEY_RTN_LONG=131 KEY_RTN_REPEAT=67 KEY_SYS=5 KEY_SYSTEM_BREAK=37 KEY_SYSTEM_FIRST=101 KEY_SYSTEM_LONG=133 KEY_SYS_BREAK=37 KEY_SYS_FIRST=101 KEY_SYS_LONG=133 KEY_SYS_REPEAT=69 KEY_UP=2 KEY_UP_BREAK=34 KEY_UP_FIRST=98 KEY_UP_LONG=130 KEY_UP_REPEAT=66
+    2.1 TOUCH: TOUCH_END=16641 TOUCH_MOVE=16642 TOUCH_START=16640
+    2.1 CATEGORY: CATEGORY_ALWAYS_ON CATEGORY_ANALOG CATEGORY_CHANNEL CATEGORY_FLIGHT CATEGORY_FLIGHT_VALUE CATEGORY_FUNCTION_SWITCH CATEGORY_GYRO CATEGORY_GYRO_SWITCH CATEGORY_LOGIC_SWITCH CATEGORY_NONE CATEGORY_SWITCH CATEGORY_SWITCH_POSITION CATEGORY_SYSTEM CATEGORY_SYSTEM_EVENT CATEGORY_TELEMETRY_SENSOR CATEGORY_TIMER CATEGORY_TRAINER CATEGORY_TRIM CATEGORY_TRIM_POSITION
+    2.1 units: VOLT=2 FAHRENHEIT=22 CELSIUS=21 RPM=39 TELEMETRY_ACTIVE=3 TEXT_LEFT=0
+    2.1 clock os.clock=2.114 os.time=1794794946 distinct=2 minStep=0.001
+    2.1 analogs 0:Rudder=0.0 1:Elevator=0.0 2:Throttle=0.0 3:Aileron=0.0 4:Pot1=0.0 5:Pot2=0.0 6:Ext1=0.0 7:Ext2=0.0 8:Pot3=0.0 9:Slider left=0.0 10:Slider right=0.0 11:---=0.0
+    2.1 system.getSources not available; trying names
+    2.1 sensors found by name: 0 of 15
+    2.1 trace check ok=true -> previous trace.csv bytes=8128 last line='2.00,1,0,0'
+    2.2 task registered=true (enable it under Model > Lua)
+    2.2 boot dump done
+   12.0 tick wWake=615 wPaint=11 tWake=614 vis=true focus=false luaFree=1660k tel=false stick=0 append n=5 avg=1.6ms max=2.0ms fail=0
+   12.0 rate per 10s (changes/maxAge) Throttle:0
+   14.1 configure form built
+   14.1 live value in settings form ok=true shown='0%' nil
+   22.0 tick wWake=617 wPaint=2 tWake=618 vis=false focus=false luaFree=1658k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+   22.0 rate per 10s (changes/maxAge) Throttle:0
+   32.0 tick wWake=619 wPaint=0 tWake=618 vis=false focus=false luaFree=1657k tel=false stick=2580 append n=5 avg=1.0ms max=2.0ms fail=0
+   32.0 rate per 10s (changes/maxAge) Throttle:16
+   42.0 tick wWake=618 wPaint=0 tWake=618 vis=false focus=false luaFree=1656k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+   42.0 rate per 10s (changes/maxAge) Throttle:0
+   52.0 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1655k tel=false stick=0 append n=5 avg=1.4ms max=2.0ms fail=0
+   52.0 rate per 10s (changes/maxAge) Throttle:0
+   62.1 tick wWake=614 wPaint=0 tWake=614 vis=false focus=false luaFree=1654k tel=false stick=0 append n=5 avg=9.0ms max=41.0ms fail=0
+   62.1 rate per 10s (changes/maxAge) Throttle:0
+   72.1 tick wWake=612 wPaint=17 tWake=612 vis=true focus=false luaFree=1647k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+   72.1 rate per 10s (changes/maxAge) Throttle:0
+   82.1 tick wWake=611 wPaint=20 tWake=611 vis=true focus=false luaFree=1644k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+   82.1 rate per 10s (changes/maxAge) Throttle:0
+   84.7 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=129 y=79
+   84.7 wevt cat=1(EVT_TOUCH) val=16640(TOUCH_START) x=129 y=79
+   85.0 wevt cat=1(EVT_TOUCH) val=16641(TOUCH_END) x=129 y=79
+   85.0 button 'Task dlg 15 s' via touch
+   85.0 task dialog armed: go to another screen
+   92.1 tick wWake=613 wPaint=17 tWake=613 vis=false focus=false luaFree=1648k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+   92.1 rate per 10s (changes/maxAge) Throttle:0
+  100.0 openDialog[task] table form ok=true nil
+  100.0 system.toast not available
+  102.1 tick wWake=619 wPaint=0 tWake=619 vis=false focus=false luaFree=1659k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  102.1 rate per 10s (changes/maxAge) Throttle:0
+  112.1 tick wWake=620 wPaint=0 tWake=620 vis=false focus=false luaFree=1658k tel=false stick=0 append n=5 avg=2.0ms max=2.0ms fail=0
+  112.1 rate per 10s (changes/maxAge) Throttle:0
+  122.1 tick wWake=620 wPaint=0 tWake=620 vis=false focus=false luaFree=1657k tel=false stick=0 append n=5 avg=1.0ms max=2.0ms fail=0
+  122.1 rate per 10s (changes/maxAge) Throttle:0
+  132.1 tick wWake=620 wPaint=0 tWake=620 vis=false focus=false luaFree=1656k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  132.1 rate per 10s (changes/maxAge) Throttle:0
+  142.1 tick wWake=617 wPaint=0 tWake=617 vis=false focus=false luaFree=1651k tel=false stick=0 append n=5 avg=1.2ms max=2.0ms fail=0
+  142.1 rate per 10s (changes/maxAge) Throttle:0
+  152.1 tick wWake=618 wPaint=0 tWake=618 vis=false focus=false luaFree=1651k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  152.1 rate per 10s (changes/maxAge) Throttle:0
+  162.1 tick wWake=619 wPaint=0 tWake=619 vis=false focus=false luaFree=1650k tel=false stick=0 append n=5 avg=1.0ms max=1.0ms fail=0
+  162.1 rate per 10s (changes/maxAge) Throttle:0
+  172.1 tick wWake=619 wPaint=0 tWake=619 vis=false focus=false luaFree=1649k tel=false stick=0 append n=5 avg=0.8ms max=1.0ms fail=0
+  172.1 rate per 10s (changes/maxAge) Throttle:0

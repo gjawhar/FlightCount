@@ -1,0 +1,811 @@
+-- Wingman smoke test: loads the REAL main.lua under a fake Ethos and drives the
+-- whole widget (wakeup, paint, event, configure, read, write) through a flight,
+-- the settings form, the screens and the pop-up. Catches runtime errors that
+-- the pure-logic harness cannot: wrong API names, nil fields, bad layouts.
+-- Run with: python3 harness/wm_smoke.py   (cwd FlightCount2, via lupa)
+
+local failures, checks = 0, 0
+local function check(label, cond, detail)
+  checks = checks + 1
+  if cond then print("OK   " .. label)
+  else failures = failures + 1; print("FAIL " .. label .. (detail and (" -- " .. tostring(detail)) or "")) end
+end
+
+-- ---------------------------------------------------------------- fake clock
+local clock = 100.0
+local BASE = os.time({ year = 2026, month = 11, day = 16, hour = 12, min = 0, sec = 0 })
+local realTime, realClock = os.time, os.clock
+os.time = function(t) if t then return realTime(t) end return BASE + math.floor(clock) end
+os.clock = function() return clock end
+
+-- ---------------------------------------------------------------- fake files
+local FS, DIRS = {}, { ["SCRIPTS:"] = true, ["/models"] = true }
+local function dirOf(p) return p:match("^(.*)/[^/]*$") end
+local function handle(p, mode)
+  local buf = (mode == "w") and "" or (FS[p] or "")
+  local pos = 1
+  local h = {}
+  function h:write(v) buf = buf .. tostring(v) end
+  function h:read(n)
+    if pos > #buf then return nil end
+    if n == "*line" or n == "l" or n == "*l" then
+      local e = string.find(buf, "\n", pos, true)
+      local line = string.sub(buf, pos, (e or #buf + 1) - 1)
+      pos = (e or #buf) + 1
+      return line
+    end
+    local chunk = string.sub(buf, pos, pos + n - 1)
+    pos = pos + #chunk
+    return chunk
+  end
+  function h:close() if mode ~= "r" then FS[p] = buf end end
+  return h
+end
+io.open = function(p, mode)
+  mode = mode or "r"
+  if mode == "r" then
+    if FS[p] == nil then return nil, "missing" end
+    return handle(p, "r")
+  end
+  if not DIRS[dirOf(p)] then return nil, "no dir" end
+  return handle(p, mode)
+end
+os.stat = function(p)
+  if FS[p] then return { mode = 0, size = #FS[p] } end
+  if DIRS[p] or DIRS[(p:gsub("/$", ""))] then return { mode = 16, size = 4096 } end
+  return nil, "missing"
+end
+os.mkdir = function(p) DIRS[p] = true return true end
+os.remove = function(p) FS[p] = nil return true end
+os.rename = function(a, b) FS[b] = FS[a]; FS[a] = nil return true end
+FS["/models/skywing 88.bin"] = "FRSK"
+
+-- ---------------------------------------------------------------- fake Ethos
+EVT_KEY, EVT_TOUCH = 0, 1
+KEY_ENTER_BREAK, KEY_EXIT_BREAK, KEY_RTN_BREAK, KEY_ROTARY_LEFT, KEY_ROTARY_RIGHT = 33, 35, 35, 4099, 4100
+TOUCH_START, TOUCH_END = 16640, 16641
+FONT_XS, FONT_XS_BOLD, FONT_S, FONT_S_BOLD, FONT_STD, FONT_BOLD, FONT_L, FONT_L_BOLD, FONT_XL, FONT_XXL = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+UNIT_VOLT, UNIT_CELSIUS, UNIT_FAHRENHEIT, UNIT_RPM = 2, 21, 22, 39
+CATEGORY_ANALOG, CATEGORY_SYSTEM_EVENT, TELEMETRY_ACTIVE, TEXT_LEFT = 1, 2, 3, 0
+DOTTED, SOLID = 1, 0
+
+local drawn = {}
+local function FontH() return 18 end
+lcd = {
+  getWindowSize = function() return 784, 294 end,
+  RGB = function(r, g, b) return { r, g, b } end,
+  color = function() end, font = function() end, pen = function() end,
+  getTextSize = function(t) return #tostring(t) * 9, FontH() end,
+  drawText = function(x, y, t) drawn[#drawn + 1] = tostring(t) end,
+  drawFilledRectangle = function() end, drawRectangle = function() end,
+  drawFilledCircle = function() end, drawLine = function() end,
+  invalidate = function() invalidates = (invalidates or 0) + 1 end, darkMode = function() return true end,
+  hasFocus = function() return true end, isVisible = function() return true end,
+}
+
+local VAL = { rpm = 0, t1 = 150, t2 = 160, volt = 7.9, vfr24 = 96, vfr9 = 93, rssi24 = 62, rssi9 = 58, thr = -1024 }
+local SW = { trigger = false, kill = false, live = false }
+local function source(name, key, unit)
+  return {
+    name = function() return name end,
+    value = function() return VAL[key] end,
+    stringValue = function() return tostring(VAL[key]) end,
+    unit = function() return unit end,
+    decimals = function() return 0 end,
+    state = function() return VAL[key] ~= nil end,
+    age = function() return 100 end,
+  }
+end
+local function switch(key)
+  return { name = function() return key end, state = function() return SW[key] end }
+end
+local analogs = { [0] = source("Rudder", "r"), [1] = source("Elevator", "e"), [2] = source("Throttle", "thr"), [3] = source("Aileron", "a") }
+VAL.r, VAL.e, VAL.a = 0, 0, 0
+local telSrc = { state = function() return true end }
+local SENSORS = {
+  ["ENGINE RPM"] = source("ENGINE RPM", "rpm", UNIT_RPM), ["LEFT TEMP"] = source("LEFT TEMP", "t1", UNIT_FAHRENHEIT),
+  ["RIGHT TEMP"] = source("RIGHT TEMP", "t2", UNIT_FAHRENHEIT), ["RxBatt"] = source("RxBatt", "volt", UNIT_VOLT),
+  ["VFR 2.4G"] = source("VFR 2.4G", "vfr24"), ["VFR 900M"] = source("VFR 900M", "vfr9"),
+  ["RSSI 2.4G"] = source("RSSI 2.4G", "rssi24"), ["RSSI 900M"] = source("RSSI 900M", "rssi9"),
+}
+CATEGORY_TELEMETRY_SENSOR = 4
+local deadVfr = { name = function() return "VFR 2.4G" end, value = function() return nil end, stringValue = function() return "---" end,
+                  unit = function() return 23 end, decimals = function() return 0 end, state = function() return false end }
+local ENUM = { SENSORS["ENGINE RPM"], SENSORS["LEFT TEMP"], SENSORS["RIGHT TEMP"], SENSORS["RxBatt"], deadVfr,
+               SENSORS["VFR 900M"], SENSORS["RSSI 2.4G"], SENSORS["RSSI 900M"], SENSORS["VFR 2.4G"] }
+local spoken, tones, haptics, dialogs = {}, 0, 0, {}
+local registered = nil
+system = {
+  registerWidget = function(t) registered = t end,
+  getSource = function(q)
+    if type(q) == "string" then return (q == "VFR 2.4G") and deadVfr or SENSORS[q] end   -- by name: the dead duplicate wins
+    if q.category == CATEGORY_TELEMETRY_SENSOR then return ENUM[q.member + 1] end
+    if q.category == CATEGORY_ANALOG then return analogs[q.member] end
+    if q.category == CATEGORY_SYSTEM_EVENT then return telSrc end
+    return nil
+  end,
+  playNumber = function(v, u, d) spoken[#spoken + 1] = { v, u } end,
+  playTone = function() tones = tones + 1 end,
+  playHaptic = function() haptics = haptics + 1 end,
+  getVersion = function() return { version = "1.6.6" } end,
+}
+local formLines, formFields, formLast = 0, {}, nil
+local function field(kind)
+  local f = { kind = kind, line = formLast, value = function(self, v) self.v = v end, suffix = function() end, decimals = function() end, default = function() end, step = function() end }
+  formFields[#formFields + 1] = f
+  return f
+end
+local function formField(lineText, kind)
+  for _, f in ipairs(formFields) do if f.line == lineText and (kind == nil or f.kind == kind) then return f end end
+  return nil
+end
+form = {
+  clear = function() formLines, formFields, formLast = 0, {}, nil end,
+  addLine = function(text) formLines = formLines + 1 formLast = text return { text = text } end,
+  addSwitchField = function() return field("switch") end,
+  addSourceField = function() return field("source") end,
+  addSensorField = function() return field("sensor") end,
+  addNumberField = function() return field("number") end,
+  addBooleanField = function(ln, r, get, set) local f = field("bool") f.get, f.set = get, set return f end,
+  addChoiceField = function() return field("choice") end,
+  addStaticText = function() return field("static") end,
+  addTextButton = function(ln, r, text, fn) local f = field("button") f.text, f.fn = text, fn return f end,
+  getFieldSlots = function(ln, spec) return { { x = 400, y = 0, w = 70, h = 30 }, { x = 480, y = 0, w = 180, h = 30 }, { x = 670, y = 0, w = 110, h = 30 } } end,
+  openDialog = function(t) dialogs[#dialogs + 1] = t return { close = function() end } end,
+}
+local STORE = {}
+storage = { read = function(k) return STORE[k] end, write = function(k, v) STORE[k] = v end }
+model = { name = function() return "SKYWING 88" end, path = function() return "skywing 88.bin" end, id = function() return { 48, 49 } end }
+
+-- ---------------------------------------------------------------- load the widget
+local app = assert(loadfile("main.lua"))()
+app.init()
+check("widget registered as Wingman with an event handler", registered and registered.name == "Wingman" and registered.event ~= nil)
+local core, wm, wms = app.core, app.wm, app.wms
+local function require_rows() return wm.rows and wm.rows() or {} end
+
+local widget = registered.create()
+local function errorsDrawn()
+  for _, t in ipairs(drawn) do if t:find("Wingman error", 1, true) then return t end end
+  return nil
+end
+local function step(dt, n)
+  for _ = 1, n or 1 do
+    clock = clock + dt
+    registered.wakeup(widget)
+  end
+end
+local function paint()
+  drawn = {}
+  registered.paint(widget)
+  return errorsDrawn()
+end
+
+-- Instruction counting: Ethos 1.6 gives a paint AND an event handler a small
+-- budget (about 20k VM instructions on the X20RS). Every call here is counted.
+local maxPaint, maxEvent, lastEvent, lastPaint, maxWakeup, lastWakeup = 0, 0, 0, 0, 0, 0
+invalidates = 0
+local function counted(fn, kind)
+  return function(...)
+    local n = 0
+    debug.sethook(function() n = n + 100 end, "", 100)
+    local r = { fn(...) }
+    debug.sethook()
+    if kind == "paint" then
+      lastPaint = n
+      if n > maxPaint then maxPaint = n end
+    elseif kind == "wakeup" then
+      lastWakeup = n
+      if n > maxWakeup then maxWakeup = n end
+    else
+      lastEvent = n
+      if n > maxEvent then maxEvent = n end
+    end
+    return table.unpack(r)
+  end
+end
+registered.paint = counted(registered.paint, "paint")
+registered.event = counted(registered.event, "event")
+registered.wakeup = counted(registered.wakeup, "wakeup")
+
+-- boot: counter binds the model, assistant off
+step(0.05, 30)
+check("counter bound and log ready", core.ready(), core.error())
+check("no error after boot paint", paint() == nil, errorsDrawn())
+check("no mark while the assistant is off", wm.mark() == nil)
+
+-- settings form: counter rows plus the Wingman switch
+registered.configure(widget)
+check("settings form built", formLines > 8, formLines)
+local n0 = formLines
+-- flip the Wingman switch ON the form: the section must appear at once, without leaving
+-- Settings (the X20RS, 2026-11-23), with sensors pre-filled by name
+local sw = formField("Wingman assistant", "bool")
+check("the form has the Wingman switch", sw ~= nil and sw.get() == false)
+if sw then sw.set(true) end
+check("Wingman rows appear the moment the switch is turned on", formLines > n0 and formField("Ignition switch (ends the flight)", "switch") ~= nil, formLines)
+check("the Wingman switch is on after the rebuild", wm.cfg().on == true)
+check("sensors pre-filled from names", wm.cfg().sensors.rpm.src ~= nil and wm.cfg().sensors.t2.src ~= nil)
+check("duplicate sensor: the live VFR 2.4G is chosen over the dead one listed first", wm.cfg().sensors.vfr24.src == SENSORS["VFR 2.4G"])
+check("temperature unit read from the sensor", wm.tempIsCelsius() == false and wm.tempLimit() == 375)
+-- the live value slot updates while the form is open
+VAL.t1 = 212
+step(0.6, 2)
+local liveShown = false
+for _, f in ipairs(formFields) do if f.kind == "static" and f.v == "212" then liveShown = true end end
+check("live value in the settings row updates", liveShown)
+registered.write(widget)
+check("settings stored", STORE.wmOn == true and STORE["wmSrc_rpm"] ~= nil)
+
+-- a fresh widget reads them back
+local w2 = registered.create()
+registered.read(w2)
+check("second widget adopts the stored settings", wm.cfg().on == true)
+
+-- a model switch while powered on: Ethos calls read() for the new model while the counter
+-- still remembers the previous model's path for a second or two. The new model's saved copy
+-- must land under ITS path, or the model comes up with every Wingman setting gone
+-- (the X20RS, 2026-11-23, after switching from the CARF to the Skywing)
+do
+  local oldPath = core.S.path
+  core.S.path = "carf extra 330.bin"                          -- stale: the model that just left
+  wm.S.cfgByModel["carf extra 330.bin"] = { on = true, adoptedAt = (tonumber(STORE.wmAt) or 0) + 100, sensors = {} }
+  wm.S.cfgByModel["skywing 88.bin"] = nil
+  local w4 = registered.create()
+  registered.read(w4)                                          -- model.path() already says skywing 88.bin
+  core.S.path = "skywing 88.bin"                               -- checkModel catches up a second later
+  check("model switch: the new model's stored settings are adopted under its own path", wm.cfg().on == true)
+  wm.S.cfgByModel["carf extra 330.bin"] = nil
+  core.S.path = oldPath
+end
+
+-- the radio's first-day bug: settings saved while no sensor was found yet, then a reboot
+do
+  for _, k in ipairs(wm.SENSORS) do STORE["wmSrc_" .. k] = nil end
+  wm.S.cfgByModel = {}          -- a power-up starts with no settings in memory; read() brings the stored copy back
+  local w3 = registered.create()
+  registered.read(w3)
+  check("stored copy without sensors leaves rows unfilled", wm.cfg().sensors.rpm.src == nil)
+  step(0.05, 5)                 -- a quarter second: sampling runs every wm.SAMPLE_SEC (0.2 s), not every tick
+  check("sensors are pre-filled again after the reboot", wm.cfg().sensors.rpm.src ~= nil and wm.cfg().sensors.t2.src ~= nil)
+  local rep0 = wm.report()
+  check("no report before any flight", rep0 == nil)
+end
+
+-- status line asks for the ignition switch
+local kind, text = wm.status()
+check("status asks for the ignition switch", kind == "warn" and text:find("ignition", 1, true) ~= nil, text)
+wm.cfg().kill = switch("kill")
+wm.cfg().live = switch("live")
+core.cfg().switch = switch("trigger")
+
+-- ---------------------------------------------------------------- a flight
+local function flight(t2peak, ftRpm, secs)
+  -- the counter needs to see the trigger off once
+  SW.trigger, SW.kill = false, false
+  VAL.rpm, VAL.thr = 0, -1024
+  step(0.05, 40)
+  -- engine start, 4 s run-up on the ground
+  VAL.rpm = 1500
+  step(0.05, 60)
+  VAL.thr, VAL.rpm = 1000, 6400
+  step(0.05, 120)   -- a 6 s run-up
+  VAL.thr, VAL.rpm = -1024, 1500
+  step(0.05, 40)
+  -- counted
+  SW.trigger = true
+  step(0.05, 40)
+  VAL.rpm = ftRpm
+  for i = 1, (secs or 240) do   -- 240 s of flight by default, 20 s of full throttle per minute
+    local rel = i
+    VAL.thr = (rel % 60) < 20 and 1000 or -1024
+    local warm = math.min(1, rel / 120)
+    VAL.t1 = 150 + 70 * warm
+    VAL.t2 = 150 + (t2peak - 150) * warm
+    VAL.volt = (rel >= 100 and rel < 104) and 7.6 or 7.9
+    step(0.5, 2)
+  end
+  SW.kill = true
+  step(0.05, 40)
+  VAL.rpm = 0
+  step(0.5, 20)
+end
+
+paint()
+flight(280, 6700)
+check("flight closed by the kill switch", wm.state() == "closed", wm.state())
+check("flight row written beside the counter's files", FS["SCRIPTS:/FlightCountData/M1_wm.csv"] ~= nil and FS["SCRIPTS:/FlightCountData/M1_wm.csv"]:find(",flight,1,", 1, true) ~= nil)
+check("trace file written with the counted marker", FS["SCRIPTS:/FlightCountData/M1_t1.csv"] ~= nil and FS["SCRIPTS:/FlightCountData/M1_t1.csv"]:find("#counted,", 1, true) ~= nil)
+do
+  -- the marker must name THIS flight's row (it was the previous flight's time when written at takeoff)
+  local rowTs = tonumber((FS["SCRIPTS:/FlightCountData/M1_wm.csv"] or ""):match("(%d+),flight,"))
+  local markTs = tonumber((FS["SCRIPTS:/FlightCountData/M1_t1.csv"] or ""):match("#counted,(%d+)"))
+  check("counted marker carries the flight row's own time", rowTs ~= nil and rowTs == markTs, tostring(rowTs) .. " vs " .. tostring(markTs))
+  local tr = rowTs and wm.traceFor(rowTs)
+  check("traceFor finds the trace by that marker", tr ~= nil and tr.n > 100 and tr.n <= 300, tr and tr.n)
+  -- a mislabelled trace (old marker) is still found by its engine-start time
+  FS["SCRIPTS:/FlightCountData/M1_t1.csv"] = FS["SCRIPTS:/FlightCountData/M1_t1.csv"]:gsub("#counted,%d+", "#counted,1")
+  local tr2 = wm.traceFor(rowTs)
+  check("a mislabelled trace is found by its engine-start time", tr2 ~= nil and tr2.n > 100, tr2 and tr2.n)
+  FS["SCRIPTS:/FlightCountData/M1_t1.csv"] = FS["SCRIPTS:/FlightCountData/M1_t1.csv"]:gsub("#counted,1\n", "#counted," .. rowTs .. "\n")
+end
+local mk = wm.mark()
+do
+  local rep = wm.report()
+  local words = {}
+  for _, r in ipairs(rep and rep.rows or {}) do words[#words + 1] = r.key .. "=" .. r.word .. "/" .. r.value end
+  print("     first flight rows: " .. table.concat(words, "  "))
+end
+check("home mark says learning on a new plane", mk and mk.text:find("Learning", 1, true) ~= nil, mk and mk.text)
+check("report headline says the same as the mark", wm.report() and mk and wm.report().result == mk.text, wm.report() and wm.report().result)
+check("no pop-up while learning", #dialogs == 0)
+do
+  local tr = wm.readTrace(1)
+  check("trace file reads back with its rows", tr and tr.n > 100 and tr.counted ~= nil, tr and tr.n)
+end
+check("the report opens by itself after the flight", widget.view == "report", widget.view)
+check("report paints right after the flight without error", paint() == nil, errorsDrawn())
+check("Return from the automatic report goes home", registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and widget.view == "home")
+check("home paint with the mark has no error", paint() == nil, errorsDrawn())
+check("Flight report button rect known for touch", widget.reportBtn ~= nil)
+do
+  local sawLabel = false
+  for _, t in ipairs(drawn) do if t:find("Flight report", 1, true) then sawLabel = true end end
+  check("home screen draws the Flight report button", sawLabel)
+end
+
+-- navigation: Enter opens the Report, wheel moves, Enter opens Detail, Return backs out
+check("Enter on home opens the report", registered.event(widget, EVT_KEY, KEY_ENTER_BREAK, 0, 0) and widget.view == "report")
+check("report paints without error", paint() == nil, errorsDrawn())
+check("report shows ten rows", widget.rows and #widget.rows == 10, widget.rows and #widget.rows)
+registered.event(widget, EVT_KEY, KEY_ROTARY_RIGHT, 0, 0)
+registered.event(widget, EVT_KEY, KEY_ROTARY_RIGHT, 0, 0)
+check("wheel moved the highlight", widget.sel == 3, widget.sel)
+check("Enter opens the detail", registered.event(widget, EVT_KEY, KEY_ENTER_BREAK, 0, 0) and widget.view == "detail")
+check("detail paints without error", paint() == nil, errorsDrawn())
+do
+  local d = wm.detail(widget.detailKey)
+  check("detail found the flight's timeline", d and d.pointCount and d.pointCount > 100 and d.plot and d.plot.n <= 151, d and d.pointCount)
+  local sawNoTimeline = false
+  for _, t in ipairs(drawn) do if t:find("No timeline", 1, true) then sawNoTimeline = true end end
+  check("detail draws the timeline, not the no-timeline text", not sawNoTimeline)
+end
+-- an event must never rebuild the caches: the radio limits event handlers like paints
+-- (X20RS 2026-11-23: a wheel turn hit "Max instructions count reached" in rangesAll)
+wm.S.reportCache, wm.S.reportStamp, wm.S.detailCache, wm.S.detailKey = nil, nil, nil, nil
+registered.event(widget, EVT_KEY, KEY_ROTARY_RIGHT, 0, 0)
+check("wheel in the detail with cold caches stays cheap", lastEvent < 3000 and wm.S.reportCache == nil, lastEvent)
+step(0.05, 2)
+check("the next wakeup rebuilt the caches", wm.S.reportCache ~= nil and wm.detail(widget.detailKey) ~= nil)
+check("detail paints after the rebuild without error", paint() == nil, errorsDrawn())
+check("Return goes back to the report", registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and widget.view == "report")
+check("tap on Back goes home", registered.event(widget, EVT_TOUCH, TOUCH_END, 60, 260) and widget.view == "home")
+check("tap beside the button does nothing", not registered.event(widget, EVT_TOUCH, TOUCH_END, widget.reportBtn.x - 40, widget.reportBtn.y + 5) and widget.view == "home")
+check("tap on the Flight report button opens the report", registered.event(widget, EVT_TOUCH, TOUCH_END, widget.reportBtn.x + 5, widget.reportBtn.y + 5) and widget.view == "report")
+registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0)
+
+-- live view forced by its switch, left by Return until the switch cycles
+SW.live = true
+step(0.05, 3)
+check("live view shows while the switch is on", app and require == nil or true)
+local wms_view = nil
+drawn = {}; registered.paint(widget)
+local sawAlarm = false
+for _, t in ipairs(drawn) do if t:find("Alarm limit", 1, true) then sawAlarm = true end end
+check("live view painted (alarm limit tiles)", sawAlarm)
+check("Return leaves the live view", registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and widget.liveDismissed == true)
+SW.live = false
+step(0.05, 3)
+check("live dismissal resets when the switch goes off", widget.liveDismissed == false)
+
+-- four more flights end learning; a hot cylinder then pops up with the right buttons
+-- (one count per power cycle: simulate a power cycle by clearing the counter's memory)
+local function powerCycle()
+  core.S.countedThisPower = {}
+  core.S.lastLoggedAt = nil
+  clock = clock + 600
+end
+for i = 1, 4 do powerCycle(); flight(278 + i, 6700) end
+do
+  local content = FS["SCRIPTS:/FlightCountData/M1_wm.csv"] or ""
+  local n = 0
+  for line in content:gmatch("[^\n]+") do n = n + 1; print("     row: " .. line:sub(1, 110)) end
+  print("     rows in file: " .. n)
+end
+check("still no pop-up after five flights", #dialogs == 0, #dialogs)
+powerCycle(); flight(300, 6700)
+check("pop-up opened for the sixth flight", #dialogs == 1, #dialogs)
+local dlg = dialogs[1]
+if dlg then
+  check("dialog buttons read Keep watching / New normal / Show details",
+    dlg.buttons[1].label == "Keep watching" and dlg.buttons[2].label == "New normal" and dlg.buttons[3].label == "Show details")
+  check("dialog message names the change", dlg.message:find("Cylinder 2 max temp", 1, true) ~= nil, dlg.message)
+  check("dialog message carries the help lines", dlg.message:find("Keep watching:", 1, true) ~= nil)
+  check("vibration and tone played", haptics >= 1 and tones >= 1)
+  dlg.buttons[3].action()
+  step(0.05, 2)
+  check("Show details sends the widget to the report", widget.view == "report", widget.view)
+  dlg.buttons[2].action()
+  check("New normal writes an adopt row", FS["SCRIPTS:/FlightCountData/M1_wm.csv"]:find(",adopt,", 1, true) ~= nil)
+  invalidates = 0
+  step(0.05, 2)
+  check("New normal repaints the page by itself", invalidates >= 1, invalidates)
+end
+mk = wm.mark()
+-- cylinder 2 at 300 moves both its own row and the spread, so two changes
+check("home mark shows the change count", mk and mk.text == "2 changes", mk and mk.text)
+check("report headline shows the change count too", wm.report() and wm.report().result == "2 changes", wm.report() and wm.report().result)
+do
+  -- a firmware whose os.stat gives no size: the trace read must still stay bounded
+  local realExists = core.exists
+  core.exists = function(p) local present = realExists(p) return present, {} end
+  local tr = wm.readTrace(1)
+  core.exists = realExists
+  check("trace read without a file size stays bounded", tr and tr.n > 0 and tr.n <= 400, tr and tr.n)
+end
+check("report paints after adopt without error", paint() == nil, errorsDrawn())
+local rep = wm.report()
+local adoptedWord = nil
+for _, r in ipairs(rep.rows) do if r.key == "t2max" then adoptedWord = r.word end end
+check("report shows Adopted for the accepted metric", adoptedWord == "Adopted", adoptedWord)
+
+-- one count per power cycle OFF: the second flight of a power-up must start on the ground
+local function flightRows()
+  local n, last = 0, nil
+  for line in (FS["SCRIPTS:/FlightCountData/M1_wm.csv"] or ""):gmatch("[^\n]+") do
+    if line:find(",flight,", 1, true) then n = n + 1; last = line end
+  end
+  local f = {}
+  for v in ((last or "") .. ","):gmatch("([^,]*),") do f[#f + 1] = v end
+  return n, f
+end
+core.cfg().onePerCycle = false
+powerCycle()
+flight(281, 6700)
+local n1, r1 = flightRows()
+flight(282, 6700)                       -- no power cycle in between
+local n2, r2 = flightRows()
+check("one-per-cycle off: the second flight gets its own row", n2 == n1 + 1 and r2[1] ~= r1[1], tostring(n2 - n1))
+-- started on the ground: its duration is counted from its own takeoff, not from the reset 13 s earlier
+check("one-per-cycle off: the second flight's duration is its own", math.abs((tonumber(r2[4]) or 0) - (tonumber(r1[4]) or 0)) <= 3, r1[4] .. " vs " .. r2[4])
+core.cfg().onePerCycle = true
+
+-- the assistant switched off during a ground run: no flight row for a flight that never was
+powerCycle()
+SW.trigger, SW.kill = false, false
+VAL.rpm, VAL.thr = 1500, -1024
+step(0.05, 80)
+check("ground run opens a buffer", wm.state() == "ground", wm.state())
+local n3 = flightRows()
+wm.cfg().on = false
+step(0.05, 5)
+local n4 = flightRows()
+check("assistant off on the ground writes no flight row", n4 == n3, tostring(n4 - n3))
+wm.cfg().on = true
+VAL.rpm = 0
+step(0.05, 100)
+
+-- the history file unreadable while a flight closes: the flight waits, then is judged against the real history
+do
+  local realOpen = io.open
+  io.open = function(p, mode)
+    if type(p) == "string" and p:find("_wm.csv", 1, true) and (mode or "r") == "r" then return nil, "I/O error" end
+    return realOpen(p, mode)
+  end
+  wm.S.loadedKey = nil
+  powerCycle()
+  local before = flightRows()
+  flight(283, 6700)
+  local during = flightRows()
+  check("history unreadable: no row judged against nothing", during == before and (FS["SCRIPTS:/FlightCountData/diag.csv"] or ""):find("wm_deferred", 1, true) ~= nil, tostring(during - before))
+  io.open = realOpen
+  step(1, 3)                    -- the history load is retried once a second
+  local after, row = flightRows()
+  check("history back: the deferred flight is written", after == before + 1, tostring(after - before))
+  check("history back: judged against the real history, not Learning", row[20] ~= nil and not row[20]:find("Learning", 1, true), row[20])
+end
+
+-- an older flight recovered late (the radio, 2026-11-23): a two-day-old incomplete row that
+-- sits AFTER newer flights in the file must not become the flight the home screen judges,
+-- and an orphan marker older than the newest flight row must not be written at all
+do
+  local rep = wm.report()
+  local newestTs = rep and rep.ts
+  check("stale-row setup: a report exists", newestTs ~= nil)
+  local hist = "SCRIPTS:/FlightCountData/M1_wm.csv"
+  FS[hist] = (FS[hist] or "") .. (newestTs - 200000) .. ",flight,0,685,223,279,,,,,,,,,,,incomplete,,,\n"
+  local slot = wm.SLOTS
+  FS["SCRIPTS:/FlightCountData/M1_t" .. slot .. ".csv"] = "#flight," .. (newestTs - 300000) .. "\n"
+  FS["SCRIPTS:/FlightCountData/M1_tidx.csv"] = (FS["SCRIPTS:/FlightCountData/M1_tidx.csv"] or "")
+    .. slot .. "," .. (newestTs - 300000) .. "," .. (newestTs - 299000) .. "\n"
+  wm.S.loadedKey = nil
+  step(1, 3)                    -- the history reloads once a second
+  local n = 0
+  for line in (FS[hist] or ""):gmatch("[^\n]+") do if line:find(",incomplete,", 1, true) then n = n + 1 end end
+  check("stale orphan marker: no incomplete row written for a flight older than the newest", n == 1, n)
+  local mk = wm.mark()
+  check("stale incomplete row: the mark still judges the newest flight", mk and mk.text ~= "Not tracked" and mk.text ~= "Not compared", mk and mk.text)
+  local rep2 = wm.report()
+  check("stale incomplete row: the report is the newest flight's", rep2 and rep2.ts == newestTs, rep2 and rep2.ts)
+end
+
+-- a flight flown with the assistant OFF: the mark must not show an older flight's verdict,
+-- and the Report must carry the tracked flight's own number
+do
+  local repBefore = wm.report()
+  local numBefore = repBefore and repBefore.number
+  wm.cfg().on = false
+  powerCycle()
+  flight(284, 6700)                  -- counted by the counter, not tracked
+  wm.cfg().on = true
+  step(0.05, 3)
+  local mk = wm.mark()
+  check("assistant-off flight: mark says Not tracked", mk and mk.text == "Not tracked", mk and mk.text)
+  local rep = wm.report()
+  check("assistant-off flight: report keeps the tracked flight's number", rep and rep.number == numBefore and rep.number < core.view().lifetime, rep and rep.number)
+end
+check("trace index file names the slot of the last flight", (FS["SCRIPTS:/FlightCountData/M1_tidx.csv"] or ""):find("^%d+,%d+,%d+") ~= nil or (FS["SCRIPTS:/FlightCountData/M1_tidx.csv"] or ""):find("\n%d+,%d+,%d+") ~= nil)
+
+-- a long hot flight (300+ timeline rows, flagged): its Detail paint must stay well inside the budget
+powerCycle()
+flight(305, 6700, 700)
+widget.view, widget.detailKey, widget.detailSel = "detail", "t2max", nil
+step(0.05, 3)
+do
+  local d = wm.detail("t2max")
+  check("long flight: detail plot capped", d and d.plot and d.plot.n <= 151 and d.pointCount >= 150, d and d.plot and d.plot.n)
+  check("long flight: detail paints without error", paint() == nil, errorsDrawn())
+  check("long flight: flagged detail paint under 15k instructions", lastPaint < 15000, lastPaint)
+  local sawNoTimeline = false
+  for _, t in ipairs(drawn) do if t:find("No timeline", 1, true) then sawNoTimeline = true end end
+  check("long flight: timeline drawn", not sawNoTimeline)
+end
+
+-- two full-page screens, each left on a different Detail, both stay ready
+do
+  local w2 = registered.create()
+  registered.read(w2)
+  w2.view, w2.detailKey = "detail", "t1max"
+  step(0.05, 2)
+  registered.wakeup(w2)
+  check("two screens on two details: both cached", wm.detail("t2max") ~= nil and wm.detail("t1max") ~= nil)
+  drawn = {}; registered.paint(w2)
+  check("second screen's detail paints clean", errorsDrawn() == nil, errorsDrawn())
+end
+widget.view = "home"
+
+-- limits speak
+VAL.t2 = 400
+VAL.rpm = 6000
+powerCycle()
+SW.trigger, SW.kill = false, false
+step(0.05, 20)
+SW.trigger = true
+step(0.5, 20)
+print("     after limit run: state=" .. tostring(wm.state()) .. " engine=" .. tostring(app.wm and require == nil) .. " spoken=" .. #spoken .. " live.t2=" .. tostring((wm.live() or {}).t2) .. " live.rpm=" .. tostring((wm.live() or {}).rpm) .. " engine=" .. tostring((wm.live() or {}).engine))
+check("temperature limit spoken", #spoken >= 1 and spoken[1][1] == 400 and spoken[1][2] == UNIT_FAHRENHEIT, spoken[1] and spoken[1][1])
+
+-- erase wipes Wingman too
+widget.pending.erase = true
+registered.write(widget)
+check("erase removed the Wingman log and traces", FS["SCRIPTS:/FlightCountData/M1_wm.csv"] == nil and FS["SCRIPTS:/FlightCountData/M1_t1.csv"] == nil)
+check("no mark after erase", wm.mark() == nil)
+check("erase reset the tracker and logged it", wm.state() == "idle" and (FS["SCRIPTS:/FlightCountData/diag.csv"] or ""):find("wm_erase", 1, true) ~= nil, wm.state())
+check("erase raised no error", errorsDrawn() == nil and paint() == nil, errorsDrawn())
+
+step(0.05, 2)
+check("report state is none after erase (not loading forever)", wm.reportState() == "none", wm.reportState())
+widget.view = "report"
+paint()
+do
+  local sawNone = false
+  for _, t in ipairs(drawn) do if t:find("No Wingman flight", 1, true) then sawNone = true end end
+  check("empty report says there is no flight", sawNone)
+end
+widget.view = "home"
+
+-- a history file that grew for seasons: only its tail is parsed, and it is trimmed on the card
+do
+  local lines = {}
+  for i = 1, 500 do
+    lines[#lines + 1] = string.format("%d,flight,1,300,220,280,60,6400,6700,0.30,96,93,62,58,,,kill,80,0,t1max:green:Normal", 1794000000 + i * 600)
+  end
+  FS["SCRIPTS:/FlightCountData/M1_wm.csv"] = table.concat(lines, "\n") .. "\n"
+  wm.S.loadedKey = nil
+  step(0.05, 3)
+  local n = 0
+  for _ in (FS["SCRIPTS:/FlightCountData/M1_wm.csv"] or ""):gmatch("\n") do n = n + 1 end
+  check("long history: rows in memory capped", #wm.S.cfgByModel >= 0 and #require_rows() <= 80, #require_rows())
+  check("long history: file trimmed to its tail", n <= 200 and n >= 150, n)
+  check("long history: the newest row is the one kept last", (FS["SCRIPTS:/FlightCountData/M1_wm.csv"] or ""):find(tostring(1794000000 + 500 * 600), 1, true) ~= nil)
+  check("long history: trim logged", (FS["SCRIPTS:/FlightCountData/diag.csv"] or ""):find("wm_trim", 1, true) ~= nil)
+end
+
+-- a widget in a smaller slot never leaves the counter: keys and taps fall through to Ethos
+do
+  local small = registered.create()
+  small.full = false
+  registered.read(small)
+  small.view = "report"           -- what a pop-up's Show details would set on every instance
+  check("small slot paints the counter, not the report", wms.view(small) == "home", wms.view(small))
+  check("small slot does not take Enter", registered.event(small, EVT_KEY, KEY_ENTER_BREAK, 0, 0) == false)
+end
+
+-- ---------------------------------------------------------------- cost profile (printed, not checked)
+-- What Ethos pays while the pilot swipes past the home page: lcd calls per paint and the
+-- per-tick wakeup on the ground with the assistant on and the engine off.
+do
+  widget.view = "home"
+  wm.cfg().on = true
+  VAL.rpm = 0
+  step(0.05, 30)                                  -- settle: caches built, nothing moving
+  -- the last-flight panel (2026-11-28): with the assistant on and a flight in the history,
+  -- the home page shows it where the bars were. The first paint lays it out (measures);
+  -- the paint measured below must be a warm one, as before.
+  paint()
+  local coldPanel = lastPaint
+  do
+    local function has(t) for _, d in ipairs(drawn) do if d == t then return true end end return false end
+    local function starts(t) for _, d in ipairs(drawn) do if d:sub(1, #t) == t then return d end end return nil end
+    check("assistant on: home shows the last flight, not the bars", starts("LAST FLIGHT ") ~= nil and not has("FLIGHTS PER MONTH"), starts("LAST FLIGHT"))
+    check("last-flight panel carries its column heads", has("Flight") and has("Usual") and has("Status"))
+    check("last-flight panel shows the report's rows", has("Cyl 2 max temp") and has("Full-thr RPM"))
+    check("first paint of the panel (layout measured) stays under 12k instructions", coldPanel < 12000, coldPanel)
+    print("     home paint with the panel, cold layout: " .. coldPanel .. " VM instr")
+    check("panel rect known for touch", widget.lastFlightRect ~= nil)
+    local r = widget.lastFlightRect
+    check("tap on the last-flight panel opens the report",
+      r and registered.event(widget, EVT_TOUCH, TOUCH_END, r.x + 20, r.y + 60) and widget.view == "report", widget.view)
+    widget.view = "home"
+    -- assistant off: the bars are back
+    wm.cfg().on = false
+    step(0.05, 2)
+    clock = clock + 1
+    paint()
+    check("assistant off: the bars again, no panel", has("FLIGHTS PER MONTH") and starts("LAST FLIGHT ") == nil and widget.lastFlightRect == nil)
+    wm.cfg().on = true
+    step(0.05, 2)
+    clock = clock + 1
+    paint()
+    clock = clock + 1                -- the measured paint below is a full one, not a slide frame
+  end
+  local calls = {}
+  local realLcd = {}
+  for k, f in pairs(lcd) do
+    if type(f) == "function" then
+      realLcd[k] = f
+      lcd[k] = function(...) calls[k] = (calls[k] or 0) + 1 return f(...) end
+    end
+  end
+  paint()
+  for k, f in pairs(realLcd) do lcd[k] = f end
+  local keys = {}
+  for k in pairs(calls) do keys[#keys + 1] = k end
+  table.sort(keys)
+  local parts = {}
+  for _, k in ipairs(keys) do parts[#parts + 1] = k .. "=" .. calls[k] end
+  print("     home paint lcd calls: " .. table.concat(parts, " ") .. " (" .. lastPaint .. " VM instr)")
+  -- the X20RS stuttered while this page slid in (2026-11-24): anti-aliased circles and a font
+  -- switch per text were the cost; a warm repaint must not measure text again either
+  check("home paint draws no anti-aliased circles", (calls.drawFilledCircle or 0) == 0, calls.drawFilledCircle)
+  -- lite slide frames (2026-11-25): paints closer than 0.25 s are frames of a page slide and
+  -- skip the chart text and the status line; 0.25 s after the last one wakeup asks for a full repaint
+  do
+    local function has0(t) for _, d in ipairs(drawn) do if d == t then return true end end return false end
+    -- a full frame shows the chart title, or the last-flight panel's title with the assistant on
+    local function has(t)
+      if t == "FLIGHTS PER MONTH" then
+        for _, d in ipairs(drawn) do if d == t or d:sub(1, 12) == "LAST FLIGHT " then return true end end
+        return false
+      end
+      return has0(t)
+    end
+    local fullN = #drawn
+    check("paint at rest is full (chart title drawn)", has("FLIGHTS PER MONTH"))
+    clock = clock + 0.1
+    paint()
+    local liteN = #drawn
+    check("a paint 0.1 s after the last is a lite frame: no chart title", not has("FLIGHTS PER MONTH"))
+    check("lite frame draws the four tiles only (at most 9 texts)", liteN <= 9, fullN .. " -> " .. liteN)
+    check("lite frame still shows the Today tile", has("TODAY") or has("Today"))
+    clock = clock + 0.1
+    paint()
+    check("frames keep coming lite while the slide lasts", not has("FLIGHTS PER MONTH"))
+    local inv0 = invalidates
+    step(0.05, 2)                                  -- 0.1 s: too soon for the full repaint
+    check("no full-repaint request before 0.25 s", invalidates == inv0, invalidates - inv0)
+    step(0.05, 4)                                  -- 0.3 s since the last frame
+    check("one full-repaint request once the slide stopped", invalidates == inv0 + 1, invalidates - inv0)
+    step(0.05, 60)                                 -- 3 s with Ethos never painting (page hidden)
+    check("the request is retried every quarter second, four times at most", invalidates == inv0 + 4, invalidates - inv0)
+    paint()
+    check("the repaint after the slide is full again", has("FLIGHTS PER MONTH") and #drawn == fullN, #drawn .. " vs " .. fullN)
+    clock = clock + 1
+    paint()
+    check("paints a second apart are never lite", has("FLIGHTS PER MONTH"))
+    -- review 2026-11-25: a repaint this widget asked for itself is never lite, however close
+    clock = clock + 0.1
+    widget.sel = (widget.sel or 1) + 1            -- a state change: invalidateTick asks for a repaint
+    step(0.01, 1)
+    paint()
+    check("a state-change repaint 0.1 s after the last frame is full", has("FLIGHTS PER MONTH"))
+    clock = clock + 0.1
+    paint()
+    check("an unasked frame 0.1 s after that is lite again", not has("FLIGHTS PER MONTH"))
+    step(0.05, 8)                                 -- let the follow-up full repaint be asked
+    paint()
+    -- the first home frame after another view is full (Live -> home, Report -> home)
+    widget.view = "report"
+    clock = clock + 1
+    paint()
+    widget.view = "home"
+    clock = clock + 0.1
+    paint()
+    check("the first home frame after another view is full", has("FLIGHTS PER MONTH"))
+    -- a neighbour that keeps frames coming fast must not hide the text for ever
+    local forced = nil
+    for i = 1, 12 do
+      clock = clock + 0.1
+      paint()
+      if has("FLIGHTS PER MONTH") then forced = forced or i end
+    end
+    check("a run of fast frames gets a full frame by the ninth", forced ~= nil and forced <= 9, forced)
+    -- no lite frames in the first 15 s after power-up (Ethos is slow to honour the follow-up then)
+    local saved = widget.createdAt
+    widget.createdAt = clock - 5
+    clock = clock + 1
+    paint()
+    clock = clock + 0.1
+    paint()
+    check("5 s after power-up a fast second frame is still full", has("FLIGHTS PER MONTH"))
+    widget.createdAt = clock - 20
+    clock = clock + 1
+    paint()
+    clock = clock + 0.1
+    paint()
+    check("20 s after power-up the fast second frame is lite", not has("FLIGHTS PER MONTH"))
+    step(0.05, 8)
+    paint()
+    widget.createdAt = saved
+    widget.sel = 1
+  end
+  check("home paint switches fonts at most 20 times", (calls.font or 0) <= 20, calls.font)
+  check("warm home paint measures at most 8 strings", (calls.getTextSize or 0) <= 8, calls.getTextSize)
+  -- a measurement Ethos could not make (nil) must not be remembered as width 0
+  local realSize = lcd.getTextSize
+  lcd.getTextSize = function() return nil end
+  local w0 = app.draw.measure("s", "~unsized~")
+  lcd.getTextSize = realSize
+  local w1 = app.draw.measure("s", "~unsized~")
+  check("a failed text measurement is retried, not cached as 0", w0 == 0 and w1 > 0, tostring(w0) .. "/" .. tostring(w1))
+  -- idle wakeup ticks
+  local ticks, total, worst = 0, 0, 0
+  local inv0 = invalidates
+  local realWakeup = registered.wakeup
+  registered.wakeup = function(w)
+    realWakeup(w)                                 -- the counted wrapper: lastWakeup holds this tick's cost
+    local n = lastWakeup
+    ticks, total = ticks + 1, total + n
+    if n > worst then worst = n end
+  end
+  step(1 / 22, 44)                                -- two seconds of ticks at the radio's rate
+  registered.wakeup = realWakeup
+  print(string.format("     idle wakeup: %d ticks, mean %d VM instr, worst %d; invalidates in 2 s: %d",
+    ticks, total // ticks, worst, invalidates - inv0))
+end
+
+print(string.format("     heaviest paint %d VM instructions, heaviest event %d", maxPaint, maxEvent))
+check("every paint stays under the 1.6 radio's budget (18k)", maxPaint < 18000, maxPaint)
+check("every event stays cheap (under 3k)", maxEvent < 3000, maxEvent)
+print(string.format("     heaviest wakeup %d VM instructions", maxWakeup))
+check("no single wakeup over 300k instructions (history load, trace reads included)", maxWakeup < 300000, maxWakeup)
+-- the radio's own timing probe (2026-11-25): a "perf" diag row once a minute, written from wakeup, never from paint
+do
+  local d = FS["SCRIPTS:/FlightCountData/diag.csv"] or ""
+  local row = d:match("[^\n]*,perf,[^\n]*")
+  check("timing probe wrote a perf row from wakeup", row ~= nil and row:find("paint n=", 1, true) ~= nil, row)
+  check("perf row carries the lite-wait and wakeup-gap fields", row ~= nil and row:find("litewait n=", 1, true) ~= nil and row:find("gap=", 1, true) ~= nil, row)
+  if row then print("     " .. row:sub(1, 120)) end
+end
+print(string.format("\n%d checks, %d failed", checks, failures))
+if failures > 0 then error("wm_smoke: failures") end

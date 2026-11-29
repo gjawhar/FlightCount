@@ -11,7 +11,7 @@ import lupa
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "harness", "out")
 os.makedirs(OUT, exist_ok=True)
-os.chdir(os.path.join(ROOT, "FlightCount2"))
+os.chdir(os.path.join(ROOT, "Wingman"))
 lua = lupa.LuaRuntime(unpack_returned_tuples=True)
 src = open(os.path.join(ROOT, "harness", "render.lua"), encoding="utf-8").read()
 try:

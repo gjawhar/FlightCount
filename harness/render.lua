@@ -28,7 +28,16 @@ local function handle(p, mode)
   local buf, pos = (mode == "w") and "" or (FS[p] or ""), 1
   return {
     write = function(_, v) buf = buf .. tostring(v) end,
-    read = function(_, n) if pos > #buf then return nil end local c = buf:sub(pos, pos + n - 1); pos = pos + #c; return c end,
+    read = function(_, n)
+      if pos > #buf then return nil end
+      if n == "*line" or n == "l" or n == "*l" then          -- Wingman's history reader (wm_host readTail)
+        local e = buf:find("\n", pos, true)
+        local line = buf:sub(pos, (e or #buf + 1) - 1)
+        pos = (e or #buf) + 1
+        return line
+      end
+      local c = buf:sub(pos, pos + n - 1); pos = pos + #c; return c
+    end,
     close = function() if mode ~= "r" then FS[p] = buf end end,
   }
 end
@@ -245,6 +254,65 @@ FORM = {}
 REG.configure(W)
 local f = assert(REAL_OPEN(OUT .. "/settings.txt", "w"))
 f:write(table.concat(FORM, "\n")); f:close()
+
+-- W: Wingman on, the last flight where the bars were (2026-11-28). Numbers after the
+-- Skywing's flight 154: cylinder 2 at 297, full-throttle RPM 7,290.
+do
+  FS["SCRIPTS:/FlightCount/Files/Extra 330SC-Lifetime.txt"] = nil
+  FS["SCRIPTS:/FlightCount/Files/Extra 330SC-Preset.txt"] = nil
+  clock = realTime({ year = 2026, month = 9, day = 26, hour = 14, min = 20 })
+  writeLog(monthsOfFlying({ 4, 2, 0, 1, 6, 11, 18, 22, 25, 19, 23, 12 }, 3))
+  local ts = {}
+  for t in FS[DATA .. "M1.csv"]:gmatch("(%d+),[^,]*,f,") do ts[#ts + 1] = tonumber(t) end
+  local function src(name) return { name = function() return name end, value = function() return nil end,
+                                    unit = function() return 22 end } end
+  local function wmRow(t, v, words, flags)
+    -- ts,flight,complete,dur,t1max,t2max,spread,runup,ftRpm,sag,vfr24,vfr9,rssi24,rssi9,flags,limits,reason,ftSec,dropouts,words
+    return table.concat({ t, "flight", 1, v.dur, v.t1, v.t2, v.t2 - v.t1, v.ru, v.ft, v.sag, v.vfr24, v.vfr9, v.r24, v.r9,
+                          flags or "", "", "kill", 80, 0, words }, ",") .. "\n"
+  end
+  local KEYS = { "t1max", "t2max", "spread", "runup", "ftRpm", "sag", "vfr24", "vfr9", "rssi24", "rssi9" }
+  local function words(over)
+    local out = {}
+    for _, k in ipairs(KEYS) do out[#out + 1] = k .. ":" .. ((over and over[k]) or "green:Normal") end
+    return table.concat(out, ";")
+  end
+  local lines = {}
+  for i = 1, 10 do
+    local t = ts[#ts - 11 + i]
+    lines[#lines + 1] = wmRow(t, { dur = 420 + i * 7, t1 = 218 + i % 4, t2 = 268 + i % 9, ru = 6220 + (i * 37) % 180,
+      ft = 6740 + (i * 53) % 160, sag = 0.22 + (i % 3) / 100, vfr24 = 94 + i % 4, vfr9 = 90 + i % 5, r24 = 60 + i % 4, r9 = 55 + i % 4 },
+      words())
+  end
+  lines[#lines + 1] = wmRow(ts[#ts], { dur = 452, t1 = 223, t2 = 297, ru = 6310, ft = 7290, sag = 0.24, vfr24 = 96, vfr9 = 92,
+    r24 = 62, r9 = 57 }, words({ t2max = "yellow:Up 21", spread = "yellow:Up 18", ftRpm = "red:Up 390" }),
+    "t2max:yellow+;spread:yellow+;ftRpm:red+")
+  FS[DATA .. "M1_wm.csv"] = table.concat(lines)
+  STORE = { switch = SWITCH, delay = 5, onePerCycle = false, border = false, wmAt = 1, wmOn = true, wmKill = SWITCH }
+  for k, n in pairs({ rpm = "ENGINE RPM", t1 = "LEFT TEMP", t2 = "RIGHT TEMP", volt = "RxBatt", vfr24 = "VFR 2.4G",
+                      vfr9 = "VFR 900M", rssi24 = "RSSI 2.4G", rssi9 = "RSSI 900M" }) do STORE["wmSrc_" .. k] = src(n) end
+  freshBoot()
+  for _ = 1, 20 do REG.wakeup(W) end
+  shot("full_wingman_night", 784, 314, "Wingman on: the last flight replaces the bars (night)")
+  DARK = false
+  shot("full_wingman_day", 784, 314, "Wingman on: the last flight (day)")
+  DARK = true
+  -- the same page while a flight is still learning (a new plane)
+  local learn = {}
+  for i = 1, 3 do
+    local over = {}
+    for _, k in ipairs(KEYS) do over[k] = "grey:Learning " .. i .. " of 5" end
+    over.runup = "grey:Not compared"
+    learn[#learn + 1] = wmRow(ts[#ts - 3 + i], { dur = 300 + i, t1 = 220, t2 = 270, ru = 6300, ft = 6800, sag = 0.25,
+      vfr24 = 96, vfr9 = 92, r24 = 62, r9 = 57 }, words(over))
+  end
+  FS[DATA .. "M1_wm.csv"] = table.concat(learn)
+  freshBoot()
+  for _ = 1, 20 do REG.wakeup(W) end
+  shot("full_wingman_learning", 784, 314, "Wingman on, new plane still learning")
+  FS[DATA .. "M1_wm.csv"] = nil
+  STORE = { switch = SWITCH, delay = 5, onePerCycle = false, border = false }
+end
 
 -- index page
 local html = { '<meta charset="utf-8"><title>Flight Counter 2 renders</title><body style="background:#e9ecf1;font:14px Helvetica;padding:20px">' }
