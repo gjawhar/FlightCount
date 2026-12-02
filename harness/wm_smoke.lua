@@ -158,10 +158,53 @@ storage = { read = function(k) return STORE[k] end, write = function(k, v) STORE
 model = { name = function() return "SKYWING 88" end, path = function() return "skywing 88.bin" end, id = function() return { 48, 49 } end }
 
 -- ---------------------------------------------------------------- load the widget
-local app = assert(loadfile("main.lua"))()
+-- Ethos runs every installed main.lua at power-up on every model: registering
+-- must not load the modules (Lua RAM, X20 Pro 2026-12-01); the first create does.
+local realLoadfile, loaded = loadfile, 0
+loadfile = function(p, ...)
+  local f, e = realLoadfile(p, ...)
+  if f then loaded = loaded + 1 end
+  return f, e
+end
+collectgarbage(); collectgarbage()
+local kb0 = collectgarbage("count")
+local app = assert(realLoadfile("main.lua"))()
 app.init()
+collectgarbage(); collectgarbage()
 check("widget registered as Wingman with an event handler", registered and registered.name == "Wingman" and registered.event ~= nil)
+check("registering loads no module", loaded == 0, loaded .. " loaded")
+check("registering costs well under the app's code", collectgarbage("count") - kb0 < 40,
+  string.format("%.0f KB", collectgarbage("count") - kb0))
+do  -- a sibling app's core.lua (Nice Flight! and Throw Trainer ship one) is refused
+  local reg0, inner = registered, loadfile
+  loadfile = function(p, ...)
+    if p:sub(-8) == "core.lua" then return function() return { VERSION = "9" } end end
+    return inner(p, ...)
+  end
+  local a2 = assert(realLoadfile("main.lua"))(); a2.init()
+  local w2 = registered.create()
+  drawn = {}; registered.paint(w2)
+  local said = false
+  for _, t in ipairs(drawn) do if t:find("failed to load", 1, true) then said = true end end
+  loadfile = inner
+  check("a sibling app's core.lua is refused, and the cell says so", w2 and said)
+  registered = reg0
+  loaded = 0
+end
+do  -- create now loads the modules: it must stay inside create's budget
+  local reg0 = registered
+  local a3 = assert(realLoadfile("main.lua"))(); a3.init()
+  local n = 0
+  debug.sethook(function() n = n + 1 end, "", 1)
+  local w3 = registered.create()
+  debug.sethook()
+  check("create with the module load stays small (" .. n .. " instructions)", w3 and n < 8000)
+  registered = reg0
+  loaded = 0
+end
 local core, wm, wms = app.core, app.wm, app.wms
+check("reading the harness handles loads the eight modules", core ~= nil and wm ~= nil and loaded == 8, loaded .. " loaded")
+loadfile = realLoadfile
 local function require_rows() return wm.rows and wm.rows() or {} end
 
 local widget = registered.create()

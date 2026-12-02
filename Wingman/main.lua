@@ -7,10 +7,13 @@
 -- nothing is lost on update. Every entry point is pcall-wrapped so a failure
 -- shows as text instead of silently stopping the counting.
 
-local core   = assert(loadfile("core.lua"))()
-local draw   = assert(loadfile("draw.lua"))(core)
-local screen = assert(loadfile("screen.lua"))(core, draw)
-local config = assert(loadfile("config.lua"))(core, screen)
+--
+-- The modules load in the first create (or read, configure), not when this file
+-- runs: Ethos runs every installed script's main.lua at power-up on every model,
+-- and loading them here kept ~500 KB of compiled code in Lua RAM even on models
+-- without a Wingman screen. An X20 Pro (26.2.0) killed Lua for "too much RAM"
+-- the day 3.0.0 went in beside Nice Flight! and Throw Trainer (2026-12-01).
+local core, draw, screen, config, wm, wms
 local lastError, loggedError, lastErrorAt = nil, nil, nil
 
 -- The assistant's four modules load under pcall: a fault in any of them (a bad
@@ -29,24 +32,59 @@ local function nullAssistant(reason)
   return wm, wms
 end
 
-local wm, wms
-do
+-- Absolute folders first: a relative path inside a callback may not resolve
+-- against this script's folder, and Nice Flight! and Throw Trainer ship a core.lua
+-- too. The core found must also say it is this app (core.APP).
+local DIRS = { "/scripts/Wingman/", "SCRIPTS:/Wingman/", "" }
+local loadError, loadTriedAt = nil, nil
+local perfMark                           -- defined below; hooked into screen at load
+
+local function loadModules()
+  if screen then return true end
+  local now = os.time()
+  if loadTriedAt and now >= loadTriedAt and now - loadTriedAt < 5 then return false end
+  loadTriedAt = now
   local ok, err = pcall(function()
-    local wmF = assert(loadfile("wm_flight.lua"))()
-    local wmH = assert(loadfile("wm_history.lua"))()
-    wm  = assert(loadfile("wm_host.lua"))(core, wmF, wmH)
-    wms = assert(loadfile("wm_screens.lua"))(core, draw, wm, wmH)
-    config.wm = wm                           -- the Wingman section of the settings form
-    config.onErase = function() wm.erase() end
-    wm.init()
+    local base, c, firstErr
+    for _, d in ipairs(DIRS) do
+      local f, e = loadfile(d .. "core.lua")
+      if f then
+        local okC, mod = pcall(f)
+        if okC and type(mod) == "table" and mod.APP == "wingman" then base, c = d, mod break end
+        e = okC and ("not this app's core.lua in '" .. d .. "'") or mod
+      end
+      if f then firstErr = e else firstErr = firstErr or e end   -- a file that exists says more
+    end
+    if not c then error(firstErr or "core.lua not found") end
+    local dr = assert(loadfile(base .. "draw.lua"))(c)
+    local sc = assert(loadfile(base .. "screen.lua"))(c, dr)
+    local cf = assert(loadfile(base .. "config.lua"))(c, sc)
+    -- The assistant's four modules load under pcall: a fault in any of them (a
+    -- bad copy, a firmware without an API) leaves the plain counter running, with
+    -- the reason on the status line, instead of taking the widget down with it.
+    local a, as
+    local okA, errA = pcall(function()
+      local wmF = assert(loadfile(base .. "wm_flight.lua"))()
+      local wmH = assert(loadfile(base .. "wm_history.lua"))()
+      a  = assert(loadfile(base .. "wm_host.lua"))(c, wmF, wmH)
+      as = assert(loadfile(base .. "wm_screens.lua"))(c, dr, a, wmH)
+      cf.wm = a                              -- the Wingman section of the settings form
+      cf.onErase = function() a.erase() end
+      a.init()
+    end)
+    if not okA then
+      a, as = nullAssistant(tostring(errA))
+      cf.wm, cf.onErase = nil, nil
+      lastError = "assistant load: " .. tostring(errA)
+    end
+    sc.wm, sc.wms = a, as                  -- home mark and status-line messages
+    sc.mark = perfMark
+    core, draw, screen, config, wm, wms = c, dr, sc, cf, a, as
   end)
-  if not ok then
-    wm, wms = nullAssistant(tostring(err))
-    config.wm, config.onErase = nil, nil
-    lastError = "assistant load: " .. tostring(err)
-  end
+  if not ok then loadError = tostring(err) return false end
+  loadError = nil
+  return true
 end
-screen.wm, screen.wms = wm, wms          -- home mark and status-line messages
 local ERROR_SHOW_SEC = 300           -- a red error line stays this long, then clears
 
 -- Timing probe (2026-11-25): the X20RS still stuttered while this page slid in after
@@ -65,12 +103,11 @@ local SECTIONS = { "hdr", "tiles", "status", "chart", "cnt", "asst", "inv" }   -
 
 -- screen.paintFull calls screen.mark("name") at each section's end; the time since the
 -- previous mark is credited to that section
-local function perfMark(name)
+perfMark = function(name)
   local t = os.clock()
   if perf.markAt and t >= perf.markAt and not perf.liteFrame then perf.sect[name] = (perf.sect[name] or 0) + (t - perf.markAt) end
   perf.markAt = t
 end
-screen.mark = perfMark
 
 local function perfPaint(t0, lite)
   local dt = os.clock() - t0
@@ -113,8 +150,10 @@ local function perfWakeup(t0, now)
 end
 
 local function create()
-  local ok, err = pcall(core.init)
-  if not ok then lastError = "init: " .. tostring(err) end
+  if loadModules() then
+    local ok, err = pcall(core.init)
+    if not ok then lastError = "init: " .. tostring(err) end
+  end
   return { pending = {}, lastInvalidate = 0, lastState = nil, view = "home", sel = 1, wantSeen = 0,
            createdAt = os.clock() }
 end
@@ -173,6 +212,13 @@ local function liteTick(widget)
 end
 
 local function wakeup(widget)
+  if not screen then
+    -- create could not load the modules (a bad copy, a busy card): retry every
+    -- few seconds; the next tick initialises the counter
+    loadModules()
+    lcd.invalidate()
+    return
+  end
   local t0 = os.clock()
   perf.markAt, perf.liteFrame = t0, false
   if perf.lastWake and t0 >= perf.lastWake and t0 - perf.lastWake > perf.gapMax then perf.gapMax = t0 - perf.lastWake end
@@ -226,6 +272,13 @@ invalidateTick = function(widget, now)
 end
 
 local function paint(widget)
+  if not screen then
+    local w, h = lcd.getWindowSize()
+    lcd.color(lcd.RGB(255, 93, 93))
+    lcd.drawText(4, 4, "Wingman failed to load:")
+    lcd.drawText(4, 22, string.sub(loadError or "loading", 1, 60))
+    return
+  end
   local t0 = os.clock()
   perf.markAt = t0
   local w, h = lcd.getWindowSize()
@@ -273,6 +326,7 @@ end
 -- handler only ever reads what wakeup has cached; anything missing is built by
 -- the next wakeup's precompute.
 local function event(widget, category, value, x, y)
+  if not screen then return false end
   wm.S.inPaint = true
   local ok, handled = pcall(wms.event, widget, category, value, x, y)
   wm.S.inPaint = false
@@ -282,6 +336,7 @@ local function event(widget, category, value, x, y)
 end
 
 local function configure(widget)
+  if not loadModules() then return end
   pcall(wm.formOpened)
   local ok, err = pcall(config.build, widget)
   if not ok then lastError = "configure: " .. tostring(err) end
@@ -292,6 +347,7 @@ end
 -- power-up wins. Ethos calls write() on every change and at shutdown, so it
 -- also flushes any Wingman rows that could not be written yet.
 local function read(widget)
+  if not loadModules() then return end
   pcall(core.adoptCfg, {
     switch = storage.read("switch"),
     delay = storage.read("delay"),
@@ -303,6 +359,7 @@ local function read(widget)
 end
 
 local function write(widget)
+  if not screen then return end
   local cfg = core.stampCfg()
   storage.write("switch", cfg.switch)
   storage.write("delay", cfg.delay)
@@ -332,4 +389,12 @@ local function init()
   })
 end
 
-return { init = init, core = core, wm = wm, wms = wms, draw = draw }   -- exposed for the test harness only
+-- core, wm, wms and draw are exposed for the test harness only; reading one loads
+-- the modules, as a create would.
+local HARNESS = { core = true, wm = true, wms = true, draw = true }
+return setmetatable({ init = init }, { __index = function(_, k)
+  if not HARNESS[k] then return nil end
+  loadModules()
+  if k == "core" then return core elseif k == "wm" then return wm elseif k == "wms" then return wms end
+  return draw
+end })

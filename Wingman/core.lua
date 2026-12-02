@@ -15,7 +15,8 @@
 
 local core = {}
 
-core.VERSION = "3.0.0"
+core.VERSION = "3.0.1"
+core.APP = "wingman"          -- main.lua checks it: never run a sibling app's core.lua
 
 local DEDUPE_SEC   = 5     -- two widgets firing for the same activation
 local RETRY_SEC    = 1
