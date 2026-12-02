@@ -19,3 +19,15 @@ forms, testing, release ZIP). Several cost failed field tests; don't
   SVG in `harness/out/`).
 - `probe/` holds the measuring widgets (FCProbe, FCFonts).
 - `python3 tools/make_zip.py` builds the FrSky Suite release ZIP.
+
+## Lua RAM (3.0.1, 2026-12-01)
+
+An X20 Pro on 26.2.0 showed "Lua has used too much RAM, it has been killed"
+the day 3.0.0 went in beside Nice Flight! and Throw Trainer. Ethos runs every
+installed main.lua at power-up on every model, and main.lua loaded all eight
+modules at the top (~500 KB of compiled code under lupa). They now load in the
+first create (or read/configure): `loadModules()` tries `/scripts/Wingman/`,
+`SCRIPTS:/Wingman/`, then the relative path, and accepts only a core.lua with
+`core.APP == "wingman"`. Reading `core`/`wm`/`wms`/`draw` off main.lua's return
+table (harness only) loads them too. wm_smoke checks registration loads
+nothing and create stays under 8k instructions. BEST_PRACTICES.md 4b.
