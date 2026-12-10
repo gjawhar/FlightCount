@@ -177,7 +177,7 @@ flights: Today starts at 0 and the chart starts on the day you install.
 
 ### Install with FrSky Suite
 
-1. Download `Wingman-v3.0.1.zip` from the
+1. Download `Wingman-v3.0.2.zip` from the
    [Releases page](https://github.com/gjawhar/FlightCount/releases). It
    carries the `ethos_lua_manifest.json` that FrSky Suite's Lua installer
    requires.

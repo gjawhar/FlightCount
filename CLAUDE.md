@@ -31,3 +31,19 @@ first create (or read/configure): `loadModules()` tries `/scripts/Wingman/`,
 `core.APP == "wingman"`. Reading `core`/`wm`/`wms`/`draw` off main.lua's return
 table (harness only) loads them too. wm_smoke checks registration loads
 nothing and create stays under 8k instructions. BEST_PRACTICES.md 4b.
+
+## Settings page: no sensor search in configure (3.0.2, 2026-12-10)
+
+A friend's X20 Pro on Ethos 26 showed "Wingman settings error" right after
+the first sensor row (RPM), with the message cut to
+"RADIO:/scripts/Wingman/config.lua:1". `config.wingman` ran
+`wm.findSensors`, which walks up to 200 telemetry members; the old page cost
+17k instructions under the harness with "---" placeholder Sources in the empty
+slots (the shape 26.x timers already enumerate in), most of a configure
+callback's budget, so the build aborted mid-row. Now the page only calls
+`wm.requestFind()` and the next wakeup searches (and `form.invalidate()`s);
+`sensorsByName` treats a "---" or blank name as a miss; each sensor row builds
+under its own pcall (a refused value slot moves the live value to a row of its
+own); a fault is shown in full on rows of its own and written to diag.csv as
+`cfgerr`. Page rebuild now ~2.5k. Not yet confirmed on the friend's radio:
+if a `cfgerr` row still appears, it names the real cause.
