@@ -132,10 +132,11 @@ local function sensorsByName()
     local misses = 0
     for m = 0, 199 do
       local src = safe(system.getSource, { category = CATEGORY_TELEMETRY_SENSOR, member = m })
-      if src then
+      local n = src and srcName(src)
+      if n == "---" or n == "" then n = nil end     -- an empty slot can come back as a "---" Source (timers do on 26.x)
+      if n then
         misses = 0
-        local n = srcName(src)
-        if n then out[n] = out[n] or {}; table.insert(out[n], src); any = true end
+        out[n] = out[n] or {}; table.insert(out[n], src); any = true
       else
         misses = misses + 1
         if misses >= 12 then break end
@@ -180,6 +181,10 @@ function wm.findSensors(force, fromForm)
   S.prefillAt = os.time() + (S.prefillGap or 60)
   return found
 end
+
+-- The settings page asks; the next wakeup searches (wakeup has the instruction budget
+-- a form callback lacks), then asks Ethos to redraw the open page.
+function wm.requestFind() S.findAsked = true end
 
 -- With the plane on: an auto-filled sensor that has never sent a value while a
 -- same-named duplicate has, is swapped for the live one. Checked every 30 s.
@@ -928,7 +933,11 @@ function wm.wakeup(now)
     if F.state() ~= "idle" and F.state() ~= "closed" then F.wakeup({ now = now, on = false }) end
     return
   end
-  if needPrefill(c) then wm.findSensors(false) end
+  if S.findAsked then
+    S.findAsked = nil
+    wm.findSensors(false, true)
+    if form and form.invalidate then pcall(form.invalidate) end
+  elseif needPrefill(c) then wm.findSensors(false) end
   -- Closed lasts until the next power-up (the counter's memory is empty again) or,
   -- with one count per power cycle off, until the counter logs another flight.
   if F.state() == "closed" then

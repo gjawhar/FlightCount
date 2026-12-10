@@ -119,7 +119,10 @@ system = {
   registerWidget = function(t) registered = t end,
   getSource = function(q)
     if type(q) == "string" then return (q == "VFR 2.4G") and deadVfr or SENSORS[q] end   -- by name: the dead duplicate wins
-    if q.category == CATEGORY_TELEMETRY_SENSOR then return ENUM[q.member + 1] end
+    if q.category == CATEGORY_TELEMETRY_SENSOR then
+      ENUM_CALLS = (ENUM_CALLS or 0) + 1
+      return ENUM[q.member + 1] or (EMPTY_DASH and { name = function() return "---" end }) or nil
+    end
     if q.category == CATEGORY_ANALOG then return analogs[q.member] end
     if q.category == CATEGORY_SYSTEM_EVENT then return telSrc end
     return nil
@@ -148,7 +151,10 @@ form = {
   addNumberField = function() return field("number") end,
   addBooleanField = function(ln, r, get, set) local f = field("bool") f.get, f.set = get, set return f end,
   addChoiceField = function() return field("choice") end,
-  addStaticText = function() return field("static") end,
+  addStaticText = function(ln, r, t)
+    if REFUSE_STATIC_RECT and r ~= nil then error("bad argument #2 to 'addStaticText' (test)") end
+    return field("static")
+  end,
   addTextButton = function(ln, r, text, fn) local f = field("button") f.text, f.fn = text, fn return f end,
   getFieldSlots = function(ln, spec) return { { x = 400, y = 0, w = 70, h = 30 }, { x = 480, y = 0, w = 180, h = 30 }, { x = 670, y = 0, w = 110, h = 30 } } end,
   openDialog = function(t) dialogs[#dialogs + 1] = t return { close = function() end } end,
@@ -265,8 +271,20 @@ local n0 = formLines
 -- Settings (the X20RS, 2026-11-23), with sensors pre-filled by name
 local sw = formField("Wingman assistant", "bool")
 check("the form has the Wingman switch", sw ~= nil and sw.get() == false)
-if sw then sw.set(true) end
+EMPTY_DASH = true                    -- empty sensor slots come back as "---" Sources
+local nOn = 0
+if sw then
+  debug.sethook(function() nOn = nOn + 1 end, "", 1)
+  sw.set(true)
+  debug.sethook()
+end
 check("Wingman rows appear the moment the switch is turned on", formLines > n0 and formField("Ignition switch (ends the flight)", "switch") ~= nil, formLines)
+check("every metric row is on the page", formField("RSSI 900M", "sensor") ~= nil and formField("Cylinder 1 temp", "sensor") ~= nil)
+check("building the page searches no sensors (X20 Pro, Ethos 26, 2026-12-09)", (ENUM_CALLS or 0) == 0, ENUM_CALLS)
+check("turning Wingman on rebuilds the page under 6k instructions (" .. nOn .. ")", nOn < 6000, nOn)
+step(0.05, 1)                        -- the next wakeup fills the rows still Not set
+check("sensor search stops a dozen past the last real sensor, '---' slots included", (ENUM_CALLS or 0) <= #ENUM + 12, ENUM_CALLS)
+EMPTY_DASH = nil
 check("the Wingman switch is on after the rebuild", wm.cfg().on == true)
 check("sensors pre-filled from names", wm.cfg().sensors.rpm.src ~= nil and wm.cfg().sensors.t2.src ~= nil)
 check("duplicate sensor: the live VFR 2.4G is chosen over the dead one listed first", wm.cfg().sensors.vfr24.src == SENSORS["VFR 2.4G"])
@@ -277,6 +295,26 @@ step(0.6, 2)
 local liveShown = false
 for _, f in ipairs(formFields) do if f.kind == "static" and f.v == "212" then liveShown = true end end
 check("live value in the settings row updates", liveShown)
+-- a radio that refuses the live-value slot: the rows still all build, the value moves to its own row
+do
+  REFUSE_STATIC_RECT = true
+  form.clear(); registered.configure(widget)
+  REFUSE_STATIC_RECT = nil
+  check("refused value slot: every metric row still built", formField("RSSI 900M", "sensor") ~= nil and formField("Version", "button") ~= nil)
+  check("refused value slot: no settings error shown", formField("Wingman settings error") == nil and formLast ~= nil)
+  local lines, realBool = {}, form.addBooleanField
+  form.clear()
+  local realLine = form.addLine
+  form.addLine = function(t) lines[#lines + 1] = t return realLine(t) end
+  form.addBooleanField = function(ln, ...) if formLast == "Cylinder 2 temp" then error("boom on row") end return realBool(ln, ...) end
+  registered.configure(widget)
+  form.addBooleanField, form.addLine = realBool, realLine
+  local whole = table.concat(lines, "|")
+  check("a failing row shows its message in full, on rows of its own", string.find(whole, "boom on row", 1, true) == nil
+    and string.find(string.gsub(whole, "|  ", ""), "boom on row", 1, true) ~= nil, whole)
+  check("rows before the failing one survive, and Version is still last", formField("Cylinder 1 temp", "sensor") ~= nil and lines[#lines] == "Version")
+  form.clear(); registered.configure(widget)
+end
 registered.write(widget)
 check("settings stored", STORE.wmOn == true and STORE["wmSrc_rpm"] ~= nil)
 

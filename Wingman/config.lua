@@ -67,10 +67,7 @@ function config.build(widget)
 
   if config.wm then
     local okw, ew = pcall(config.wingman, widget)       -- the counter's rows and Version must survive a fault here
-    if not okw then
-      ln = line("Wingman settings error")
-      form.addStaticText(ln, nil, string.sub(tostring(ew), 1, 60))
-    end
+    if not okw then config.showError("Wingman settings error", ew) end
   end
 
   -- A text button, not static text: static text cannot take focus and an
@@ -78,6 +75,40 @@ function config.build(widget)
   -- Lite) this last row could not be reached (pilot, 2026-11-11).
   ln = line("Version")
   form.addTextButton(ln, nil, "Wingman " .. core.VERSION, function() return true end)
+end
+
+-- A fault while building the page: the whole message on rows of its own (a value
+-- slot cut it to "RADIO:/scripts/Wingman/config.lua:1" on an X20 Pro, 2026-12-09,
+-- which hid the line number and the reason) and a row in diag.csv.
+function config.showError(title, err)
+  local msg = tostring(err)
+  pcall(core.diag, "cfgerr", (string.gsub(msg, "[,\r\n]", " ")))
+  msg = string.gsub(msg, "^.-/scripts/", "")            -- the folder is always the same
+  line(title)
+  for i = 1, math.min(#msg, 4 * 28), 28 do line("  " .. string.sub(msg, i, i + 27)) end
+end
+
+-- One metric row: On/Off, the sensor picker and the live value on one line. Each
+-- row is built on its own, so a fault in one leaves the others on the page.
+local function sensorRow(widget, wm, c, key)
+  local s = c.sensors[key]
+  local ln = line(wm.SENSOR_LABEL[key] or key)
+  local slots = nil
+  pcall(function() slots = form.getFieldSlots(ln, { 70, 0, 110 }) end)
+  local r1, r2, r3 = nil, nil, nil
+  if type(slots) == "table" and slots[3] then r1, r2, r3 = slots[1], slots[2], slots[3] end
+  form.addBooleanField(ln, r1, function() return s.on end, function(val) s.on = val end)
+  local picker = form.addSensorField or form.addSourceField
+  picker(ln, r2, function() return s.src end, function(val) wm.sensorChanged(key, val) end)
+  local text = s.src and "" or "Not set"
+  if not r3 then
+    if not s.src then line("    not set") end
+    return
+  end
+  local ok, f = pcall(form.addStaticText, ln, r3, text)
+  if ok then widget.liveFields[key] = f return end
+  -- the third slot was refused: the live value goes on a row of its own
+  widget.liveFields[key] = form.addStaticText(line("    now"), nil, text)
 end
 
 -- The Wingman section (design part 2, section 13). Off by default: a pilot
@@ -99,7 +130,11 @@ function config.wingman(widget)
     line("Switch it on for limits, the live screen and change tracking")
     return
   end
-  wm.findSensors(false, true)      -- fill any row still Not set before the rows are drawn
+  -- No sensor search here: enumerating every telemetry sensor is the heaviest thing
+  -- Wingman does, and Ethos caps a configure callback's instructions (an X20 Pro on
+  -- Ethos 26, 2026-12-09, lost every row after the first sensor). Rows still Not set
+  -- are filled by the next wakeup; the pickers and live slots follow on their own.
+  wm.requestFind()
   ln = line("Ignition switch (ends the flight)")
   form.addSwitchField(ln, nil, function() return c.kill end, function(val) c.kill = val end)
   ln = line("Live screen switch")
@@ -116,22 +151,13 @@ function config.wingman(widget)
   pcall(function() f:suffix(" V") end)
 
   ln = line("Sensors")
-  form.addTextButton(ln, nil, "Find sensors", function() wm.findSensors(false, true) return true end)
+  form.addTextButton(ln, nil, "Find sensors", function() wm.requestFind() return true end)
 
   for _, key in ipairs(wm.SENSORS) do
-    local s = c.sensors[key]
-    ln = line(wm.SENSOR_LABEL[key])
-    local slots = nil
-    pcall(function() slots = form.getFieldSlots(ln, { 70, 0, 110 }) end)
-    local r1, r2, r3 = nil, nil, nil
-    if slots and slots[3] then r1, r2, r3 = slots[1], slots[2], slots[3] end
-    form.addBooleanField(ln, r1, function() return s.on end, function(val) s.on = val end)
-    local picker = form.addSensorField or form.addSourceField
-    picker(ln, r2, function() return s.src end, function(val) wm.sensorChanged(key, val) end)
-    if r3 then
-      widget.liveFields[key] = form.addStaticText(ln, r3, s.src and "" or "Not set")
-    elseif not s.src then
-      line("    not set")
+    local ok, err = pcall(sensorRow, widget, wm, c, key)
+    if not ok then                                   -- once: a budget abort would repeat on every row
+      config.showError((wm.SENSOR_LABEL[key] or key) .. ": error", err)
+      break
     end
   end
   line("Changing a sensor restarts that metric's history")
