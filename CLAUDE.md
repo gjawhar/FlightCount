@@ -47,3 +47,19 @@ under its own pcall (a refused value slot moves the live value to a row of its
 own); a fault is shown in full on rows of its own and written to diag.csv as
 `cfgerr`. Page rebuild now ~2.5k. Not yet confirmed on the friend's radio:
 if a `cfgerr` row still appears, it names the real cause.
+
+## The Report is home; adaptive layout (3.1.0, 2026-12-14)
+
+Pilot's decision: two screens, not three. With Wingman on and a flight to show,
+`scr.view` returns "report" for home (`widget.homeReport`); the count tile opens
+the "counts" view (the counter page without the last-flight panel); Return on
+the home Report is left to Ethos. `reportLayout` picks the arrangement by slot
+height: under 400 px a 136 px left panel beside the table (STD font, falls back
+to S then XS); 400 px or more (Ethos full-screen layout, 800x480) the panel's
+facts go in a band across the top and the table takes the full width (FONT_L).
+Full metric names when they fit, `shortLabel` names when not. Status words:
+"Short run-up" (1-4 s hold), "No run-up" (none, or the takeoff roll: a hold that
+ended < 10 s before the trigger, `runupRoll`), ftRpm under 10 s = "Not enough
+data". The seconds behind those words are only in `S.lastSummary` (not in the
+CSV), so older rows' detail pages show the general rule. Paint at 800x480:
+~5k app instructions under the smoke harness.

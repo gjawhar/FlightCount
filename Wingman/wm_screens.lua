@@ -201,64 +201,147 @@ end
 
 -- ---------------------------------------------------------------- report
 
--- 3.1 (Gihad, 2026-12-14): with Wingman on, the Report is the home page. One font size
--- bigger than before (the hint line and the Back button are gone, the left panel is
--- narrower), the row names are the short ones, and a count tile at the bottom left
--- (Today, Lifetime) opens the counter page with the month and year and the chart.
--- The table's columns are measured once per report and slot size (reportLayout),
--- never in a warm paint.
+-- 3.1 (Gihad, 2026-12-14): with Wingman on, the Report is the home page, one font size
+-- bigger than before, no hint line, no Back button. A count tile (Today, Lifetime)
+-- opens the counter page with the month and year and the chart.
+-- Two arrangements, picked by the slot's height:
+--   panel (standard layout, ~784 x 294-314): a narrow left panel (flight, result, time,
+--     limits, the count tile) beside the table;
+--   band (Ethos full-screen layout, ~800 x 480): the panel's facts in a band across the
+--     top, so the table gets the whole width and the larger font.
+-- Full metric names when they fit, the short ones ("Cyl 1 max temp") when not.
+-- Everything is measured once per report and slot size (reportLayout), never in a
+-- warm paint.
 
-local PANEL_X, PANEL_W, TABLE_X = 14, 136, 166
+local PANEL_X, PANEL_W = 14, 136
 local TILE_H = 96
+local BAND_MIN_H = 400            -- this tall or more: the band arrangement
+local BAND_TILE_W, BAND_TILE_H = 164, 74
+
+local function durText(sec)
+  sec = math.floor((sec or 0) + 0.5)
+  if sec < 60 then return sec .. " s" end
+  if sec >= 3600 then return math.floor(sec / 3600) .. " h " .. math.floor(sec % 3600 / 60) .. " min" end
+  return math.floor(sec / 60) .. " min " .. (sec % 60) .. " s"
+end
+
+-- "Landed 4:31 PM" and "6 min 37 s" (Gihad, 2026-12-14: "4:31 PM - 6:37" read as two clock
+-- times). Another day puts the date on the second line.
+local function whenLines(rep, now)
+  local ts = rep.ts and math.floor(rep.ts) or nil
+  if not ts then return "", durText(rep.dur) end
+  local d = os.date("%Y-%m-%d", ts)
+  local dur = durText(rep.dur)
+  if d ~= os.date("%Y-%m-%d", now) then
+    dur = tonumber(string.sub(d, 6, 7)) .. "/" .. tonumber(string.sub(d, 9, 10)) .. ", " .. dur
+  end
+  return "Landed " .. clockText(ts), dur
+end
+
+local function resultSquare(rep, p)
+  local sq = nil
+  for _, r in ipairs(rep.rows) do
+    if r.colour == "red" then sq = p.bad break end
+    if r.colour == "yellow" then sq = p.warn end
+  end
+  if rep.result == "All clear" then sq = p.acc end
+  return sq
+end
+
+-- The table's font and columns for a width; nil when nothing fits (the caller falls back).
+local function fitTable(rep, L, fonts, room)
+  for _, f in ipairs(fonts) do
+    local bold = ({ l = "lb", std = "b", s = "sb", xs = "xsb" })[f]
+    local _, fh = draw.measure(f, "0")
+    if fh <= L.pitch or f == fonts[#fonts] then
+      for _, short in ipairs({ false, true }) do
+        local labels = {}
+        for i, r in ipairs(rep.rows) do labels[i] = short and shortLabel(r.label) or r.label end
+        local lw, vw, uw, sw = draw.measure(L.headFont, "Metric"), draw.measure(L.headFont, "This flight"),
+          draw.measure(L.headFont, "Usual"), draw.measure(L.headFont, "Status")
+        for i, r in ipairs(rep.rows) do
+          local flagged = r.colour == "yellow" or r.colour == "red"
+          local rf = flagged and bold or f
+          lw = math.max(lw, draw.measure(rf, labels[i]))
+          vw = math.max(vw, draw.measure(rf, r.value))
+          uw = math.max(uw, draw.measure(f, r.usual))
+          sw = math.max(sw, 17 + draw.measure(rf, shortWord(r.word)))
+        end
+        local spare = room - lw - vw - uw - sw
+        if spare >= 30 or (short and f == fonts[#fonts]) then
+          L.font, L.bold, L.fh, L.labels = f, bold, fh, labels
+          L.gap = math.max(10, math.min(math.floor(spare / 3), 40))
+          L.colLabel = L.tableX
+          L.colValue = L.tableX + lw + L.gap
+          L.colUsual = L.colValue + vw + L.gap
+          L.colStatus = L.colUsual + uw + L.gap
+          L.wordW = math.max(10, L.w - 8 - L.colStatus - 17)
+          L.labelW = math.max(10, math.min(lw, L.colValue - L.gap - L.tableX))
+          return true
+        end
+      end
+    end
+  end
+  return false
+end
 
 local RL = nil
 local function reportLayout(rep, w, h)
   if RL and RL.rep == rep and RL.w == w and RL.h == h then return RL end
   local L = { rep = rep, w = w, h = h, rows = {} }
-  local _, xsH = draw.measure("xs", "0")
-  L.headY = 4
-  L.top = L.headY + xsH + 6
+  L.band = h >= BAND_MIN_H and w >= 600
   local n = #rep.rows
-  local avail = h - L.top - 2
-  local pitch = n > 0 and math.floor(avail / n) or 26
-  local room = w - TABLE_X - 8
-  local labels = {}
-  for i, r in ipairs(rep.rows) do labels[i] = shortLabel(r.label) end
-  -- the bigger font when every row fits in height and width, else the old one
-  for _, f in ipairs({ "std", "s" }) do
-    local bold = (f == "std") and "b" or "sb"
-    local _, fh = draw.measure(f, "0")
-    local lw, vw, uw, sw = 0, draw.measure("xs", "This flight"), draw.measure("xs", "Usual"), draw.measure("xs", "Status")
-    for i, r in ipairs(rep.rows) do
-      local flagged = r.colour == "yellow" or r.colour == "red"
-      local rf = flagged and bold or f
-      lw = math.max(lw, draw.measure(rf, labels[i]))
-      vw = math.max(vw, draw.measure(rf, r.value))
-      uw = math.max(uw, draw.measure(f, r.usual))
-      sw = math.max(sw, 17 + draw.measure(rf, shortWord(r.word)))
+  L.headFont = L.band and "s" or "xs"
+  local _, headH = draw.measure(L.headFont, "0")
+  if L.band then
+    -- the band: Flight / number | result | landed + duration | limits | count tile
+    local _, xsH = draw.measure("xs", "0")
+    local numW, numH = draw.measure("xxl", tostring(rep.number or ""))
+    L.bandH = math.max(8 + xsH + 4 + numH + 14, 8 + BAND_TILE_H + 12)
+    L.tableX = 14
+    L.numY = 8 + xsH + 4
+    L.resX = 14 + numW + 18
+    local _, bH = draw.measure("b", "0")
+    L.resY = L.numY + math.floor((numH - bH) / 2)
+    L.resSq = L.resY + math.floor((bH - 11) / 2)
+    L.resF = "b"
+    local x = L.resX + 17 + draw.measure("b", rep.result or "") + 24
+    L.tile = { x = w - 12 - BAND_TILE_W, y = 8, w = BAND_TILE_W, h = BAND_TILE_H }
+    local l1, l2 = whenLines(rep, os.time())
+    local lim = string.format("%d%s limit", math.floor((rep.tempLimit or 0) + 0.5), rep.tempC and "°C" or "°F")
+      .. ((rep.limitTemp or rep.limitVolt) and " reached" or "")
+    for _, f in ipairs({ "std", "s" }) do
+      local ww = math.max(draw.measure(f, l1), draw.measure(f, l2))
+      local lw = draw.measure(f, lim)
+      if x + ww + 24 + lw <= L.tile.x - 10 or f == "s" then
+        L.infoF, L.whenX, L.limX = f, x, x + ww + 24
+        break
+      end
     end
-    local gap = math.max(10, math.floor((room - lw - vw - uw - sw) / 3))
-    if (fh <= pitch and lw + vw + uw + sw + 30 <= room) or f == "s" then
-      L.font, L.bold, L.fh = f, bold, fh
-      L.gap = math.min(gap, 40)
-      L.colLabel = TABLE_X
-      L.colValue = TABLE_X + lw + L.gap
-      L.colUsual = L.colValue + vw + L.gap
-      L.colStatus = L.colUsual + uw + L.gap
-      L.wordW = math.max(10, w - 8 - L.colStatus - 17)
-      L.labelW = lw
-      break
-    end
+    local _, iH = draw.measure(L.infoF, "0")
+    L.whenY1 = math.max(8, math.floor((L.bandH - 4 - iH - 6 - iH) / 2))
+    L.whenY2 = L.whenY1 + iH + 6
+    L.headY = L.bandH + 6
+    L.top = L.headY + headH + 10
+  else
+    L.tableX = 166
+    L.headY = 4
+    L.top = L.headY + headH + 6
+    L.tile = { x = PANEL_X - 4, y = h - TILE_H - 6, w = PANEL_W + 4, h = TILE_H }
   end
-  L.rowH = n > 0 and math.min(pitch, L.fh + 10) or pitch
+  local avail = h - L.top - 2
+  L.pitch = n > 0 and math.floor(avail / n) or 26
+  local room = w - L.tableX - 8
+  local fonts = L.band and { "l", "std", "s" } or { "std", "s", "xs" }
+  fitTable(rep, L, fonts, room)
+  L.rowH = n > 0 and math.min(L.pitch, L.fh + (L.band and 14 or 10)) or L.pitch
   L.sqOff = math.floor((L.fh - 11) / 2)
   for i, r in ipairs(rep.rows) do
     local flagged = r.colour == "yellow" or r.colour == "red"
     local f = flagged and L.bold or L.font
-    L.rows[i] = { y = L.top + (i - 1) * L.rowH, f = f, label = draw.fit(labels[i], L.labelW, f),
+    L.rows[i] = { y = L.top + (i - 1) * L.rowH, f = f, label = draw.fit(L.labels[i], L.labelW, f),
                   word = draw.fit(shortWord(r.word), L.wordW, f) }
   end
-  L.tile = { x = PANEL_X - 4, y = h - TILE_H - 6, w = PANEL_W + 4, h = TILE_H }
   RL = L
   return L
 end
@@ -272,35 +355,41 @@ local function focusFrame(b, p, on)
   end
 end
 
--- Today and Lifetime, with the counter's status (counting, logged, a warning) or the
--- month and year on the third line. Enter or a tap opens the counter page.
-local function countTile(b, p, selected, lite)
+-- Today and Lifetime, with the counter's status (counting, logged, a warning) or
+-- "Flight count >" on the last line. Enter or a tap opens the counter page.
+-- wide: the band's tile, the two counts side by side.
+local function countTile(b, p, selected, lite, wide)
   focusFrame(b, p, selected)
   if lite then return end
   local v = core.cachedView(os.time())
   local sc = scr.screen
-  local x, xr = b.x + 10, b.x + b.w - 10
+  local x, xr = b.x + 12, b.x + b.w - 12
   local todayCol = sc and sc.todayColor(v, p) or p.text
-  draw.label(x, b.y + 12, "Today", p)
-  draw.textRight(xr, b.y + 4, v.ready and tostring(v.today or 0) or "--", todayCol, "lb")
-  draw.label(x, b.y + 44, "Lifetime", p)
-  draw.textRight(xr, b.y + 36, v.ready and tostring(v.lifetime or 0) or "--", p.text, "lb")
+  local today = v.ready and tostring(v.today or 0) or "--"
+  local life = v.ready and tostring(v.lifetime or 0) or "--"
+  if wide then
+    local x2 = b.x + math.floor(b.w * 0.4)
+    draw.label(x, b.y + 8, "Today", p)
+    draw.text(x, b.y + 24, today, todayCol, "lb")
+    draw.label(x2, b.y + 8, "Lifetime", p)
+    draw.text(x2, b.y + 24, life, p.text, "lb")
+  else
+    draw.label(x, b.y + 12, "Today", p)
+    draw.textRight(xr, b.y + 4, today, todayCol, "lb")
+    draw.label(x, b.y + 44, "Lifetime", p)
+    draw.textRight(xr, b.y + 36, life, p.text, "lb")
+  end
   local kind, text, extra = nil, nil, nil
   if sc then
     local ok, k, t, e = pcall(sc.status, v, core.counter(), core.cfg())
     if ok then kind, text, extra = k, t, e end
   end
-  local line, col
+  local line, col = "Flight count >", p.sub
   if kind == "counting" then line, col = text, p.warn
   elseif kind == "just" then line, col = text, p.acc
   elseif kind == "bad" or kind == "warn" then line, col = type(extra) == "string" and extra or text, kind == "bad" and p.bad or p.warn
-  elseif kind == "note" then line, col = text, p.text
-  elseif v.ready then
-    -- month at the left, year at the right
-    draw.text(x, b.y + b.h - 22, (v.monthLabel or "Month") .. " " .. tostring(v.month or 0), p.sub, "xs")
-    draw.textRight(xr, b.y + b.h - 22, (v.yearLabel or "Year") .. " " .. tostring(v.year or 0), p.sub, "xs")
-  end
-  if line then draw.text(x, b.y + b.h - 22, line, col, "xs", b.w - 20) end
+  elseif kind == "note" then line, col = text, p.text end
+  draw.text(x, b.y + b.h - 22, line, col, "xs", b.w - 24)
 end
 
 local function paintReport(widget, w, h, p)
@@ -323,41 +412,43 @@ local function paintReport(widget, w, h, p)
   local sel = focused and widget.sel or nil
   for i, r in ipairs(rep.rows) do
     local y = L.rows[i].y
-    if sel == i then draw.round(TABLE_X - 6, y - 3, w - TABLE_X - 2, L.rowH - 1, 4, p.tile) end
+    if sel == i then draw.round(L.tableX - 6, y - 3, w - L.tableX - 2, L.rowH - 1, 4, p.tile) end
     square(L.colStatus, y + L.sqOff, colour(p, r.colour))
   end
-  countTile(L.tile, p, sel == n + 1, lite)
-  draw.rect(TABLE_X - 12, 8, 1, h - 16, p.grid)
+  countTile(L.tile, p, sel == n + 1, lite, L.band)
+  if L.band then draw.rect(12, L.bandH - 4, w - 24, 1, p.grid)
+  else draw.rect(L.tableX - 12, 8, 1, h - 16, p.grid) end
   if lite then return end
-  -- left panel
-  draw.text(PANEL_X, 6, "Flight", p.sub, "xs")
-  draw.number(PANEL_X, 20, rep.number, { "xl", "lb" }, PANEL_W, p.text, true)
-  local sq = nil
-  for _, r in ipairs(rep.rows) do
-    if r.colour == "red" then sq = p.bad break end
-    if r.colour == "yellow" then sq = p.warn end
-  end
-  if rep.result == "All clear" then sq = p.acc end
-  if sq then square(PANEL_X, 66, sq) draw.text(PANEL_X + 17, 62, rep.result, p.text, "sb", PANEL_W - 17)
-  else draw.text(PANEL_X, 62, rep.result, p.sub, "sb", PANEL_W) end
-  local ts = rep.ts and math.floor(rep.ts) or nil
-  if ts then
-    local d = os.date("%Y-%m-%d", ts)
-    local day = d == os.date("%Y-%m-%d", os.time()) and "Today" or (tonumber(string.sub(d, 6, 7)) .. "/" .. tonumber(string.sub(d, 9, 10)))
-    draw.text(PANEL_X, 88, day .. " " .. clockText(ts), p.sub, "xs", PANEL_W)
-  end
-  draw.text(PANEL_X, 104, "Flew " .. minutes(rep.dur), p.sub, "xs", PANEL_W)
-  draw.text(PANEL_X, 128, "Limits", p.sub, "xs")
+  local sq = resultSquare(rep, p)
+  local l1, l2 = whenLines(rep, os.time())
   local deg = rep.tempC and "°C" or "°F"
-  draw.text(PANEL_X, 144, string.format("%d%s", math.floor(rep.tempLimit + 0.5), deg) .. (rep.limitTemp and " reached" or ""),
-    rep.limitTemp and p.bad or p.text, "s", PANEL_W)
-  draw.text(PANEL_X, 164, string.format("%.1f V", rep.voltLimit) .. (rep.limitVolt and " reached" or ""),
-    rep.limitVolt and p.bad or p.text, "s", PANEL_W)
+  local tl = string.format("%d%s", math.floor(rep.tempLimit + 0.5), deg) .. (rep.limitTemp and " reached" or "")
+  local vl = string.format("%.1f V", rep.voltLimit) .. (rep.limitVolt and " reached" or "")
+  if L.band then
+    draw.text(14, 8, "Flight", p.sub, "xs")
+    draw.number(14, L.numY, rep.number, { "xxl", "xl" }, L.resX - 30, p.text, true)
+    if sq then square(L.resX, L.resSq, sq) draw.text(L.resX + 17, L.resY, rep.result, p.text, L.resF)
+    else draw.text(L.resX, L.resY, rep.result, p.sub, L.resF) end
+    draw.text(L.whenX, L.whenY1, l1, p.text, L.infoF)
+    draw.text(L.whenX, L.whenY2, l2, p.sub, L.infoF)
+    draw.text(L.limX, L.whenY1, tl .. (rep.limitTemp and "" or " limit"), rep.limitTemp and p.bad or p.text, L.infoF)
+    draw.text(L.limX, L.whenY2, vl .. (rep.limitVolt and "" or " limit"), rep.limitVolt and p.bad or p.text, L.infoF)
+  else
+    draw.text(PANEL_X, 6, "Flight", p.sub, "xs")
+    draw.number(PANEL_X, 20, rep.number, { "xl", "lb" }, PANEL_W, p.text, true)
+    if sq then square(PANEL_X, 66, sq) draw.text(PANEL_X + 17, 62, rep.result, p.text, "sb", PANEL_W - 17)
+    else draw.text(PANEL_X, 62, rep.result, p.sub, "sb", PANEL_W) end
+    draw.text(PANEL_X, 88, l1, p.text, "s", PANEL_W)
+    draw.text(PANEL_X, 107, l2, p.sub, "s", PANEL_W)
+    draw.text(PANEL_X, 134, "Limits", p.sub, "xs")
+    draw.text(PANEL_X, 150, tl, rep.limitTemp and p.bad or p.text, "s", PANEL_W)
+    draw.text(PANEL_X, 170, vl, rep.limitVolt and p.bad or p.text, "s", PANEL_W)
+  end
   -- table
-  draw.text(L.colLabel, L.headY, "Metric", p.sub, "xs")
-  draw.text(L.colValue, L.headY, "This flight", p.sub, "xs")
-  draw.text(L.colUsual, L.headY, "Usual", p.sub, "xs")
-  draw.text(L.colStatus, L.headY, "Status", p.sub, "xs")
+  draw.text(L.colLabel, L.headY, "Metric", p.sub, L.headFont)
+  draw.text(L.colValue, L.headY, "This flight", p.sub, L.headFont)
+  draw.text(L.colUsual, L.headY, "Usual", p.sub, L.headFont)
+  draw.text(L.colStatus, L.headY, "Status", p.sub, L.headFont)
   for i, r in ipairs(rep.rows) do
     local R = L.rows[i]
     local grey = r.colour == "grey"
@@ -670,7 +761,7 @@ function scr.event(widget, category, value, x, y)
       end
       for i = 1, n do
         local ry = L.rows[i].y - 3
-        if x >= TABLE_X - 8 and y >= ry and y < ry + L.rowH then widget.sel = i openDetail(widget, widget.rows[i].key) return true end
+        if x >= L.tableX - 8 and y >= ry and y < ry + L.rowH then widget.sel = i openDetail(widget, widget.rows[i].key) return true end
       end
       return true
     end

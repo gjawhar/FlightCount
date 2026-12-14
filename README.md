@@ -22,14 +22,21 @@ settings. On, it adds:
   spread, run-up and full-throttle RPM, voltage sag, VFR and RSSI per band) is
   compared with the plane's last 10 flights. A new high or low pops up when the
   flight ends, with three choices: Keep watching, New normal, or Show details.
-  After each flight the widget shows the flight report by itself; a Flight
-  report button on the home screen (tap, or Enter when the widget has focus)
-  opens it again later, and each row opens a per-metric detail view.
-- The last flight on the home screen. On the full page, the space that held the
-  12-month chart shows the last tracked flight instead: every value with the
-  plane's usual range and its status. Tap it to open the flight report. Until
-  the first tracked flight on a model, and whenever the assistant is off, the
-  chart is shown as before.
+  Each row opens a per-metric detail view. A run-up row with no value says
+  "Short run-up" (full throttle held under 4 s on the ground) or "No run-up"
+  (none, or one that ended less than 10 s before takeoff, which counts as the
+  takeoff roll); full-throttle RPM with under 10 s at full throttle in the air
+  says "Not enough data". The detail page says why.
+- The flight report is the home screen (3.1). With the assistant on and a
+  tracked flight on the model, the full page shows the last flight's report:
+  every value with the plane's usual range and its status, the limits, and a
+  Today / Lifetime tile. Tap the tile (or wheel to it and press Enter) for the
+  flight count page with the month, the year and the 12-month chart; Return or
+  its Flight report button comes back. On Ethos's full-screen layout the
+  report spreads out: the flight facts go in a band across the top and the
+  table gets the whole width in a larger font. With the assistant off, or
+  before the first tracked flight, the home screen is the flight count page as
+  before.
 
 Wingman replaces Flight Counter 2 in place: same widget key, same data folder,
 so your counts and settings carry over. Only the install folder is new (see
@@ -60,8 +67,7 @@ Captured from the FrSky Suite X20RS simulator.
 - **Flights per month** — the last 12 months as a bar chart, this month in
   green. Months before logging began are left blank and labelled with the
   number of earlier flights, so a new install never looks like "you didn't fly
-  for a year". With the Wingman assistant on, the last flight takes this
-  space (see above).
+  for a year".
 - **Last flight** time, and a status line: the trigger in use, the delay
   countdown, "Flight 254 logged", or "Counted - power-cycle to count again".
 
@@ -177,7 +183,7 @@ flights: Today starts at 0 and the chart starts on the day you install.
 
 ### Install with FrSky Suite
 
-1. Download `Wingman-v3.0.2.zip` from the
+1. Download `Wingman-v3.1.0.zip` from the
    [Releases page](https://github.com/gjawhar/FlightCount/releases). It
    carries the `ethos_lua_manifest.json` that FrSky Suite's Lua installer
    requires.

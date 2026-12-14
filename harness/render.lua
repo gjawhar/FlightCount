@@ -312,6 +312,20 @@ do
   DARK = false
   shot("full_wingman_314", 784, 314, "Report at 784x314 (day)")
   DARK = true
+  shot("fullscreen_wingman_night", 800, 480, "Ethos full-screen layout: the band arrangement")
+  FOCUS = true
+  W.sel = 4
+  shot("fullscreen_wingman_focus", 800, 480, "Full screen, wheel on the run-up row")
+  W.sel = 11
+  shot("fullscreen_wingman_focus_counts", 800, 480, "Full screen, wheel on the count tile")
+  FOCUS = false
+  DARK = false
+  shot("fullscreen_wingman_day", 800, 480, "Full screen (day)")
+  DARK = true
+  W.view, W.sel = "counts", 1
+  shot("fullscreen_wingman_counts", 800, 480, "Full screen: the counter page")
+  W.view = "home"
+  shot("x18_wingman", 472, 260, "Report on a 480x320 radio (estimated slot)")
   -- the same page while a flight is still learning (a new plane)
   local learn = {}
   for i = 1, 3 do

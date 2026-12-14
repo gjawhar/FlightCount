@@ -72,7 +72,7 @@ DOTTED, SOLID = 1, 0
 local drawn = {}
 local function FontH() return 18 end
 lcd = {
-  getWindowSize = function() return 784, 294 end,
+  getWindowSize = function() return WIN_W or 784, WIN_H or 294 end,
   RGB = function(r, g, b) return { r, g, b } end,
   color = function() end, font = function() end, pen = function() end,
   getTextSize = function(t) return #tostring(t) * 9, FontH() end,
@@ -448,7 +448,7 @@ do
   local sawBars, sawRow = false, false
   for _, t in ipairs(drawn) do
     if t == "FLIGHTS PER MONTH" then sawBars = true end
-    if t == "Cyl 1 max temp" then sawRow = true end
+    if t == "Cyl 1 max temp" or t == "Cylinder 1 max temp" then sawRow = true end
   end
   check("counter page draws the chart, not the last-flight panel", sawBars and not sawRow)
 end
@@ -463,6 +463,33 @@ do
   local b = widget.reportBtn
   check("tap on the Flight report button goes back to the Report",
     b and registered.event(widget, EVT_TOUCH, TOUCH_END, b.x + 5, b.y + 5) and wms.view(widget) == "report", wms.view(widget))
+end
+-- 3.1: Ethos's full-screen layout (800 x 480): the band arrangement, the table full width
+do
+  WIN_W, WIN_H = 800, 480
+  clock = clock + 1
+  check("full-screen Report paints without error", paint() == nil, errorsDrawn())
+  clock = clock + 1
+  paint()
+  local L = widget.repL
+  check("full screen uses the band arrangement", L and L.band == true and L.tableX < 40, L and L.tableX)
+  check("full screen: the table font is a size up from the standard layout", L and (L.font == "l" or L.font == "std"), L and L.font)
+  check("full screen: the count tile sits in the band at the top right", L and L.tile.y < L.bandH and L.tile.x > 500, L and L.tile.x)
+  check("full-screen Report paint under 12k instructions", lastPaint < 12000, lastPaint)
+  print("     full-screen Report paint: " .. lastPaint .. " VM instr")
+  local t = L and L.tile
+  check("full screen: tap on the count tile opens the counter page",
+    t and registered.event(widget, EVT_TOUCH, TOUCH_END, t.x + 20, t.y + 20) and wms.view(widget) == "counts", wms.view(widget))
+  check("full screen: counter page paints without error", paint() == nil, errorsDrawn())
+  registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0)
+  paint()
+  local r = L and L.rows[2]
+  check("full screen: tap on a row opens its detail",
+    r and registered.event(widget, EVT_TOUCH, TOUCH_END, 200, r.y + 5) and wms.view(widget) == "detail", wms.view(widget))
+  registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0)
+  WIN_W, WIN_H = nil, nil
+  clock = clock + 1
+  paint()
 end
 widget.sel = 1
 check("report paints without error", paint() == nil, errorsDrawn())
@@ -761,7 +788,9 @@ do
   do
     local function has(t) for _, d in ipairs(drawn) do if d == t then return true end end return false end
     local function starts(t) for _, d in ipairs(drawn) do if d:sub(1, #t) == t then return d end end return nil end
-    check("assistant on: home is the Report, not the bars", has("Cyl 2 max temp") and has("Full-thr RPM") and not has("FLIGHTS PER MONTH"))
+    -- full names where they fit, the short ones where not (3.1)
+    local function cyl2() return has("Cylinder 2 max temp") or has("Cyl 2 max temp") end
+    check("assistant on: home is the Report, not the bars", cyl2() and (has("Full-throttle RPM") or has("Full-thr RPM")) and not has("FLIGHTS PER MONTH"))
     check("the Report carries its column heads", has("This flight") and has("Usual") and has("Status"))
     check("first paint of the Report (layout measured) stays under 12k instructions", coldPanel < 12000, coldPanel)
     print("     home (Report) paint, cold layout: " .. coldPanel .. " VM instr")
@@ -771,10 +800,10 @@ do
     paint()
     clock = clock + 0.1
     paint()
-    check("a Report slide frame is lite (no row text)", not has("Cyl 2 max temp") and #drawn <= 2, #drawn)
+    check("a Report slide frame is lite (no row text)", not cyl2() and #drawn <= 2, #drawn)
     clock = clock + 1
     paint()
-    check("the Report frame a second later is full", has("Cyl 2 max temp"))
+    check("the Report frame a second later is full", cyl2())
     widget.view = "home"
     -- assistant off: the bars are back
     wm.cfg().on = false
