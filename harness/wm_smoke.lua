@@ -426,17 +426,45 @@ do
 end
 check("the report opens by itself after the flight", widget.view == "report", widget.view)
 check("report paints right after the flight without error", paint() == nil, errorsDrawn())
-check("Return from the automatic report goes home", registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and widget.view == "home")
-check("home paint with the mark has no error", paint() == nil, errorsDrawn())
-check("Flight report button rect known for touch", widget.reportBtn ~= nil)
+-- 3.1: with Wingman on and a flight to show, the Report is the home page
+check("Return on the Report is left to Ethos (it is home)", not registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and widget.view == "home")
+check("home is the Report while Wingman has a flight", wms.view(widget) == "report" and widget.homeReport == true, wms.view(widget))
+clock = clock + 1                 -- a full frame, not the lite frame of a slide
+check("home paint (the Report) has no error", paint() == nil, errorsDrawn())
 do
-  local sawLabel = false
-  for _, t in ipairs(drawn) do if t:find("Flight report", 1, true) then sawLabel = true end end
-  check("home screen draws the Flight report button", sawLabel)
+  local sawToday, sawHint = false, false
+  for _, t in ipairs(drawn) do
+    if t == "TODAY" then sawToday = true end
+    if t:find("Wheel:", 1, true) then sawHint = true end
+  end
+  check("the Report draws the count tile", sawToday)
+  check("the Report has no hint line", not sawHint)
 end
-
--- navigation: Enter opens the Report, wheel moves, Enter opens Detail, Return backs out
-check("Enter on home opens the report", registered.event(widget, EVT_KEY, KEY_ENTER_BREAK, 0, 0) and widget.view == "report")
+-- the count tile: wheel past the last row, Enter opens the counter page, Return comes back
+widget.sel = #widget.rows + 1
+check("Enter on the count tile opens the counter page", registered.event(widget, EVT_KEY, KEY_ENTER_BREAK, 0, 0) and wms.view(widget) == "counts", wms.view(widget))
+check("counter page paints without error", paint() == nil, errorsDrawn())
+do
+  local sawBars, sawRow = false, false
+  for _, t in ipairs(drawn) do
+    if t == "FLIGHTS PER MONTH" then sawBars = true end
+    if t == "Cyl 1 max temp" then sawRow = true end
+  end
+  check("counter page draws the chart, not the last-flight panel", sawBars and not sawRow)
+end
+check("Flight report button rect known for touch", widget.reportBtn ~= nil)
+check("Return on the counter page goes back to the Report", registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and wms.view(widget) == "report")
+paint()
+do
+  local t = widget.repL and widget.repL.tile
+  check("tap on the count tile opens the counter page",
+    t and registered.event(widget, EVT_TOUCH, TOUCH_END, t.x + 20, t.y + 20) and wms.view(widget) == "counts", wms.view(widget))
+  paint()
+  local b = widget.reportBtn
+  check("tap on the Flight report button goes back to the Report",
+    b and registered.event(widget, EVT_TOUCH, TOUCH_END, b.x + 5, b.y + 5) and wms.view(widget) == "report", wms.view(widget))
+end
+widget.sel = 1
 check("report paints without error", paint() == nil, errorsDrawn())
 check("report shows ten rows", widget.rows and #widget.rows == 10, widget.rows and #widget.rows)
 registered.event(widget, EVT_KEY, KEY_ROTARY_RIGHT, 0, 0)
@@ -459,10 +487,15 @@ check("wheel in the detail with cold caches stays cheap", lastEvent < 3000 and w
 step(0.05, 2)
 check("the next wakeup rebuilt the caches", wm.S.reportCache ~= nil and wm.detail(widget.detailKey) ~= nil)
 check("detail paints after the rebuild without error", paint() == nil, errorsDrawn())
-check("Return goes back to the report", registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and widget.view == "report")
-check("tap on Back goes home", registered.event(widget, EVT_TOUCH, TOUCH_END, 60, 260) and widget.view == "home")
-check("tap beside the button does nothing", not registered.event(widget, EVT_TOUCH, TOUCH_END, widget.reportBtn.x - 40, widget.reportBtn.y + 5) and widget.view == "home")
-check("tap on the Flight report button opens the report", registered.event(widget, EVT_TOUCH, TOUCH_END, widget.reportBtn.x + 5, widget.reportBtn.y + 5) and widget.view == "report")
+check("Return goes back to the report", registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0) and wms.view(widget) == "report")
+paint()
+do
+  local L = widget.repL
+  local y = L and L.rows[2].y + 5
+  check("tap on a row opens its detail", L and registered.event(widget, EVT_TOUCH, TOUCH_END, L.colLabel + 10, y) and widget.view == "detail"
+    and widget.detailKey == widget.rows[2].key, widget.view)
+  registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0)
+end
 registered.event(widget, EVT_KEY, KEY_RTN_BREAK, 0, 0)
 
 -- live view forced by its switch, left by Return until the switch cycles
@@ -728,15 +761,20 @@ do
   do
     local function has(t) for _, d in ipairs(drawn) do if d == t then return true end end return false end
     local function starts(t) for _, d in ipairs(drawn) do if d:sub(1, #t) == t then return d end end return nil end
-    check("assistant on: home shows the last flight, not the bars", starts("LAST FLIGHT ") ~= nil and not has("FLIGHTS PER MONTH"), starts("LAST FLIGHT"))
-    check("last-flight panel carries its column heads", has("Flight") and has("Usual") and has("Status"))
-    check("last-flight panel shows the report's rows", has("Cyl 2 max temp") and has("Full-thr RPM"))
-    check("first paint of the panel (layout measured) stays under 12k instructions", coldPanel < 12000, coldPanel)
-    print("     home paint with the panel, cold layout: " .. coldPanel .. " VM instr")
-    check("panel rect known for touch", widget.lastFlightRect ~= nil)
-    local r = widget.lastFlightRect
-    check("tap on the last-flight panel opens the report",
-      r and registered.event(widget, EVT_TOUCH, TOUCH_END, r.x + 20, r.y + 60) and widget.view == "report", widget.view)
+    check("assistant on: home is the Report, not the bars", has("Cyl 2 max temp") and has("Full-thr RPM") and not has("FLIGHTS PER MONTH"))
+    check("the Report carries its column heads", has("This flight") and has("Usual") and has("Status"))
+    check("first paint of the Report (layout measured) stays under 12k instructions", coldPanel < 12000, coldPanel)
+    print("     home (Report) paint, cold layout: " .. coldPanel .. " VM instr")
+    check("Report layout known for touch", widget.repL ~= nil and widget.repL.tile ~= nil)
+    -- a slide frame of the Report-as-home draws shapes only, the next full frame the text
+    clock = clock + 1
+    paint()
+    clock = clock + 0.1
+    paint()
+    check("a Report slide frame is lite (no row text)", not has("Cyl 2 max temp") and #drawn <= 2, #drawn)
+    clock = clock + 1
+    paint()
+    check("the Report frame a second later is full", has("Cyl 2 max temp"))
     widget.view = "home"
     -- assistant off: the bars are back
     wm.cfg().on = false
@@ -744,10 +782,9 @@ do
     clock = clock + 1
     paint()
     check("assistant off: the bars again, no panel", has("FLIGHTS PER MONTH") and starts("LAST FLIGHT ") == nil and widget.lastFlightRect == nil)
-    wm.cfg().on = true
-    step(0.05, 2)
-    clock = clock + 1
-    paint()
+    check("assistant off: home is the counter page", wms.view(widget) == "home", wms.view(widget))
+    -- the counter page's slide-frame checks below run with the assistant off (3.1: with
+    -- it on, home is the Report, checked above)
     clock = clock + 1                -- the measured paint below is a full one, not a slide frame
   end
   local calls = {}
@@ -850,6 +887,8 @@ do
     widget.createdAt = saved
     widget.sel = 1
   end
+  wm.cfg().on = true
+  step(0.05, 2)
   check("home paint switches fonts at most 20 times", (calls.font or 0) <= 20, calls.font)
   check("warm home paint measures at most 8 strings", (calls.getTextSize or 0) <= 8, calls.getTextSize)
   -- a measurement Ethos could not make (nil) must not be remembered as width 0

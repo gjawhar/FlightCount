@@ -37,6 +37,7 @@ F.CFG = {
   runupHold = 4,      -- full throttle held this long on the ground = a run-up (Gihad, 2026-11-20: 4 s)
   runupTail = 2,      -- the value is the median of the hold's last seconds
   runupBeforeTakeoff = 10, -- a hold that ended closer to the trigger than this is the takeoff roll
+  runupTry = 1,       -- a shorter full-throttle hold on the ground is a "Short run-up" (2026-12-14)
   stillSec = 2,       -- sticks still this long before the pop-up
   stillDead = 20,     -- per-wakeup movement below this counts as still
   window = 2,         -- sample window, seconds
@@ -188,7 +189,7 @@ local function summarize(fl, now, reason, complete)
     dur = fl.countedAt and math.floor(now - fl.countedAt + 0.5) or 0,
     t1max = fl.t1max, t2max = fl.t2max,
     spread = (fl.t1max and fl.t2max) and math.abs(fl.t2max - fl.t1max) or nil,
-    runup = fl.runup,
+    runup = fl.runup, runupShort = fl.runupShort and math.floor(fl.runupShort * 10 + 0.5) / 10 or nil,
     ftRpm = (fl.ftSec >= F.CFG.ftQualify) and histMedian(fl.ftHist, fl.ftN) or nil,
     ftSec = math.floor(fl.ftSec + 0.5),
     sag = sagOf(fl.volts),
@@ -464,6 +465,12 @@ local function fullThrottle(inp, usable)
       end
     elseif S.thrFullSince then
       local held = inp.now - S.thrFullSince
+      if held >= F.CFG.runupTry and held < F.CFG.runupHold then
+        -- too short to give a value, but the report says "Short run-up" rather than "No run-up"
+        fl.shortHolds = fl.shortHolds or {}
+        fl.shortHolds[#fl.shortHolds + 1] = { endAt = inp.now, held = held }
+        if #fl.shortHolds > 8 then table.remove(fl.shortHolds, 1) end
+      end
       if held >= F.CFG.runupHold then
         local last = {}
         for _, r in ipairs(S.runupReadings) do
@@ -481,15 +488,20 @@ local function fullThrottle(inp, usable)
 end
 
 -- At the takeoff: pick the run-up from the holds seen on the ground.
+-- With no run-up, runupShort is the longest hold that was too short (seconds), so the
+-- report can say "Short run-up" instead of "No run-up" (Gihad, 2026-12-14). Short
+-- holds closer to the takeoff than runupBeforeTakeoff are the takeoff roll as well.
 local function settleRunup(fl, now)
-  fl.runup, fl.runupSec = nil, 0
-  if not fl.runupHolds then return end
-  for i = #fl.runupHolds, 1, -1 do
+  fl.runup, fl.runupSec, fl.runupShort = nil, 0, nil
+  for i = #(fl.runupHolds or {}), 1, -1 do
     local h = fl.runupHolds[i]
     if now - h.endAt >= F.CFG.runupBeforeTakeoff then
       fl.runup, fl.runupSec = h.value, h.held
       return
     end
+  end
+  for _, h in ipairs(fl.shortHolds or {}) do
+    if now - h.endAt >= F.CFG.runupBeforeTakeoff and h.held > (fl.runupShort or 0) then fl.runupShort = h.held end
   end
 end
 
@@ -546,7 +558,7 @@ function F.wakeup(inp)
     if not airborne and not confirmed then
       -- the trigger went off before the delay ran out: an aborted takeoff, back to the ground
       fl.countedAt = nil
-      fl.runup, fl.runupSec = nil, 0
+      fl.runup, fl.runupSec, fl.runupShort = nil, 0, nil
       S.state = S.engine and "ground" or "idle"
     elseif killEdge or (S.telLostAt and not inp.tel and now - S.telLostAt >= F.CFG.telLost) then
       local reason = killEdge and "kill" or "telemetry"

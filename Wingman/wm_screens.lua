@@ -7,8 +7,6 @@
 local core, draw, wm, H = ...
 local scr = {}
 
-local ROW_H, ROW_TOP, ROWS_X = 23, 29, 182
-local COL = { label = 188, value = 400, usual = 500, status = 614 }
 local BACK = { x = 18, y = 250, w = 120, h = 28 }
 local NEXT_BTN = { x = 532, y = 254, w = 120, h = 28 }
 local DBACK = { x = 664, y = 254, w = 104, h = 28 }
@@ -203,57 +201,171 @@ end
 
 -- ---------------------------------------------------------------- report
 
+-- 3.1 (Gihad, 2026-12-14): with Wingman on, the Report is the home page. One font size
+-- bigger than before (the hint line and the Back button are gone, the left panel is
+-- narrower), the row names are the short ones, and a count tile at the bottom left
+-- (Today, Lifetime) opens the counter page with the month and year and the chart.
+-- The table's columns are measured once per report and slot size (reportLayout),
+-- never in a warm paint.
+
+local PANEL_X, PANEL_W, TABLE_X = 14, 136, 166
+local TILE_H = 96
+
+local RL = nil
+local function reportLayout(rep, w, h)
+  if RL and RL.rep == rep and RL.w == w and RL.h == h then return RL end
+  local L = { rep = rep, w = w, h = h, rows = {} }
+  local _, xsH = draw.measure("xs", "0")
+  L.headY = 4
+  L.top = L.headY + xsH + 6
+  local n = #rep.rows
+  local avail = h - L.top - 2
+  local pitch = n > 0 and math.floor(avail / n) or 26
+  local room = w - TABLE_X - 8
+  local labels = {}
+  for i, r in ipairs(rep.rows) do labels[i] = shortLabel(r.label) end
+  -- the bigger font when every row fits in height and width, else the old one
+  for _, f in ipairs({ "std", "s" }) do
+    local bold = (f == "std") and "b" or "sb"
+    local _, fh = draw.measure(f, "0")
+    local lw, vw, uw, sw = 0, draw.measure("xs", "This flight"), draw.measure("xs", "Usual"), draw.measure("xs", "Status")
+    for i, r in ipairs(rep.rows) do
+      local flagged = r.colour == "yellow" or r.colour == "red"
+      local rf = flagged and bold or f
+      lw = math.max(lw, draw.measure(rf, labels[i]))
+      vw = math.max(vw, draw.measure(rf, r.value))
+      uw = math.max(uw, draw.measure(f, r.usual))
+      sw = math.max(sw, 17 + draw.measure(rf, shortWord(r.word)))
+    end
+    local gap = math.max(10, math.floor((room - lw - vw - uw - sw) / 3))
+    if (fh <= pitch and lw + vw + uw + sw + 30 <= room) or f == "s" then
+      L.font, L.bold, L.fh = f, bold, fh
+      L.gap = math.min(gap, 40)
+      L.colLabel = TABLE_X
+      L.colValue = TABLE_X + lw + L.gap
+      L.colUsual = L.colValue + vw + L.gap
+      L.colStatus = L.colUsual + uw + L.gap
+      L.wordW = math.max(10, w - 8 - L.colStatus - 17)
+      L.labelW = lw
+      break
+    end
+  end
+  L.rowH = n > 0 and math.min(pitch, L.fh + 10) or pitch
+  L.sqOff = math.floor((L.fh - 11) / 2)
+  for i, r in ipairs(rep.rows) do
+    local flagged = r.colour == "yellow" or r.colour == "red"
+    local f = flagged and L.bold or L.font
+    L.rows[i] = { y = L.top + (i - 1) * L.rowH, f = f, label = draw.fit(labels[i], L.labelW, f),
+                  word = draw.fit(shortWord(r.word), L.wordW, f) }
+  end
+  L.tile = { x = PANEL_X - 4, y = h - TILE_H - 6, w = PANEL_W + 4, h = TILE_H }
+  RL = L
+  return L
+end
+
+local function focusFrame(b, p, on)
+  if on then
+    draw.round(b.x, b.y, b.w, b.h, 8, p.acc)
+    draw.round(b.x + 2, b.y + 2, b.w - 4, b.h - 4, 6, p.tile)
+  else
+    draw.round(b.x, b.y, b.w, b.h, 8, p.tile)
+  end
+end
+
+-- Today and Lifetime, with the counter's status (counting, logged, a warning) or the
+-- month and year on the third line. Enter or a tap opens the counter page.
+local function countTile(b, p, selected, lite)
+  focusFrame(b, p, selected)
+  if lite then return end
+  local v = core.cachedView(os.time())
+  local sc = scr.screen
+  local x, xr = b.x + 10, b.x + b.w - 10
+  local todayCol = sc and sc.todayColor(v, p) or p.text
+  draw.label(x, b.y + 12, "Today", p)
+  draw.textRight(xr, b.y + 4, v.ready and tostring(v.today or 0) or "--", todayCol, "lb")
+  draw.label(x, b.y + 44, "Lifetime", p)
+  draw.textRight(xr, b.y + 36, v.ready and tostring(v.lifetime or 0) or "--", p.text, "lb")
+  local kind, text, extra = nil, nil, nil
+  if sc then
+    local ok, k, t, e = pcall(sc.status, v, core.counter(), core.cfg())
+    if ok then kind, text, extra = k, t, e end
+  end
+  local line, col
+  if kind == "counting" then line, col = text, p.warn
+  elseif kind == "just" then line, col = text, p.acc
+  elseif kind == "bad" or kind == "warn" then line, col = type(extra) == "string" and extra or text, kind == "bad" and p.bad or p.warn
+  elseif kind == "note" then line, col = text, p.text
+  elseif v.ready then
+    -- month at the left, year at the right
+    draw.text(x, b.y + b.h - 22, (v.monthLabel or "Month") .. " " .. tostring(v.month or 0), p.sub, "xs")
+    draw.textRight(xr, b.y + b.h - 22, (v.yearLabel or "Year") .. " " .. tostring(v.year or 0), p.sub, "xs")
+  end
+  if line then draw.text(x, b.y + b.h - 22, line, col, "xs", b.w - 20) end
+end
+
 local function paintReport(widget, w, h, p)
   local rep = wm.report()
-  if not rep then
-    draw.text(18, 10, wm.reportState() == "loading" and "Loading..." or "No Wingman flight on this model yet", p.sub, "s")
-    button(BACK, "Back", p, true)
-    widget.rows = {}
+  if not rep or not widget.homeReport then
+    -- no Wingman flight (reached from a pop-up or an old view): say so, with a way back
+    draw.text(18, 10, (rep == nil and wm.reportState() == "loading") and "Loading..." or "No Wingman flight on this model yet", p.sub, "s")
+    if not widget.homeReport then button(BACK, "Back", p, true) end
+    widget.rows, widget.repL = {}, nil
     return
   end
   widget.rows = rep.rows
   local n = #rep.rows
   if not widget.sel or widget.sel < 1 or widget.sel > n + 1 then widget.sel = 1 end
+  local L = reportLayout(rep, w, h)
+  widget.repL = L
+  local lite = widget.lite == true
+  -- the selection shows only while the widget has focus: at rest this is a home page
+  local focused = lcd.hasFocus and lcd.hasFocus() or false
+  local sel = focused and widget.sel or nil
+  for i, r in ipairs(rep.rows) do
+    local y = L.rows[i].y
+    if sel == i then draw.round(TABLE_X - 6, y - 3, w - TABLE_X - 2, L.rowH - 1, 4, p.tile) end
+    square(L.colStatus, y + L.sqOff, colour(p, r.colour))
+  end
+  countTile(L.tile, p, sel == n + 1, lite)
+  draw.rect(TABLE_X - 12, 8, 1, h - 16, p.grid)
+  if lite then return end
   -- left panel
-  draw.text(18, 10, "Flight", p.sub, "xs")
-  draw.number(18, 24, rep.number, { "xl", "lb" }, 140, p.text, true)
-  local resColour = p.text
-  if rep.result == "All clear" then resColour = p.acc end
+  draw.text(PANEL_X, 6, "Flight", p.sub, "xs")
+  draw.number(PANEL_X, 20, rep.number, { "xl", "lb" }, PANEL_W, p.text, true)
   local sq = nil
   for _, r in ipairs(rep.rows) do
     if r.colour == "red" then sq = p.bad break end
     if r.colour == "yellow" then sq = p.warn end
   end
   if rep.result == "All clear" then sq = p.acc end
-  if sq then square(18, 70, sq) draw.text(35, 66, rep.result, p.text, "sb")
-  else draw.text(18, 66, rep.result, p.sub, "sb") end
+  if sq then square(PANEL_X, 66, sq) draw.text(PANEL_X + 17, 62, rep.result, p.text, "sb", PANEL_W - 17)
+  else draw.text(PANEL_X, 62, rep.result, p.sub, "sb", PANEL_W) end
   local ts = rep.ts and math.floor(rep.ts) or nil
-  local when = ts and (os.date("%Y-%m-%d", ts) == os.date("%Y-%m-%d") and "today " or "") .. clockText(ts) or ""
-  draw.text(18, 98, when .. " - " .. minutes(rep.dur), p.sub, "xs", 140)
-  draw.text(18, 134, "Limits", p.sub, "xs")
-  local tl = string.format("%d degrees", math.floor(rep.tempLimit + 0.5))
-  local vl = string.format("%.1f volts", rep.voltLimit)
-  draw.text(18, 150, tl .. (rep.limitTemp and " reached" or ""), rep.limitTemp and p.bad or p.text, "s", 140)
-  draw.text(18, 170, vl .. (rep.limitVolt and " reached" or ""), rep.limitVolt and p.bad or p.text, "s", 140)
-  button(BACK, "Back", p, widget.sel == n + 1)
-  draw.rect(172, 10, 1, h - 20, p.grid)
-  -- table
-  draw.text(COL.label, 8, "Metric", p.sub, "xs")
-  draw.text(COL.value, 8, "This flight", p.sub, "xs")
-  draw.text(COL.usual, 8, "Usual", p.sub, "xs")
-  draw.text(COL.status, 8, "Status", p.sub, "xs")
-  for i, r in ipairs(rep.rows) do
-    local y = ROW_TOP + (i - 1) * ROW_H
-    if widget.sel == i then draw.round(ROWS_X, y - 2, w - ROWS_X - 8, ROW_H - 1, 4, p.tile) end
-    local flagged = r.colour == "yellow" or r.colour == "red"
-    local f = flagged and "sb" or "s"
-    draw.text(COL.label, y, r.label, p.text, f, COL.value - COL.label - 8)
-    draw.text(COL.value, y, r.value, r.colour == "grey" and p.sub or p.text, f)
-    draw.text(COL.usual, y, r.usual, p.sub, "s")
-    square(COL.status, y + 4, colour(p, r.colour))
-    draw.text(COL.status + 17, y, r.word, r.colour == "grey" and p.sub or p.text, f, w - COL.status - 30)
+  if ts then
+    local d = os.date("%Y-%m-%d", ts)
+    local day = d == os.date("%Y-%m-%d", os.time()) and "Today" or (tonumber(string.sub(d, 6, 7)) .. "/" .. tonumber(string.sub(d, 9, 10)))
+    draw.text(PANEL_X, 88, day .. " " .. clockText(ts), p.sub, "xs", PANEL_W)
   end
-  draw.text(COL.label, h - 26, "Wheel: rows - Enter or tap: detail - Return: home", p.sub, "xs", w - COL.label - 10)
+  draw.text(PANEL_X, 104, "Flew " .. minutes(rep.dur), p.sub, "xs", PANEL_W)
+  draw.text(PANEL_X, 128, "Limits", p.sub, "xs")
+  local deg = rep.tempC and "°C" or "°F"
+  draw.text(PANEL_X, 144, string.format("%d%s", math.floor(rep.tempLimit + 0.5), deg) .. (rep.limitTemp and " reached" or ""),
+    rep.limitTemp and p.bad or p.text, "s", PANEL_W)
+  draw.text(PANEL_X, 164, string.format("%.1f V", rep.voltLimit) .. (rep.limitVolt and " reached" or ""),
+    rep.limitVolt and p.bad or p.text, "s", PANEL_W)
+  -- table
+  draw.text(L.colLabel, L.headY, "Metric", p.sub, "xs")
+  draw.text(L.colValue, L.headY, "This flight", p.sub, "xs")
+  draw.text(L.colUsual, L.headY, "Usual", p.sub, "xs")
+  draw.text(L.colStatus, L.headY, "Status", p.sub, "xs")
+  for i, r in ipairs(rep.rows) do
+    local R = L.rows[i]
+    local grey = r.colour == "grey"
+    draw.text(L.colLabel, R.y, R.label, p.text, R.f)
+    draw.text(L.colValue, R.y, r.value, grey and p.sub or p.text, R.f)
+    draw.text(L.colUsual, R.y, r.usual, p.sub, L.font)
+    draw.text(L.colStatus + 17, R.y, R.word, grey and p.sub or p.text, R.f)
+  end
 end
 
 -- ---------------------------------------------------------------- detail
@@ -287,6 +399,7 @@ local function paintDetail(widget, w, h, p)
   local head = d.label .. ", flight " .. tostring(d.number) .. ": " .. d.value
   if d.range then head = head .. ", usual " .. d.usual end
   draw.text(18, 8, head, p.text, "sb", 600)
+  if d.hint then draw.text(18, 176, d.hint, p.text, "s", w - 36) end
   if d.changeIndex > 0 and d.changeCount > 0 then
     draw.textRight(w - 14, 10, "Change " .. d.changeIndex .. " of " .. d.changeCount, p.sub, "xs")
   end
@@ -465,13 +578,19 @@ wm.preparePlot = scr.preparePlot
 -- ---------------------------------------------------------------- entry
 
 function scr.view(widget)
-  if widget.full == false then return "home" end   -- smaller slots never leave the counter
+  if widget.full == false then widget.homeReport = false return "home" end   -- smaller slots never leave the counter
   if wm.liveOn() then
     if not widget.liveDismissed then return "live" end
   else
     widget.liveDismissed = false
   end
-  return widget.view or "home"
+  local v = widget.view or "home"
+  local on = wm.cfg().on
+  if v == "counts" and not on then v = "home" end
+  -- Wingman on with a flight to show (or the history still loading): the Report is home
+  widget.homeReport = on and wm.reportState() ~= "none" or false
+  if v == "home" and widget.homeReport then return "report" end
+  return v
 end
 
 -- Called from main's paint for the non-home views.
@@ -529,19 +648,41 @@ function scr.event(widget, category, value, x, y)
   end
   if view == "report" then
     local n = widget.rows and #widget.rows or 0
-    if back then widget.view = "home" return true end
+    local L = widget.repL
+    if not widget.homeReport or not L then
+      -- the empty Report: Back, Return, Enter or a tap on Back go home
+      if back or enter or (isTouch and x and y and inside(BACK, x, y)) then widget.view = "home" return true end
+      return isTouch
+    end
+    -- the Report is the home page: Return is Ethos's (it leaves the widget)
+    if back then widget.view, widget.sel = "home", 1 return false end
     if right then widget.sel = (widget.sel or 1) % (n + 1) + 1 return true end
     if left then widget.sel = ((widget.sel or 1) - 2) % (n + 1) + 1 return true end
     if enter then
-      if (widget.sel or 1) > n then widget.view = "home" else openDetail(widget, widget.rows[widget.sel].key) end
+      if (widget.sel or 1) > n then widget.view = "counts" else openDetail(widget, widget.rows[widget.sel].key) end
       return true
     end
-    if isTouch then
-      if inside(BACK, x, y) then widget.view = "home" return true end
-      for i = 1, n do
-        local ry = ROW_TOP + (i - 1) * ROW_H - 2
-        if x >= ROWS_X and y >= ry and y < ry + ROW_H then widget.sel = i openDetail(widget, widget.rows[i].key) return true end
+    if isTouch and x and y then
+      local t = L.tile
+      if x >= t.x - 4 and x < t.x + t.w + 4 and y >= t.y - 4 and y < t.y + t.h + 4 then
+        widget.sel, widget.view = n + 1, "counts"
+        return true
       end
+      for i = 1, n do
+        local ry = L.rows[i].y - 3
+        if x >= TABLE_X - 8 and y >= ry and y < ry + L.rowH then widget.sel = i openDetail(widget, widget.rows[i].key) return true end
+      end
+      return true
+    end
+    return false
+  end
+  if view == "counts" then
+    -- the counter page reached from the Report's count tile; its Flight report button,
+    -- Return or Enter go back
+    if back or enter then widget.view = "home" return true end
+    if isTouch then
+      local b = widget.reportBtn
+      if b and x and y and x >= b.x - 4 and x < b.x + b.w + 4 and y >= b.y - 4 and y < b.y + b.h + 4 then widget.view = "home" end
       return true
     end
     return false

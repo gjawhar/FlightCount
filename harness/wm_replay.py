@@ -92,7 +92,7 @@ def scenario_full_flight(host, base=0.0, t2peak=280.0, ft_rpm=6700.0, kill_at=40
         rel = t - base
         rpm = 0.0 if rel < 2 else (1500.0 if rel < 60 else ft_rpm)
         thr = -1024
-        if runup and 10 <= rel < 16:
+        if runup and 10 <= rel < (12.5 if runup == "short" else 16):
             thr, rpm = 1000, 6400.0 if rel >= 11 else 4000.0
         if rel >= 60 and (rel % 60) < 20:
             thr = 1000  # 20 s of full throttle every minute in flight
@@ -355,6 +355,15 @@ def test_synthetic():
     check(sm["endReason"] == "kill" and sm["t2max"] == 260, "no RPM sensor: kill ends the flight, temps sampled: %s %s" % (sm["endReason"], sm["t2max"]))
     check(sm["result"]["status"].get("ftRpm") is None, "RPM rows not tracked without a sensor")
     host.has["rpm"] = True
+
+    # 11. 3.1 run-up wording: a hold under 4 s is "Short run-up", none is "No run-up"
+    sm = scenario_full_flight(host, base=700000.0, runup="short")
+    check(sm.get("runup") is None and sm.get("runupShort") is not None and 2 <= sm["runupShort"] < 4,
+          "2.5 s hold: no run-up value, short hold %s s" % sm.get("runupShort"))
+    check(sm["result"]["status"]["runup"] == "Short run-up", "short hold reads: %s" % sm["result"]["status"]["runup"])
+    sm = scenario_full_flight(host, base=710000.0, runup=False)
+    check(sm.get("runup") is None and sm.get("runupShort") is None, "no hold: nothing recorded")
+    check(sm["result"]["status"]["runup"] == "No run-up", "no hold reads: %s" % sm["result"]["status"]["runup"])
     print("  %d checks failed" % len(fails) if fails else "  all passed")
 
 

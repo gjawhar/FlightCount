@@ -134,7 +134,7 @@ local function paintFull(w, h, v, inst, cfg, p, now, widget)
   local panel = nil
   if v.ready and screen.wms and screen.wm and widget then
     local okc, c = pcall(screen.wm.cfg)
-    if okc and c and c.on then
+    if okc and c and c.on and not widget.countsPage then
       local ok, rect = pcall(screen.wms.drawLastFlight, 322, 42, w - 336, h - 46, p, lite)
       panel = ok and rect or nil
     end
