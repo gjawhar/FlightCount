@@ -306,9 +306,10 @@ function H.evaluate(sum, opts)
         result.status[k] = { word = "Not compared", colour = "grey" }
       elseif v == nil then
         if k == "runup" then
-          result.status[k] = { word = "Not compared", colour = "grey" }
+          -- no full-throttle hold of 4 s on the ground, 10 s or more before takeoff
+          result.status[k] = { word = sum.runupShort and "Short run-up" or "No run-up", colour = "grey" }
         elseif k == "ftRpm" and sum.seen and sum.seen.rpm then
-          result.status[k] = { word = "Not compared", colour = "grey" }   -- under 10 s full throttle
+          result.status[k] = { word = "Not enough data", colour = "grey" }   -- under 10 s full throttle (Gihad, 2026-12-14)
         elseif sum.seen and sum.seen[sensor] then
           result.status[k] = { word = "Not compared", colour = "grey" }
         else

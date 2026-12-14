@@ -78,6 +78,7 @@ local function loadModules()
       lastError = "assistant load: " .. tostring(errA)
     end
     sc.wm, sc.wms = a, as                  -- home mark and status-line messages
+    as.screen = sc                         -- the Report's count tile shares the counter's status words
     sc.mark = perfMark
     core, draw, screen, config, wm, wms = c, dr, sc, cf, a, as
   end)
@@ -258,8 +259,9 @@ invalidateTick = function(widget, now)
     or wm.S.reportCache ~= widget.lastRep or wm.S.detailCache ~= widget.lastDet or widget.detailKey ~= widget.lastDetailKey
   local half = view == "live" and math.floor(os.clock() * 2) or 0
   local homeMoving = cs == "counting" or v.just ~= nil or v.note ~= nil
+  local homeLike = view == "home" or view == "counts" or (view == "report" and widget.homeReport == true)
   local periodic = (view == "live" and (now ~= widget.lastInvalidate or half ~= widget.lastHalf))
-    or (view == "home" and homeMoving and now ~= widget.lastInvalidate)
+    or (homeLike and homeMoving and now ~= widget.lastInvalidate)
   if changed or periodic then
     widget.lastCs, widget.lastVer, widget.lastReady, widget.lastView = cs, ver, ready, view
     widget.lastSel, widget.lastDetailSel, widget.lastWs = widget.sel, widget.detailSel, ws
@@ -286,7 +288,10 @@ local function paint(widget)
   local view = wms.view(widget)
   local asked = widget.wantPaint == true
   widget.wantPaint = nil
-  widget.lite = not asked and view == "home" and widget.full and widget.lastPaintView == "home"
+  -- the page that shows when the model screen slides in: the counter, the counts page, or
+  -- the Report when it is Wingman's home (3.1)
+  local homeLike = view == "home" or view == "counts" or (view == "report" and widget.homeReport == true)
+  widget.lite = not asked and homeLike and widget.full and widget.lastPaintView == view
     and widget.lastPaintAt ~= nil and t0 >= widget.lastPaintAt and t0 - widget.lastPaintAt < LITE_GAP
     and (widget.liteRun or 0) < LITE_RUN
     and (widget.createdAt == nil or t0 < widget.createdAt or t0 - widget.createdAt >= LITE_BOOT_GRACE)
@@ -303,7 +308,8 @@ local function paint(widget)
   if not widget.lite then widget.liteAsked, widget.liteAskedAt = nil, nil end
   wm.S.inPaint = true              -- nothing heavy is built while this is set
   local ok, err
-  if view ~= "home" and widget.full then
+  widget.countsPage = view == "counts"     -- the counter page reached from the Report: bars, no panel
+  if view ~= "home" and view ~= "counts" and widget.full then
     ok, err = pcall(wms.paint, widget, w, h, view)
   else
     ok, err = pcall(screen.paint, w, h, core.counter(), core.cfg(), nil, widget)

@@ -1232,6 +1232,12 @@ function wm.buildReport()
     if tracked then
       local st = row.status and row.status[k] or { word = "Not compared", colour = "grey" }
       if adopted[k] then st = { word = "Adopted", colour = "grey" } end
+      -- flights before 3.1 said "Not compared" for a missing run-up; it was no run-up
+      if k == "runup" and row.complete and st.word == "Not compared" then st = { word = "No run-up", colour = "grey" } end
+      -- and under 10 s at full throttle in the air, now "Not enough data"
+      if k == "ftRpm" and row.complete and st.word == "Not compared" and (row.ftSec or 0) < 10 then
+        st = { word = "Not enough data", colour = "grey" }
+      end
       local rng = before[k]
       local label = m.label
       if cyl == 1 and k == "t1max" then label = "Cylinder max temp" end
@@ -1302,7 +1308,22 @@ function wm.buildDetail(k, rep)
   if k == "sag" then limit = rep.voltLimit end
   local idx = 0
   for i, c in ipairs(rep.changes) do if c == k then idx = i end end
-  local d = { key = k, label = info.label, value = info.value, usual = info.usual, word = info.word, colour = info.colour,
+  -- why a run-up or full-throttle RPM has no value, and what makes one count (Gihad,
+  -- 2026-12-14). The seconds come from the flight just landed; older rows say the rule.
+  local hint = nil
+  local sum = S.lastSummary and S.lastSummary.ts == rep.ts and S.lastSummary or nil
+  if k == "runup" and info.raw == nil and (info.word == "No run-up" or info.word == "Short run-up") then
+    if sum and sum.runupShort then
+      hint = string.format("Full throttle held %d s on the ground. Hold it for 4 s to compare.", math.floor(sum.runupShort))
+    elseif sum and sum.runupRoll then
+      hint = string.format("Full throttle ended %d s before takeoff, so it counted as the takeoff roll. Wait 10 s.", sum.runupRoll)
+    else
+      hint = "Hold full throttle on the ground for 4 s, at least 10 s before takeoff, to compare."
+    end
+  elseif k == "ftRpm" and info.raw == nil and info.word == "Not enough data" then
+    hint = "Under 10 s at full throttle in the air, so no comparison."
+  end
+  local d = { key = k, label = info.label, hint = hint, value = info.value, usual = info.usual, word = info.word, colour = info.colour,
            range = info.range, points = points, limit = limit, trend = H.trend(k, 12), raw = info.raw,
            changeIndex = idx, changeCount = #rep.changes, changes = rep.changes, number = rep.number,
            counted = S.lastSummary and S.lastSummary.ts == rep.ts and S.lastSummary.countedAt and

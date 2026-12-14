@@ -70,6 +70,7 @@ lcd = {
   color = function(c) curCol = hex(c) end,
   font = function(f) assert(FONT_H[f], "unknown font") curFont = f end,
   darkMode = function() return DARK end,
+  hasFocus = function() return FOCUS == true end,
   invalidate = function() end,
   getWindowSize = function() return CW, CH end,
   getTextSize = function(t) return #tostring(t) * FONT_H[curFont] * FONT_W[curFont], FONT_H[curFont] end,
@@ -284,8 +285,8 @@ do
       ft = 6740 + (i * 53) % 160, sag = 0.22 + (i % 3) / 100, vfr24 = 94 + i % 4, vfr9 = 90 + i % 5, r24 = 60 + i % 4, r9 = 55 + i % 4 },
       words())
   end
-  lines[#lines + 1] = wmRow(ts[#ts], { dur = 452, t1 = 223, t2 = 297, ru = 6310, ft = 7290, sag = 0.24, vfr24 = 96, vfr9 = 92,
-    r24 = 62, r9 = 57 }, words({ t2max = "yellow:Up 21", spread = "yellow:Up 18", ftRpm = "red:Up 390" }),
+  lines[#lines + 1] = wmRow(ts[#ts], { dur = 452, t1 = 223, t2 = 297, ru = "", ft = 7290, sag = 0.24, vfr24 = 96, vfr9 = 92,
+    r24 = 62, r9 = 57 }, words({ t2max = "yellow:Up 21", spread = "yellow:Up 18", runup = "grey:Short run-up", ftRpm = "red:Up 390" }),
     "t2max:yellow+;spread:yellow+;ftRpm:red+")
   FS[DATA .. "M1_wm.csv"] = table.concat(lines)
   STORE = { switch = SWITCH, delay = 5, onePerCycle = false, border = false, wmAt = 1, wmOn = true, wmKill = SWITCH }
@@ -293,23 +294,51 @@ do
                       vfr9 = "VFR 900M", rssi24 = "RSSI 2.4G", rssi9 = "RSSI 900M" }) do STORE["wmSrc_" .. k] = src(n) end
   freshBoot()
   for _ = 1, 20 do REG.wakeup(W) end
-  shot("full_wingman_night", 784, 314, "Wingman on: the last flight replaces the bars (night)")
+  shot("full_wingman_night", 784, 294, "Wingman on: the Report is home (night)")
   DARK = false
-  shot("full_wingman_day", 784, 314, "Wingman on: the last flight (day)")
+  shot("full_wingman_day", 784, 294, "Wingman on: the Report is home (day)")
   DARK = true
+  FOCUS = true
+  W.sel = 5
+  shot("full_wingman_focus", 784, 294, "Report with focus, wheel on row 5")
+  W.sel = 11
+  shot("full_wingman_focus_counts", 784, 294, "Report with focus, wheel on the count tile")
+  FOCUS = false
+  W.view, W.sel = "counts", 1
+  shot("full_wingman_counts", 784, 294, "Count tile opened: the counter page, Flight report button goes back")
+  W.view, W.detailKey, W.detailSel = "detail", "runup", nil
+  shot("full_wingman_detail_runup", 784, 294, "Run-up detail with no run-up value")
+  W.view = "home"
+  DARK = false
+  shot("full_wingman_314", 784, 314, "Report at 784x314 (day)")
+  DARK = true
+  shot("fullscreen_wingman_night", 800, 480, "Ethos full-screen layout: the band arrangement")
+  FOCUS = true
+  W.sel = 4
+  shot("fullscreen_wingman_focus", 800, 480, "Full screen, wheel on the run-up row")
+  W.sel = 11
+  shot("fullscreen_wingman_focus_counts", 800, 480, "Full screen, wheel on the count tile")
+  FOCUS = false
+  DARK = false
+  shot("fullscreen_wingman_day", 800, 480, "Full screen (day)")
+  DARK = true
+  W.view, W.sel = "counts", 1
+  shot("fullscreen_wingman_counts", 800, 480, "Full screen: the counter page")
+  W.view = "home"
+  shot("x18_wingman", 472, 260, "Report on a 480x320 radio (estimated slot)")
   -- the same page while a flight is still learning (a new plane)
   local learn = {}
   for i = 1, 3 do
     local over = {}
     for _, k in ipairs(KEYS) do over[k] = "grey:Learning " .. i .. " of 5" end
-    over.runup = "grey:Not compared"
+    over.runup = "grey:No run-up"
     learn[#learn + 1] = wmRow(ts[#ts - 3 + i], { dur = 300 + i, t1 = 220, t2 = 270, ru = 6300, ft = 6800, sag = 0.25,
       vfr24 = 96, vfr9 = 92, r24 = 62, r9 = 57 }, words(over))
   end
   FS[DATA .. "M1_wm.csv"] = table.concat(learn)
   freshBoot()
   for _ = 1, 20 do REG.wakeup(W) end
-  shot("full_wingman_learning", 784, 314, "Wingman on, new plane still learning")
+  shot("full_wingman_learning", 784, 294, "Wingman on, new plane still learning")
   FS[DATA .. "M1_wm.csv"] = nil
   STORE = { switch = SWITCH, delay = 5, onePerCycle = false, border = false }
 end
