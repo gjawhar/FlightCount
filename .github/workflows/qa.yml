@@ -157,6 +157,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           TZ: UTC
           FC_TAG: big
+          FC_ALONE: 1   # Wingman 3.1.0 itself hits 26.2.1's create limit at this size (QA finding 2026-12-21)
         run: qa/sim/run_sim_fc.sh ../ethos-tools ${{ matrix.radio }} qa/datasets/out/big_log
       - name: Screenshots as notes, 1
         if: always() && matrix.radio == 'X20RS'

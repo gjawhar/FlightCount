@@ -13,7 +13,8 @@ OUT="qa-sim-out/fc-$RADIO${TAG:+-$TAG}"; ST="qa-sim-radio/fc-$RADIO${TAG:+-$TAG}
 rm -rf "$OUT" "$ST"; mkdir -p "$OUT" "$ST/scripts" "$ST/macros" "$ST/documents"
 [ -d dist/FlightCount4 ] || { echo "no dist/FlightCount4: build first"; exit 1; }
 cp -r dist/FlightCount4 "$ST/scripts/"
-cp -r Wingman "$ST/scripts/"
+ALONE="${FC_ALONE:-}"   # 1: Flight Count alone (its own worst case, without Wingman 3.1.0's known limits)
+[ -n "$ALONE" ] || cp -r Wingman "$ST/scripts/"
 cp qa/sim/macros/*.lua "$ST/macros/"
 if [ -d "$SEED/scripts/FlightCountData" ]; then
   cp -r "$SEED/scripts/FlightCountData" "$ST/scripts/"
@@ -59,7 +60,8 @@ $RUN getModelJson "$OUT/model.json" --port $PORT > /dev/null 2>&1
 
 step "place Flight Count in each layout, and beside Wingman"
 n=1
-for LAYOUT in full_screen full_screen_borderless 2x1 both; do
+LAYOUTS="full_screen full_screen_borderless 2x1 both"; [ -n "$ALONE" ] && LAYOUTS="full_screen full_screen_borderless 2x1"
+for LAYOUT in $LAYOUTS; do
   python3 - "$OUT/model.json" "$OUT/model-$LAYOUT.json" "$LAYOUT" <<'PY'
 import json, sys
 m = json.load(open(sys.argv[1])); m = m.get("model", m)
@@ -106,9 +108,12 @@ wait $SIM 2>/dev/null
 
 LUAERR='(attempt to|stack traceback|\.lua:[0-9]+:|failed to load|settings error)'
 grep -qE "$LUAERR" "$OUT/log.json" && FAILS="$FAILS lua-error-in-log"
+grep -q "Max instructions" "$OUT/log.json" && FAILS="$FAILS instruction-limit-hit"
+note "instruction-limit lines: $(grep -oE '[^"]{0,60}Max instructions[^"]{0,40}' "$OUT/log.json" | head -3 | tr '\n' ' ')"
 for s in load core count; do grep -q "QA fc $s ok" "$OUT/summary.txt" || FAILS="$FAILS probe-$s"; done
 grep -q "Flight Count 4.0.0" "$OUT/diag.json" || FAILS="$FAILS no-diag-row-from-the-widget"
-for s in fc-01-full_screen fc-03-2x1 fc-04-both; do [ -s "$OUT/$s.png" ] || FAILS="$FAILS no-shot-$s"; done
+SHOTS="fc-01-full_screen fc-03-2x1 fc-04-both"; [ -n "$ALONE" ] && SHOTS="fc-01-full_screen fc-03-2x1"
+for s in $SHOTS; do [ -s "$OUT/$s.png" ] || FAILS="$FAILS no-shot-$s"; done
 python3 - "$OUT/summary.txt" "$RADIO${TAG:+-$TAG}" <<'PY'
 import sys
 t = open(sys.argv[1]).read().replace("\n", " || ")
