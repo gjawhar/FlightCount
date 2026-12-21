@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Flight Count 4.0.0 on the FrSky Ethos WASM simulator (real firmware), beside Wingman 3.1.0.
 #   python3 tools/build.py flightcount && qa/sim/run_sim_fc.sh <ethos-tools dir> [radio] [dataset]
-# Installs dist/FlightCount4 and Wingman/ (3.1.0) together on one radio with a dataset's
+# Installs dist/FlightCount4 and Wingman 3.1.0 (qa/fixtures) together on one radio with a dataset's
 # FlightCountData, places Flight Count's widget (key flcnt40) in each layout and beside a
 # Wingman widget, counts a flight with qa_fc_probe.lua, and fails on a Lua error, a widget
 # that did not register or draw, or a probe step that failed.
@@ -14,7 +14,7 @@ rm -rf "$OUT" "$ST"; mkdir -p "$OUT" "$ST/scripts" "$ST/macros" "$ST/documents"
 [ -d dist/FlightCount4 ] || { echo "no dist/FlightCount4: build first"; exit 1; }
 cp -r dist/FlightCount4 "$ST/scripts/"
 ALONE="${FC_ALONE:-}"   # 1: Flight Count alone (its own worst case, without Wingman 3.1.0's known limits)
-[ -n "$ALONE" ] || cp -r Wingman "$ST/scripts/"
+[ -n "$ALONE" ] || cp -r qa/fixtures/Wingman-3.1.0 "$ST/scripts/Wingman"
 cp qa/sim/macros/*.lua "$ST/macros/"
 if [ -d "$SEED/scripts/FlightCountData" ]; then
   cp -r "$SEED/scripts/FlightCountData" "$ST/scripts/"

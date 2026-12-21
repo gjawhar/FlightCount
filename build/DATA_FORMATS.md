@@ -1,5 +1,17 @@
 # Data formats (build role)
 
+**This file is the contract between Flight Count and Wingman** (Gihad, 2026-12-21: two repos,
+no shared code, shared data). The same file lives in github.com/gjawhar/Wingman; change it in
+both repos in the same week, with an upgrade test in each. Each repo proves the contract
+against the other app's released code: here `harness/fc_family.lua`, `qa/datasets/verify.py`
+and `qa/sim/run_sim_fc.sh` run Wingman 3.1.0 from `qa/fixtures/Wingman-3.1.0/`.
+
+Cross-app rules Flight Count 4.0.0 keeps (shared/counter/cnt_core.lua): re-read a log whose
+size changed on the card; adopt the other app's flight row within 5 s instead of writing one;
+re-read and merge models.csv before every rewrite and before adding a record; recover a record
+the other app's stale rewrite dropped (a log whose id rows name this model's file); on a brand-new
+model with Wingman installed, wait 3 s so Wingman files it first; diag.csv rows name the app.
+
 Every file in `scripts/FlightCountData/` as 3.1.0 writes it, frozen for 4.0.0. Sources:
 `Wingman/core.lua` (header comment, writeIndex, diag), `Wingman/wm_history.lua`,
 `Wingman/wm_host.lua`. A change to any format needs an upgrade path and an upgrade test
