@@ -7,7 +7,8 @@ style, with its source in brackets. Sources: the research report of 2026-12-21
 (handoff 02) and the family architecture (build, 2026-12-21).
 
 Fifteen additions: ten from the research (three adjusted by build) and five for apps
-that share one data folder and one Lua state.
+that share one data folder and one Lua state (section 12, reworded for the two-repo
+strategy: the apps share no code, only the data folder and its spec).
 
 ---
 
@@ -85,11 +86,16 @@ that share one data folder and one Lua state.
   its modules with `loadfile` into its own table. [family]
 - **12b. Load only your own folder.** The loader accepts a folder only if its app.lua
   names this app's id (generalises the 3.0.1 `core.APP` check). [family]
-- **12c. Shared data has no owner.** The data folder is found or created by any family
-  app and never deleted or replaced by any app or ZIP. A flight row within 5 s of
-  another app's row is the same flight. Re-read a rewritable file (models.csv) just
-  before rewriting it, or one app's stale copy erases the other's new record. [family]
+- **12c. Shared data has no owner and one spec.** The data folder is found or created by
+  any app that uses it and never deleted or replaced by any app or ZIP. Its formats and
+  rules are written in one spec file kept identical in every app's repo, and the same
+  compatibility test runs in each repo against the other apps' released code. A flight
+  row within 5 s of another app's row is the same flight. Re-read a rewritable file
+  (models.csv) just before rewriting it, or one app's stale copy erases the other's new
+  record. [family]
 - **12d. Name the writer.** Every diag row names the app and version that wrote it (a new
   last column; old rows read as before). [family]
 - **12e. Build, don't hand-edit.** Radio folders are assembled from the source by the
   build; tests and releases use the built folder. [family]
+  (12a still matters with separate repos: apps from different repos run in the same Lua
+  state, so a `require` of a common name would still mix them.)

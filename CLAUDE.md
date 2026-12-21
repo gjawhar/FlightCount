@@ -7,7 +7,7 @@ flights from a pilot-chosen switch and keeps an append-only per-model log in
 
 **This repo is Flight Count only** (Gihad, 2026-12-21). Wingman lives in
 github.com/gjawhar/Wingman. The two apps share no code; they share the data folder.
-The contract between them is `build/DATA_FORMATS.md` plus the compatibility tests below,
+The contract between them is `FLIGHTCOUNTDATA_SPEC.md` (owned by build, byte-identical in both repos) plus the compatibility tests below,
 which run Wingman 3.1.0 exactly as released (`qa/fixtures/Wingman-3.1.0/`, never shipped,
 never edited). Wingman's repo keeps the same spec and tests.
 
