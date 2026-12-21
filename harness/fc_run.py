@@ -20,6 +20,7 @@ SHIM = r"""
 local dist = ...
 local realLoadfile = loadfile
 CORE_FILE = dist .. "/cnt_core.lua"
+DIST_DIR = dist
 WINGMAN_CORE = select(2, ...) .. "/Wingman/core.lua"   -- Wingman 3.1.0, as released
 function loadCoreModule()
   local f = assert(realLoadfile(CORE_FILE))

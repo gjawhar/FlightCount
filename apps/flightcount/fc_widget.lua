@@ -143,6 +143,11 @@ return function(M)
     if perf.lastWake and t0 >= perf.lastWake and t0 - perf.lastWake > perf.gapMax then perf.gapMax = t0 - perf.lastWake end
     perf.lastWake = t0
     local ok, err = pcall(counterTick)
+    if ok and widget.applyLater and core.ready() then
+      widget.applyLater = nil
+      ok, err = pcall(config.apply, widget)
+      pcall(core.view, os.time())        -- paint reads the cached view: rebuild it now
+    end
     perfMark("cnt")
     local now = os.time()
     pcall(invalidateTick, widget, now)
@@ -178,11 +183,11 @@ return function(M)
     pcall(perfPaint, t0, widget.lite)
   end
 
-  -- configure and write act on the model's log: bind first if no wakeup has yet
-  -- (a no-op on the radio, where wakeups run long before Settings opens)
+  -- Nothing heavy in configure or write: Ethos opens configure the moment a widget is
+  -- added, maybe before the first wakeup (BEST_PRACTICES 8). Before the log is read the
+  -- page shows the counter settings without the data rows (config.build checks v.ready).
   function W.configure(widget)
     widget.pending = widget.pending or {}
-    core.init()
     config.build(widget)
   end
 
@@ -200,13 +205,14 @@ return function(M)
 
   function W.write(widget)
     widget.pending = widget.pending or {}
-    core.init()
     local cfg = core.stampCfg()
     storage.write("switch", cfg.switch)
     storage.write("delay", cfg.delay)
     storage.write("onePerCycle", cfg.onePerCycle)
     storage.write("border", cfg.border)
     storage.write("cfgAt", cfg.at)
-    config.apply(widget)
+    -- undo, erase and flights before act on the log: before it is read they wait for
+    -- the first wakeup that has it (W.wakeup), so nothing picked is dropped
+    if core.ready() then config.apply(widget) else widget.applyLater = true end
   end
 end

@@ -268,7 +268,31 @@ check("new-model wait: the flight counts once the record exists", a.S.key ~= nil
   tostring(a.S.key) .. " " .. tostring(a.S.key and life(a)))
 WM_INSTALLED = false
 
--- 10 diag rows name the app (S-27)
+-- 10 build: a settings write before the first wakeup keeps "Flights before" and applies it
+-- on the first wakeup after the log is read (configure and write never read the log)
+reset()
+do
+  storage = { read = function() return nil end, write = function() end }
+  lcd = setmetatable({ getWindowSize = function() return 388, 152 end, getTextSize = function(t) return #tostring(t) * 8, 18 end,
+                       RGB = function() return 0 end }, { __index = function() return function() end end })
+  form = setmetatable({}, { __index = function() return function() return setmetatable({}, { __index = function() return function() end end }) end end })
+  local M = { app = { id = "flightcount", name = "Flight Count", version = "4.0.0" } }
+  for _, f in ipairs({ "cnt_core.lua", "ui_draw.lua", "cnt_screen.lua", "cnt_config.lua", "fc_widget.lua" }) do
+    assert(realLoadfileForWingman(DIST_DIR .. "/" .. f))()(M)
+  end
+  local widget = {}
+  M.widget.create(widget)
+  M.widget.configure(widget)
+  check("configure before the first wakeup reads no log", not M.core.ready())
+  widget.pending.before = 150
+  M.widget.write(widget)
+  check("write before the first wakeup: not applied yet, kept", not M.core.ready() and widget.applyLater == true)
+  M.widget.wakeup(widget)
+  check("first wakeup applies the kept Flights before", M.core.ready() and M.core.view(clock).before == 150, M.core.view(clock).before)
+  check("the applied row is on the card", (FS[DATA .. "M1.csv"] or ""):find(",b,150,", 1, true) ~= nil)
+end
+
+-- 11 diag rows name the app (S-27)
 check("diag.csv rows name the app", (FS[DATA .. "diag.csv"] or ""):find(",Flight Count 4.0.0\n", 1, true) ~= nil)
 
 print(string.format("\n%d checks, %d failed", checks, failures))
