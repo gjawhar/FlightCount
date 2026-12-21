@@ -25,6 +25,7 @@ Score = (Reach + Fit + Distinctiveness + Confidence) / Effort, each 1-5. Re-scor
 |---|---|---|---|---|---|---|---|---|
 | Separate voltage-monitor widget (to discuss) | Not yet described | Gihad 2026-12-21 | - | - | - | - | - | - |
 | Detail page and live screen use the full height at 800x480 (design F2) | Bottom 186 px empty on full-screen layout | Design finding 2026-12-21 | 1 | 4 | 2 | 3 | 2 | 5.0 |
+| Settings page keeps its place when the assistant is switched on (today it jumps to the top) | Pilot loses their place where the sensor rows appear | QA, simulator 26.2.1, 2026-12-21 | 2 | 4 | 1 | 4 | 1 | 11.0 |
 | The new feature idea Gihad mentioned | Not yet described | Gihad 2026-12-20 | - | - | - | - | - | - |
 
 ## On hold (Gihad decides when)

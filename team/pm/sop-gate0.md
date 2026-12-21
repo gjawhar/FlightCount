@@ -23,7 +23,7 @@ Proposed fast lane (open-questions.md A5, waiting for Gihad): a Keep use case th
 5. **Self-check (checklist below).** Then ask design, copy, build and QA in their threads for a 15-minute look only if the change touches their area.
 6. **Ask Gihad.** One doc link, a 3-line summary, and a decision card per real choice, each with a recommendation. Keep working on the recommended option while he decides; nothing irreversible.
 7. **Record.** His answers go to decision-log.md the same turn, and to project memory (product.md) if lasting. Mark the use cases Approved with the date.
-8. **Hand off.** Tell design (mockup) and copywriting (words) in their threads with the use case ids. QA gets the criterion ids for traceability.
+8. **Hand off.** Tell design (mockup) and copywriting (words) in their threads with the use case ids and a worst-case fixture. QA gets the criterion ids for traceability. Every role pre-stages from the scope while earlier gates run (drill 2: copy's gate took 30 s that way). A role that receives a handoff while busy replies in one line with an estimated start time.
 
 ## Self-check before sending
 

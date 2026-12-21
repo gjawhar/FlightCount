@@ -4,6 +4,7 @@ Newest first. One row per piece of evidence: field notes, Gihad's or friends' re
 
 | Date | Source | What it says | Affects | Action |
 |---|---|---|---|---|
+| 2026-12-21 | QA, Ethos 26.2.1 simulator (drill 2) | Turning "Wingman assistant" on makes the settings page jump back to the top where the sensor rows appear; at 800x480 full metric names fit | W-17, W-11.3 | Edge case in W-17; roadmap candidate; F6 closed |
 | 2026-12-21 | Gihad (project chat) | Gas apps only; separate installs; plane health = engine + electronics; comparison of same or same-size engines wanted | Family brief, roadmap | Brief v2; W-20 engine profile; comparison on Next |
 | 2026-12-20 | Gihad | "Wingman works exactly as wanted. Don't propose importing ideas from other widgets." | All use cases | Keep everything; not-doing list |
 | 2026-12-19 | Gihad | RPM rule changes and preferences discussed, put on hold | W-06, W-07 | On hold |
