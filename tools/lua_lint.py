@@ -17,7 +17,11 @@ import os
 import re
 import sys
 
-from luaparser import ast, astnodes
+try:
+    from luaparser import ast, astnodes
+except ImportError:
+    sys.exit("lua_lint: luaparser is missing. Run: bash tools/setup_dev.sh\n"
+             "   or: python3 -m pip install -r tools/requirements.txt")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFS = os.path.join(ROOT, ".tools", "ethos-lua-definitions", "library", "ethos.lua")
