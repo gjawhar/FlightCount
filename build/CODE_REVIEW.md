@@ -19,7 +19,7 @@ changes `src/`, `template/` or `tools/`. QA signs off separately (tests, simulat
 4. **Decide.** Approve when no blocker is open. A disagreement the author and build can't
    settle goes to Gihad with both views and build's recommendation, in plain language.
 5. **After merge,** if the review found a new kind of bug, add a checklist line here and,
-   if it is an Ethos lesson, a proposed BEST_PRACTICES rule.
+   if it is an Ethos lesson, a new BEST_PRACTICES rule (both repos, two PRs).
 
 Turnaround: review the same session the PR is marked ready. Keep PRs small: one use case
 or one refactor step per PR. A refactor PR changes no behaviour and says so.
@@ -73,12 +73,12 @@ or one refactor step per PR. A refactor PR changes no behaviour and says so.
 - [ ] No source enumeration while building the form; risky rows under their own pcall.
 - [ ] Destructive actions applied on close; last rows focusable; edits take effect at once.
 
-### Tests (BEST_PRACTICES 9; proposed 9c-9e)
+### Tests (BEST_PRACTICES 9, 9b-9e)
 - [ ] New behaviour has harness checks, edge cases included, using radio-like mocks.
 - [ ] New checks have a self-test that goes red on the planted bug.
 - [ ] lua_lint and LuaLS: no errors; LuaLS warnings not above the baseline in BUDGETS.md.
 - [ ] Render snapshots updated and looked at for layout changes.
 
-### Release (BEST_PRACTICES 10; proposed 10b)
+### Release (BEST_PRACTICES 10, 10b)
 - [ ] app.json version, release notes heading and tag agree (build `--release` checks).
 - [ ] CLAUDE.md and FEEDBACK.md updated with what changed and what is unverified on hardware.

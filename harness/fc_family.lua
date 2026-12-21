@@ -31,11 +31,13 @@ local function handle(p, mode)
   local buf = (mode == "w") and "" or (FS[p] or "")
   local pos = 1
   local short = (mode == "r") and glitchFor(p, "short")
+  local drop = (mode == "r") and glitchFor(p, "drop")      -- the handle dies after its first read
   local full = (mode == "a") and glitchFor(p, "full")     -- card full: the write "works", nothing lands
   local h = {}
   function h:write(v) if not full then buf = buf .. tostring(v) end end
   function h:read(n)
     if type(n) ~= "number" then error("bad argument #1 to 'read'") end
+    if drop and pos > 1 then error("file handle lost") end
     local limit = short and math.floor(#buf / 2) or #buf
     if pos > limit then return nil end
     local chunk = string.sub(buf, pos, math.min(limit, pos + n - 1))
@@ -121,11 +123,13 @@ local function wm31()
   assert(core.APP == "wingman", "not Wingman 3.1.0's core")
   return core
 end
-local function start(core) core.init(); core.service(); return core end
+-- 4.0.1 reads the log in steps from the wakeup after the bind: two services cover a small
+-- log. Wingman 3.1.0 reads it at once; the second service is a no-op there.
+local function start(core) core.init(); core.service(); core.service(); return core end
 local function tickAll(apps, s)
   for _ = 1, s or 1 do
     tick(1)
-    for _, a in ipairs(apps) do a.service(); a.checkModel() end
+    for _, a in ipairs(apps) do a.service(); a.checkModel(); a.poll(clock) end
   end
 end
 local function setSwitch(core)
@@ -287,13 +291,197 @@ do
   widget.pending.before = 150
   M.widget.write(widget)
   check("write before the first wakeup: not applied yet, kept", not M.core.ready() and widget.applyLater == true)
-  M.widget.wakeup(widget)
+  M.widget.wakeup(widget)           -- binds the model
+  M.widget.wakeup(widget)           -- 4.0.1: reads the (small) log, then applies
   check("first wakeup applies the kept Flights before", M.core.ready() and M.core.view(clock).before == 150, M.core.view(clock).before)
   check("the applied row is on the card", (FS[DATA .. "M1.csv"] or ""):find(",b,150,", 1, true) ~= nil)
 end
 
 -- 11 diag rows name the app (S-27)
 check("diag.csv rows name the app", (FS[DATA .. "diag.csv"] or ""):find(",Flight Count 4.0.0\n", 1, true) ~= nil)
+
+-- 4.0.1 stepped log read (BEST_PRACTICES 4e): a log of n flights on M1, several 2 KB steps long
+local function bigLog(n)
+  local rows = {}
+  for i = 1, n do
+    local t = clock - 400 * 86400 + i * 3600
+    rows[#rows + 1] = string.format("%d,%s,f,1,\n", t, os.date("%Y-%m-%d", t))
+  end
+  FS[DATA .. "M1.csv"] = (FS[DATA .. "M1.csv"] or "") .. table.concat(rows)
+end
+
+-- 12 a flight that comes due while the log is still being read is counted once, at the
+-- time it came due, even though the switch is off again before the read ends
+reset()
+start(fc())                         -- files the Extra as M1
+bigLog(300)
+a = fc(); a.init(); a.service()     -- power-up: one 2 KB step read
+check("mid-load: the log is still being read", not a.ready() and a.S.job ~= nil)
+setSwitch(a); SW.on = false; a.poll(clock)
+SW.on = true; a.poll(clock)         -- delay 0: due now
+local dueAt = clock
+SW.on = false; a.poll(clock)        -- switch off before the read ends
+check("mid-load: nothing written yet", fRows("M1") == 300, fRows("M1"))
+tickAll({ a }, 3)
+check("mid-load: the flight is counted once", fRows("M1") == 301 and life(a) == 301, fRows("M1") .. " rows, shows " .. tostring(life(a)))
+check("mid-load: at the time it came due", (FS[DATA .. "M1.csv"] or ""):find("\n" .. dueAt .. ",", 1, true) ~= nil)
+
+-- 12b PM's list through the loading window: a switch on at power-up does not count (S-04),
+-- one count per power cycle holds (S-03), Undo and Erase are refused until the log is read
+reset()
+start(fc())
+bigLog(300)
+SW.on = true                        -- switch already on at power-up
+a = fc(); a.init(); a.service()
+local c = a.cfg(); c.switch, c.delay, c.onePerCycle = switch, 0, true
+a.poll(clock)
+check("loading: undo refused until the log is read", a.undo() == false)
+check("loading: erase refused until the log is read", a.erase() == false)
+tickAll({ a }, 3)
+check("loading: a switch on at power-up does not count (S-04)", fRows("M1") == 300 and life(a) == 300, fRows("M1"))
+SW.on = false; a.poll(clock); SW.on = true; a.poll(clock); SW.on = false; a.poll(clock)
+SW.on = true; a.poll(clock); SW.on = false; a.poll(clock)
+tickAll({ a }, 2)
+check("loading: one count per power cycle (S-03)", fRows("M1") == 301 and life(a) == 301, fRows("M1"))
+
+-- 13 Wingman counts first and Flight Count's trigger fires while it re-reads: one row
+reset()
+start(fc())
+bigLog(300)
+a = start(fc()); tickAll({ a }, 3)
+check("re-read: Flight Count loaded the 300", life(a) == 300, life(a))
+w = start(wm31())
+activation({ w, a })
+check("re-read: one row for the activation", fRows("M1") == 301, fRows("M1"))
+check("re-read: Flight Count shows it", life(a) == 301, life(a))
+
+-- 14 a firmware that loses the handle between wakeups: after two failed stepped reads the
+-- whole-file read is used, as in 4.0.0
+reset()
+start(fc())
+bigLog(300)
+glitch["M1.csv"] = { mode = "drop", left = 2 }
+a = start(fc()); tickAll({ a }, 4)
+check("lost handle: counts shown from the whole-file read", life(a) == 300, life(a))
+check("lost handle: diag says so", (FS[DATA .. "diag.csv"] or ""):find(",load_whole,", 1, true) ~= nil)
+
+-- QA's 4.0.1 list (loading window)
+local function widgetApp()
+  storage = { read = function() return nil end, write = function() end }
+  local M = { app = { id = "flightcount", name = "Flight Count", version = "4.0.1" } }
+  for _, f in ipairs({ "cnt_core.lua", "ui_draw.lua", "cnt_screen.lua", "cnt_config.lua", "fc_widget.lua" }) do
+    assert(realLoadfileForWingman(DIST_DIR .. "/" .. f))()(M)
+  end
+  return M
+end
+local function rows(kind)
+  local n = 0
+  for _ in (FS[DATA .. "M1.csv"] or ""):gmatch("\n%d+,[^,]*," .. kind .. ",") do n = n + 1 end
+  return n
+end
+
+-- 15 Undo and Erase picked in settings before the log is read apply once, after the read
+for _, what in ipairs({ "undo", "erase" }) do
+  reset()
+  start(fc())
+  bigLog(300)
+  local M = widgetApp()
+  local widget = {}
+  M.widget.create(widget)
+  M.widget.wakeup(widget)            -- binds, first 2 KB step
+  check(what .. " while loading: the log is still being read", M.core.busy())
+  widget.pending[what] = true
+  M.widget.write(widget)
+  check(what .. " while loading: kept, nothing written yet", widget.applyLater == true and rows(what == "undo" and "u" or "e") == 0)
+  for _ = 1, 10 do tick(1); M.widget.wakeup(widget) end
+  if what == "undo" then
+    check("undo while loading: applied once after the read", rows("u") == 1 and M.core.view(clock).lifetime == 299,
+      rows("u") .. " u rows, shows " .. tostring(M.core.view(clock).lifetime))
+  else
+    check("erase while loading: applied once after the read", rows("e") == 1 and M.core.view(clock).lifetime == 0,
+      rows("e") .. " e rows, shows " .. tostring(M.core.view(clock).lifetime))
+  end
+end
+
+-- 16 two Flight Count widgets on one screen poll the same model's counter through the
+-- loading window: one activation, one row (S-05)
+reset()
+start(fc())
+bigLog(300)
+a = fc(); a.init(); a.service()
+setSwitch(a); SW.on = false; a.poll(clock); a.poll(clock)
+SW.on = true; a.poll(clock); a.poll(clock)
+tick(1); a.service(); a.poll(clock); a.poll(clock)
+SW.on = false; a.poll(clock); a.poll(clock)
+tickAll({ a }, 4); a.poll(clock)
+check("two widgets while loading: one row (S-05)", fRows("M1") == 301 and life(a) == 301, fRows("M1"))
+
+-- 17 a countdown (delay > 0) that ends while the log is read, and one that starts during the
+-- read and ends after it: each counted once, at the time it came due (S-02)
+for _, case in ipairs({ { n = 1000, delay = 2, label = "ends during the read" }, { n = 300, delay = 6, label = "ends after the read" } }) do
+  reset()
+  start(fc())
+  bigLog(case.n)
+  a = fc(); a.init(); a.service()
+  local cc = a.cfg(); cc.switch, cc.delay, cc.onePerCycle = switch, case.delay, false
+  SW.on = false; a.poll(clock)
+  SW.on = true; a.poll(clock)
+  local due = clock + case.delay
+  for _ = 1, case.delay + 1 do tick(1); a.service(); a.poll(clock) end
+  if case.n == 1000 then check("countdown " .. case.label .. ": the read was still running when it came due", a.S.job ~= nil and fRows("M1") == case.n) end
+  SW.on = false; a.poll(clock)
+  tickAll({ a }, 25)
+  check("countdown " .. case.label .. ": counted once", fRows("M1") == case.n + 1 and life(a) == case.n + 1, fRows("M1") .. " rows")
+  check("countdown " .. case.label .. ": at the time it came due", (FS[DATA .. "M1.csv"] or ""):find("\n" .. due .. ",", 1, true) ~= nil)
+end
+
+-- 18 a model switch while the log is read: nothing lands on the old model, the new model
+-- loads cleanly
+reset()
+start(fc())
+bigLog(1000)
+a = fc(); a.init(); a.service()
+setSwitch(a); SW.on = false; a.poll(clock); SW.on = true; a.poll(clock); SW.on = false; a.poll(clock)
+newModel("Jet", "jet.bin")
+for _ = 1, 6 do tick(1); a.checkModel(); a.service(); a.poll(clock) end
+tickAll({ a }, 3)
+check("switch while loading: no row on the old model", fRows("M1") == 1000, fRows("M1"))
+check("switch while loading: the new model is bound and read", a.S.key == "M2" and life(a) == 0 and not a.S.job,
+  tostring(a.S.key) .. " " .. tostring(life(a)))
+
+-- 19 (4.0.2) Ethos 26.2.1 hands back a boolean from storage.read for a switch slot saved
+-- empty: true, false or a number as the stored switch means "no switch", with no error,
+-- and a real switch still counts
+for _, bad in ipairs({ true, false, 42, "SA" }) do
+  reset()
+  local M = widgetApp()
+  local saved = { switch = bad, delay = 0, onePerCycle = false, cfgAt = BASE - 100 }
+  storage = { read = function(k) return saved[k] end, write = function() end }
+  local widget = {}
+  M.widget.create(widget)
+  M.widget.read(widget)
+  local ok, err = true, nil
+  for _ = 1, 4 do
+    tick(1)
+    local o, e = pcall(M.widget.wakeup, widget)
+    if not o then ok, err = false, e end
+  end
+  check("stored switch " .. tostring(bad) .. ": no error on wakeup", ok, err)
+  check("stored switch " .. tostring(bad) .. ": shows no switch", M.core.counter().state == "noswitch", M.core.counter().state)
+end
+reset()
+do
+  local M = widgetApp()
+  local saved = { switch = switch, delay = 0, onePerCycle = false, cfgAt = BASE - 100 }
+  storage = { read = function(k) return saved[k] end, write = function() end }
+  local widget = {}
+  M.widget.create(widget); M.widget.read(widget)
+  for _ = 1, 3 do tick(1); M.widget.wakeup(widget) end
+  SW.on = false; tick(1); M.widget.wakeup(widget)
+  SW.on = true; tick(1); M.widget.wakeup(widget)
+  SW.on = false; tick(1); M.widget.wakeup(widget)
+  check("stored real switch: still counts", fRows("M1") == 1 and M.core.view(clock).lifetime == 1, fRows("M1"))
+end
 
 print(string.format("\n%d checks, %d failed", checks, failures))
 if failures > 0 then error(failures .. " TEST(S) FAILED") end

@@ -87,17 +87,17 @@ Pure modules take inputs as tables and act only through callbacks given to them
 - Append rows through the write queue; verify growth; one retry pass a second.
 - CSV: append columns, never reorder; strip commas and newlines from free text.
 - Every file and format in FlightCountData is in `FLIGHTCOUNTDATA_SPEC.md` (repo root);
-  a change is a new spec version in both repos, with an upgrade test (proposed rule 9e).
+  a change is a new spec version in both repos, with an upgrade test (BEST_PRACTICES 9e).
 
 ## 6. Errors and diag
 
 - pcall at entry points and around anything a firmware may lack; keep the error text.
 - `M.diag(code, detail)` for field trouble: short lower-case code, details without commas.
-  The library adds time, model and (proposed) app name and version.
+  The library adds time, model and (BEST_PRACTICES 12d) app name and version.
 
 ## 7. Tests that come with a module
 
 - Pure logic: unit checks in the harness, including the edge cases from the use cases.
 - Storage: injected glitches (failed open, short write, full card), rename, clone, model switch.
 - Screens: render snapshot at every slot size and both themes; instruction count per view.
-- Every new check has a self-test that plants its bug and goes red (proposed rule 9d).
+- Every new check has a self-test that plants its bug and goes red (BEST_PRACTICES 9d).

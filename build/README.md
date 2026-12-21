@@ -14,7 +14,7 @@ change lands in both as two PRs.
 | [../FLIGHTCOUNTDATA_SPEC.md](../FLIGHTCOUNTDATA_SPEC.md) | The contract between the two apps: every file in FlightCountData, who may write what, spec 1.0 (identical in both repos) |
 | [DEV_SETUP.md](DEV_SETUP.md) | One-command setup and daily commands |
 | [RELEASE.md](RELEASE.md) | The one release SOP: versions, build, tags, notes, publish through Gihad's Chrome, rollback |
-| [BEST_PRACTICES_PROPOSAL.md](BEST_PRACTICES_PROPOSAL.md) | The 15 proposed additions, not yet approved |
+| [../BEST_PRACTICES.md](../BEST_PRACTICES.md) | The Ethos rulebook, with the 15 additions approved 2026-12-21 (identical in both repos) |
 
 Architecture proposal (the plan these documents serve):
 https://claude.ai/artifact/6Zd1EPV64A9n5XZHepFNYh
