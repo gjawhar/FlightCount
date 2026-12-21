@@ -171,7 +171,9 @@ Rules:
 - The file follows the model's key: a rename keeps it, a clone starts without it.
 - The compatibility kit adds: C13 a setups file and `setup` column written by Wingman
   pass the validator; C14 1.0 data (no file, no column) reads as "No setup recorded";
-  C15 Flight Count 4.0.0 and Wingman 3.1.0 read 1.1 data with unchanged totals.
+  C15 Flight Count 4.0.0 and Wingman 3.1.0 read 1.1 data with unchanged totals, and a
+  flight row a 1.0 writer appends to a 1.1 `M<n>_wm.csv` (no `setup` column) reads in
+  1.1 as "No setup recorded".
 
 ## 8. Living beside the other app
 
