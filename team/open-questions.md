@@ -2,15 +2,15 @@
 
 Owner of the queue: product management. Ordered so the fewest answers unblock the most work. Each item: owner, recommendation, what it blocks. Updated 2026-12-21. Sources: brief v2, design 5-findings.md, copy open-questions.md (team/copy/), build architecture proposal and BEST_PRACTICES_PROPOSAL.md, QA test plan.
 
-## A. Answer these first (they unblock design, copy and build)
+## A. Answered by Gihad 2026-12-21 17:46 UTC ("I'm on 1.6.6 and I approve of 1 through 4.")
 
-| # | Question | Owner | Recommendation | Blocks | Merges |
-|---|---|---|---|---|---|
-| A1 | Approve brief v3 (Wingman always on with a mini counter; Flight Count = Flight Counter 2 again) and its remaining 7 decisions | PM | Approve as recommended in the brief | Design gate 1, everything after | Brief decisions 1-8; design F9 (closed by W-21); tile tap: decided 2026-12-21, does nothing; smaller slots show the result word plus Today / Lifetime (W-21); mockups https://claude.ai/artifact/YYW23nMrNnyywxZdQzyoFG |
-| A2 | Where 3.1.0's code and the older docs or screenshots disagree, the code is the reference | PM, design, copy | Yes: today's code is "today's behaviour" | Mockups and wording inventory | Design F1 (handoff PNGs older than 3.1.0), F4 and copy Q2 (pop-up line reads "297°, usual 268 to 276, up 21"), copy Q3 ("Up 21", no unit), F5 ("Learning 3/5" in the table, closed by copy), copy Q1 (widget list shows "Wingman"). The brief's quotes already follow the code |
-| A3 | Approve build's 15 BEST_PRACTICES.md additions | Build | Approve all; they are written from today's incidents | Build on the template; the existing BEST_PRACTICES.md edit | Build proposal 3b, 4c-4f, 9b-9e, 10b, 12a-12e |
-| A5 | Fast lane for Keep work: a Keep use case that changes no screen skips your mockup approval; design signs off the render against the 3.1.0 snapshot instead | PM (from drill 1) | Yes: most of the rewrite is Keep, and your approval is the longest wait in the drill | Lead time on every Keep screen; first case: design's "counter page, idle: same as 3.1.0" (diff 0.02-0.05%, anti-aliasing only) | Drill 1 finding |
-| A4 | Which radio and Ethos version is each of yours on today? | QA | (Fact needed) | QA's sign-off radios, the font matrix | QA plan decision 3; environment notes |
+| # | Question | Answer |
+|---|---|---|
+| A1 | Approve brief v3 (Wingman always on with a mini counter; Flight Count = Flight Counter 2 again) and its remaining 7 decisions | Approved as recommended (brief and remaining decisions) |
+| A2 | Where 3.1.0's code and the older docs or screenshots disagree, the code is the reference | Yes: today's code is the reference |
+| A3 | Approve build's 15 BEST_PRACTICES.md additions | Approved: all 15 additions |
+| A4 | Which radio and Ethos version is each of yours on today? | Gihad's radio is on Ethos 1.6.6 |
+| A5 | Fast lane for Keep work: a Keep use case that changes no screen skips your mockup approval; design signs off the render against the 3.1.0 snapshot instead | Approved |
 
 ## B. Small Change proposals (each a yes or no)
 
