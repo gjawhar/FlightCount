@@ -8,7 +8,8 @@
 set -u
 ET="${1:?ethos-tools dir}"; RADIO="${2:-X20RS}"; SEED="${3:-qa/datasets/out/shaped_like_gihad}"
 RUN="node $ET/simulation/run_wasm.js"
-OUT="qa-sim-out/fc-$RADIO"; ST="qa-sim-radio/fc-$RADIO"
+TAG="${FC_TAG:-}"   # a second run in the same job (the 1,000-flight worst case) gets its own folders
+OUT="qa-sim-out/fc-$RADIO${TAG:+-$TAG}"; ST="qa-sim-radio/fc-$RADIO${TAG:+-$TAG}"
 rm -rf "$OUT" "$ST"; mkdir -p "$OUT" "$ST/scripts" "$ST/macros" "$ST/documents"
 [ -d dist/FlightCount4 ] || { echo "no dist/FlightCount4: build first"; exit 1; }
 cp -r dist/FlightCount4 "$ST/scripts/"
@@ -108,11 +109,11 @@ grep -qE "$LUAERR" "$OUT/log.json" && FAILS="$FAILS lua-error-in-log"
 for s in load core count; do grep -q "QA fc $s ok" "$OUT/summary.txt" || FAILS="$FAILS probe-$s"; done
 grep -q "Flight Count 4.0.0" "$OUT/diag.json" || FAILS="$FAILS no-diag-row-from-the-widget"
 for s in fc-01-full_screen fc-03-2x1 fc-04-both; do [ -s "$OUT/$s.png" ] || FAILS="$FAILS no-shot-$s"; done
-python3 - "$OUT/summary.txt" "$RADIO" <<'PY'
+python3 - "$OUT/summary.txt" "$RADIO${TAG:+-$TAG}" <<'PY'
 import sys
 t = open(sys.argv[1]).read().replace("\n", " || ")
 for i in range(0, min(len(t), 18000), 3000):
     print("::notice title=fc simulator %s %d::%s" % (sys.argv[2], i // 3000 + 1, t[i:i + 3000]))
 PY
-if [ -n "$FAILS" ]; then echo "::error title=fc simulator $RADIO::failed:$FAILS"; exit 1; fi
-echo "::notice title=fc simulator $RADIO result::all Flight Count simulator checks passed"
+if [ -n "$FAILS" ]; then echo "::error title=fc simulator $RADIO${TAG:+-$TAG}::failed:$FAILS"; exit 1; fi
+echo "::notice title=fc simulator $RADIO${TAG:+-$TAG} result::all Flight Count simulator checks passed"

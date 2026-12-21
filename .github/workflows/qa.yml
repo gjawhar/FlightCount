@@ -152,6 +152,12 @@ jobs:
         run: |
           python3 qa/datasets/gen.py
           qa/sim/run_sim_fc.sh ../ethos-tools ${{ matrix.radio }}
+      - name: Flight Count worst case on real firmware (1,000-flight log, first wakeup ~118k instructions)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TZ: UTC
+          FC_TAG: big
+        run: qa/sim/run_sim_fc.sh ../ethos-tools ${{ matrix.radio }} qa/datasets/out/big_log
       - name: Screenshots as notes, 1
         if: always() && matrix.radio == 'X20RS'
         run: cd qa-sim-out/fc-X20RS && python3 ../../qa/sim/shots_to_notes.py fc-01-full_screen.png fc-03-2x1.png
