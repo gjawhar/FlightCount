@@ -36,16 +36,25 @@ end
 local function tick(w)
   if not w or w.done then return false end
   local now = os.clock and os.clock() or os.time()
+  if w.inflight then
+    -- the previous call never reached "ok": Ethos stopped that step. Report and stop.
+    local prev = STEPS[w.step] or 0     -- the last step that returned
+    w.done, w.last = true, "LIMIT between " .. prev .. " and " .. w.inflight
+    w.inflight = nil
+    save(os.time() .. " P6 " .. w.which .. " " .. w.last)
+    return false
+  end
   if now < w.nextAt then return false end
-  w.step = w.step + 1
-  local n = STEPS[w.step]
+  local n = STEPS[w.step + 1]
   if not n then
     w.done, w.last = true, "all steps passed (limit above " .. STEPS[#STEPS] .. ")"
     save(os.time() .. " P6 " .. w.which .. " DONE " .. w.last)
     return false
   end
+  w.inflight = n            -- cleared only if the burn returns
   save(os.time() .. " P6 " .. w.which .. " start " .. n)
   burn(n)
+  w.inflight, w.step = nil, w.step + 1
   save(os.time() .. " P6 " .. w.which .. " ok " .. n)
   w.last, w.nextAt = "ok " .. n, now + 2
   return true

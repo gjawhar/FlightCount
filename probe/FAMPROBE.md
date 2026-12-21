@@ -69,8 +69,16 @@ X20. This measures your radio. Run it after P5, in the same session.
 | Line | Meaning |
 | --- | --- |
 | `P6 wakeup start N` with no `ok N` after it | wakeup is stopped somewhere between the previous step and N instructions |
+| `P6 wakeup LIMIT between A and B` | the step of B instructions was stopped; the cap is between A and B (also written if the step aborted without killing the script) |
 | `P6 wakeup DONE all steps passed` | wakeup allows over 200k (no practical cap on this firmware) |
 | the same for `paint` | the paint cap |
+
+**Result, Gihad's X20RS, Ethos 1.6.6, 2026-12-21** (first probe version, which reported a false
+DONE after an aborted paint step; fixed since): wakeup passed every step to 200k (no
+practical cap); paint passed 20k and aborted at 25k, so the paint cap is between 20k
+and 25k. An aborted paint does not kill the script: the next paint is called again.
+P5 on the same radio: P5a yes, P5b yes, P5c no (`system.exit` returns, settings stay
+open), P5d yes. Compare opens the P5a way.
 
 What we do with it: the rule-4f limits (wakeup 10k per tick, paint 10k) stay as our own
 margin either way; the result tells us how much margin there is on 1.6.6 and whether
