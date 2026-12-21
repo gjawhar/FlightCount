@@ -33,6 +33,7 @@ fi
 [ -f copy/tools/firmware_checks.lua ] && cp copy/tools/firmware_checks.lua "$ST/macros/"
 PORT=8765
 step() { echo "== $*"; }
+FAILS=""   # what makes this run red: the OCR test, a Lua error, a missing core or Report
 note() { echo "$*"; echo "$*" >> "$OUT/summary.txt"; }
 # a shot right after an input can catch a frame half drawn: wait, take it twice, keep the second
 shot() { $RUN resetBacklightTimer --port $PORT > /dev/null 2>&1; $RUN wait 2500 --port $PORT > /dev/null 2>&1
@@ -149,7 +150,8 @@ dismiss
 if [ -d "$ET/simulation/tests" ]; then
   cp qa/sim/tests/test_*.py "$ET/simulation/tests/"
   ( cd "$ET/simulation" && timeout 600 python3 tests/run_tests.py --port $PORT --out "$OLDPWD/$OUT/ocr" wingman_assistant ) > "$OUT/ocr.txt" 2>&1
-  note "ocr test exit $?: $(grep -E 'QA OCR short|QA OCR settings reached|FAIL|PASS|Error|error' "$OUT/ocr.txt" | tr '\n' ' ' | head -c 2500)"
+  OCR_EXIT=$?; [ $OCR_EXIT -eq 0 ] || FAILS="$FAILS ocr-test"
+  note "ocr test exit $OCR_EXIT: $(grep -E 'QA OCR short|QA OCR settings reached|FAIL|PASS|Error|error' "$OUT/ocr.txt" | tr '\n' ' ' | head -c 2500)"
   note "ocr tail: $(grep -vE 'QA OCR (home|try|screens)' "$OUT/ocr.txt" | tail -c 1500 | tr '\n' ' ')"
   find "$OUT/ocr" -name '*.png' -exec cp {} "$OUT/" \; 2>/dev/null
 fi
@@ -187,6 +189,7 @@ PY
   $RUN press RTN --port $PORT > /dev/null 2>&1; shot "12-back-from-detail"
   # Live screen: the fixture also treats the live switch as on
   sed -i 's/return c.on and switchOn(c.live) == true/return c.on -- QA fixture: live switch on/' "$ST/scripts/Wingman/wm_host.lua"
+  note "live fixture lines: $(grep -c 'QA fixture' "$ST/scripts/Wingman/wm_host.lua")"
   $RUN reload all --port $PORT > /dev/null 2>&1
   $RUN wait 3000 --port $PORT > /dev/null 2>&1
   dismiss
@@ -195,6 +198,8 @@ PY
   dismiss
   shot "13-live-full_screen"
   $RUN getLog --port $PORT > "$OUT/log-fx.json" 2>&1
+  grep -qiE '(error|attempt to)' "$OUT/log-fx.json" && FAILS="$FAILS lua-error-in-log"
+  [ -s "$OUT/10-report-home-full_screen_borderless.png" ] || FAILS="$FAILS no-report-shot"
   note "fixture log errors: $(grep -oiE '[^"]{0,120}(error|attempt to)[^"]{0,160}' "$OUT/log-fx.json" | head -5 | tr '\n' ' ' | head -c 900)"
   cp "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua"
 fi
@@ -226,3 +231,6 @@ t = open(sys.argv[1]).read().replace("\n", " || ")
 for i in range(0, min(len(t), 27000), 3000):
     print("::notice title=simulator %s %d::%s" % (sys.argv[2], i // 3000 + 1, t[i:i + 3000]))
 PY
+grep -q "QA core ok" "$OUT/summary.txt" || FAILS="$FAILS core-not-ok"
+if [ -n "$FAILS" ]; then echo "::error title=simulator $RADIO::failed:$FAILS"; exit 1; fi
+echo "::notice title=simulator $RADIO result::all simulator checks passed"
