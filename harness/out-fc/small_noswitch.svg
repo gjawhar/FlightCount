@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="95" viewBox="0 0 256 95" font-family="Roboto,Helvetica,Arial,sans-serif"><rect width="256" height="95" fill="#2c2c2c"/>
+<rect x="0" y="0" width="256" height="95" fill="#1b1f26"/>
+<text x="11" y="42" font-size="40" fill="#3ccf6e" font-weight="400">4</text>
+<text x="10" y="42" font-size="40" fill="#3ccf6e" font-weight="400">4</text>
+<text x="12" y="82" font-size="12" fill="#8f98a8" font-weight="400">TODAY</text>
+<rect x="115" y="10" width="1" height="75" fill="#3a4250"/>
+<text x="127" y="37" font-size="22" fill="#f2f4f8" font-weight="700">144</text>
+<text x="127" y="83" font-size="13" fill="#f0a02c" font-weight="700">NO TRIGGER</text>
+</svg>

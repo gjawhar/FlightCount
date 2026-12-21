@@ -1,0 +1,22 @@
+line  Same on every widget of this model
+line  Counting
+line  Trigger switch
+switch table: 0x962a5a0
+line  Trigger delay
+number 5
+line  One count per power cycle
+bool 
+line  Flights before Flight Counter
+number 250
+line  Display
+line  Border
+bool 
+line  Extra 330SC
+text 250 flights
+line  Undo last flight
+text no logged flights
+line  Erase this model's flights
+choice No | Erase all 250 flights = 0
+line  Undo and Erase happen when you leave Settings
+line  Version
+textbutton Flight Count 4.0.0

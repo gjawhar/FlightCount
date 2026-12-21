@@ -26,7 +26,7 @@ and `gh api` returns 403 when creating a release.
 | app.json | `apps/wingman/app.json` | `apps/flightcount/app.json` |
 | Folder, key | `Wingman`, `flcnt20` | `FlightCount4`, new key (after probe P2) |
 | Tag | `wingman-v4.0.0` | `flightcount-v4.0.0` |
-| ZIP | `Wingman-v4.0.0.zip` | `FlightCount4-v4.0.0.zip` |
+| ZIP | `Wingman-v4.0.0.zip` | `FlightCount-v4.0.0.zip` (app.json `zipName`) |
 | Release title | `Wingman 4.0.0` | `Flight Count 4.0.0` |
 
 Each app has its own version, tag, notes and release. A release changes one app only.
