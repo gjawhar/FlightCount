@@ -79,6 +79,19 @@ with tempfile.TemporaryDirectory() as tmp:
     probs = build.load_check(dest, a, files)
     check("a lazy module loaded at create is caught", any("lazy module" in p for p in probs), probs)
 
+    # a callback that cannot take a nil widget is caught
+    a, files, dest = fresh(tmp)
+    edit(os.path.join(dest, "main.lua"), lambda s: s.replace("local function paint(widget)\n  if widget == nil then return end", "local function paint(widget)\n  local _ = widget.x"))
+    probs = build.load_check(dest, a, files)
+    check("a nil widget that crashes a callback is caught", any("nil widget" in p for p in probs), probs)
+
+    # create over its budget is caught
+    a, files, dest = fresh(tmp)
+    edit(os.path.join(dest, "x_app.lua"), lambda s: s.replace("S.createdAt = S.createdAt or os.time()",
+                                                              "S.createdAt = S.createdAt or os.time()\n      for i = 1, 2000 do S.n = i end"))
+    probs = build.load_check(dest, a, files)
+    check("a create over 3k instructions is caught", any("create took" in p for p in probs), probs)
+
     # a lazy module that will not load is reported
     a, files, dest = fresh(tmp)
     edit(os.path.join(dest, "x_later.lua"), lambda s: s.replace("return function(M)", 'return function(M)\n  error("lazyboom")'))
@@ -158,6 +171,7 @@ check("lint: a global function is caught", any("global function" in p for p in l
 check("lint: a typo in an Ethos name is caught", any("lcdd" in p for p in lint_src("lcdd.drawText(1, 1, 'x')\n")))
 check("lint: clean module code passes",
       not lint_src("return function(M)\n  local X = {}\n  M.x = X\n  function X.f(a) return lcd.RGB(a, 0, 0) end\nend\n"))
+check("lint: an unknown Ethos table (sytem.x) is caught", any("sytem" in p for p in lint_src("local v = sytem.getVersion()\n")))
 check("lint: a syntax error is caught", any("syntax" in p for p in lint_src("local x = = 1\n")))
 
 print("%d checks, %d failed" % (checks, failures))

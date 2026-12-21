@@ -3,21 +3,28 @@
 Status: proposal, 2026-12-21. Hard limits CI enforces for every app on every push, once
 the smoke harness covers the family apps (QA owns the harness, build owns the numbers).
 
+## Which numbers apply now
+
+Until Gihad approves the proposed limits, **QA signs against the limits in today's
+BEST_PRACTICES.md: create 3k, wakeup 10k, paint 12k** (event 3k as in the 3.1.0
+smoke test). The tighter "proposed" column below becomes the signing limit on approval.
+Build's own tools already enforce create 3k, which both sets agree on.
+
 ## Instruction limits per callback
 
 Ethos aborts a callback past an instruction budget ("Max instructions count reached").
 Measured limits differ: 20k (Rotorflight), about 26k (an X20 on 1.6), 33-40k (paint,
 26.1.2 simulator). Our limits keep a wide margin under the tightest.
 
-| Callback | 3.1.0 today (smoke, lupa, 2026-12-21) | Hard limit | Where measured |
-| --- | --- | --- | --- |
-| Power-up (main.lua body + init) | 0 modules loaded | 0 modules, 0 files opened (build checks) | tools/build.py load check |
-| create, module load included | 2,929 | 3,000 | smoke, 1,000-flight log |
-| wakeup, steady | mean 861, worst 2,000 | 5,000 | every tick of a scripted flight |
-| wakeup, any (power-up, model switch, loads) | 121,400 (history load) | 10,000 | same, all phases |
-| paint, every view | worst 9,100; Report 4,800 warm, 8,100 first | 10,000 | every view, every slot size, both themes |
-| event | 100 | 3,000 | wheel, keys, taps, cold caches |
-| settings page build | 2,471 (Wingman on) | 8,000 | assistant on, five sensors set |
+| Callback | 3.1.0 today (smoke, lupa, 2026-12-21) | Signing limit now (BEST_PRACTICES) | Proposed limit | Where measured |
+| --- | --- | --- | --- | --- |
+| Power-up (main.lua body + init) | 0 modules loaded | 0 modules | 0 modules, 0 files opened (build checks) | tools/build.py load check |
+| create, module load included | 2,929 | 3,000 | 3,000 (build checks) | smoke, 1,000-flight log |
+| wakeup, steady | mean 861, worst 2,000 | 10,000 | 5,000 | every tick of a scripted flight |
+| wakeup, any (power-up, model switch, loads) | 121,400 (history load) | 10,000 | 10,000 | same, all phases |
+| paint, every view | worst 9,100; Report 4,800 warm, 8,100 first | 12,000 | 10,000 | every view, every slot size, both themes |
+| event | 100 | 3,000 | 3,000 | wheel, keys, taps, cold caches |
+| settings page build | 2,471 (Wingman on) | none | 8,000 | assistant on, five sensors set |
 
 The 121k wakeup is the one known gap: the history load at power-up must become
 resumable slices (proposed rule 4e) before Ethos 26.2 caps wakeup as it caps create.

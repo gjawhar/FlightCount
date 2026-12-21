@@ -18,6 +18,17 @@ It installs and checks:
 
 Everything goes in `.tools/` (git-ignored). Run it again any time; it is idempotent.
 
+## One setup, one static checker (agreed proposal with QA)
+
+- **Setup:** `bash tools/setup_dev.sh` is the one setup command for every role, in the
+  cloud, on the Mac and in CI. The simulator's one-time Mac steps stay in QA's
+  `qa/MAC_SETUP.md`.
+- **Static checker:** `tools/lua_lint.py` (AST with luaparser and the Ethos definitions).
+  It catches everything `harness/globals.py` catches (late locals, unknown names, a
+  name handed to pcall before its definition) plus what it misses: unknown tables such
+  as `sytem.x`, global writes, `f:lines`, `read("*a")`, `require`. On 3.1.0's `Wingman/`
+  it reports 0 problems. `harness/globals.py` can retire once CI runs the lint.
+
 ## Daily commands
 
 | Task | Command |
@@ -40,9 +51,9 @@ Everything goes in `.tools/` (git-ignored). Run it again any time; it is idempot
 
 ## Known gaps found while setting up
 
-- **The harness uses Lua 5.5 today.** `harness/run.py` and `harness/wm_smoke.py` call
-  `lupa.LuaRuntime()`, which is Lua 5.5 with lupa 2.9. Ethos runs 5.4. QA should switch
-  them to `lupa.lua54` when the harness moves to the family layout (the build already does).
+- **Lua 5.4 everywhere.** lupa 2.9's plain `lupa.LuaRuntime()` is Lua 5.5; Ethos is 5.4.
+  QA's branch (claude/project-thread-3fdygo) already runs the harness on `lupa.lua54`
+  and CI asserts it; the build tools use `lupa.lua54` too.
 - **ethos-lua-definitions lacks the Enter and Return key constants** that 3.1.0 uses and
   that work on the radio (`KEY_ENTER_BREAK`; `KEY_RTN_BREAK` is unverified). They are
   listed as extra known names in `tools/lua_lint.py` and `.luarc.json`.

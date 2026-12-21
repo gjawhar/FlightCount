@@ -40,6 +40,7 @@ ID_RX = re.compile(r"^[a-z][a-z0-9]{1,31}$")
 VERSION_RX = re.compile(r"^\d+\.\d+\.\d+$")
 SHARED_PREFIX = {"shared/lib/": "lib_", "shared/counter/": "cnt_", "shared/ui/": "ui_"}
 RESERVED = {"main.lua", "app.lua"}
+CREATE_LIMIT = 3000   # VM instructions for create, module load included (BUDGETS.md)
 
 
 class BuildError(Exception):
@@ -176,7 +177,11 @@ local m = chunk()
 m.init()
 local result = { registered = registered ~= nil, key = registered and registered.key,
                  bootLoads = #loads, bootOpens = #opened }
+local count = 0
+debug.sethook(function() count = count + 1 end, "", 1)
 local widget = registered.create()
+debug.sethook()
+result.createInstr = count
 local snapshot = {}
 for i = 1, #loads do snapshot[i] = loads[i] end
 result.createLoads = snapshot
@@ -185,6 +190,10 @@ result.lastError = m.lastError
 registered.wakeup(widget)
 registered.paint(widget)
 result.lastErrorAfterPaint = m.lastError
+result.nilSafe = pcall(function()
+  registered.wakeup(nil); registered.paint(nil); registered.event(nil, 0, 0)
+  registered.configure(nil); registered.read(nil); registered.write(nil)
+end)
 if lazyName then
   local before = #loads
   local mods = m.M
@@ -238,6 +247,10 @@ def load_check(dest, a, files):
         bad.append("M.need did not load lazy module " + lazy_first)
     if lazy_first and not r["lazyCached"]:
         bad.append("M.need loaded %s a second time" % lazy_first)
+    if not r["nilSafe"]:
+        bad.append("a callback called with a nil widget threw (proposed 3b)")
+    if r["createInstr"] > CREATE_LIMIT:
+        bad.append("create took %d VM instructions, limit %d (BUDGETS.md)" % (r["createInstr"], CREATE_LIMIT))
     if r["loadError"]:
         bad.append("load error: " + str(r["loadError"]))
     if r["lastError"] or r["lastErrorAfterPaint"]:
@@ -290,6 +303,7 @@ def build(app, out_root=None, want_zip=False, tag=None, quiet=False):
     files = module_files(a)
     dest = assemble(a, files, out_root)
     say("assembled %s (%d modules + main.lua, app.lua)" % (os.path.relpath(dest, ROOT), len(files)))
+    say("create: %d VM instructions (limit %d)" % (create_instructions(dest, a, files), CREATE_LIMIT))
     problems = lua_lint.lint([dest], quiet=True)
     problems += load_check(dest, a, files)
     if tag:
@@ -300,6 +314,13 @@ def build(app, out_root=None, want_zip=False, tag=None, quiet=False):
         problems += ["ZIP: " + p for p in zp]
         say("zip %s" % os.path.relpath(zpath, ROOT))
     return dest, zpath, problems
+
+
+def create_instructions(dest, a, files):
+    """VM instructions the first create costs (loader + core modules + app create)."""
+    lua = lua54().LuaRuntime(unpack_returned_tuples=True)
+    lazy_first = next((n for _, n, lz in files if lz), None)
+    return lua.execute(LOAD_CHECK, dest, a["id"], lazy_first)["createInstr"]
 
 
 def main(argv):
