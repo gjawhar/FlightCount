@@ -8,6 +8,10 @@ copy_widths.json beside this file.
   python3 tools/copy_width.py "Counted this power-up" --font xs --room 116
   python3 tools/copy_width.py --file copy/width-checks.csv      (exit 1 if any string is over)
   python3 tools/copy_width.py --fonts                           (list font names)
+  python3 tools/copy_width.py --selftest                        (CI: planted over row must fail, real file must pass)
+
+Exit codes: 0 = no string over its room (fits, tight and known findings only);
+1 = at least one string over its room without a "known" note.
 
 Fonts: xs xsb s sb std b l lb xl xxl form dialog  (xsb/sb/b/lb = bold; form = settings
 rows; dialog = Ethos pop-up, assumed equal to form).
@@ -30,7 +34,18 @@ def verdict(px, room):
     r = px / room
     return ("fits" if r <= 0.9 else "tight" if r <= 1.0 else "over"), round(r * 100)
 
+def selftest():
+    """CI self-test: the planted file must fail (exit 1), the real file must pass (exit 0)."""
+    planted = os.path.join(HERE, "selftest-width-checks.csv")
+    real = os.path.join(os.path.dirname(HERE), "width-checks.csv")
+    a = main(["--file", planted]); b = main(["--file", real]) if os.path.exists(real) else 0
+    ok = a == 1 and b == 0 and width("xs", "Counted this power-up") == 147
+    print("SELFTEST", "PASS" if ok else "FAIL", f"(planted exit {a}, expect 1; real exit {b}, expect 0)")
+    return 0 if ok else 1
+
 def main(argv):
+    if "--selftest" in argv:
+        return selftest()
     if "--fonts" in argv:
         print(" ".join(FONTS)); return 0
     if "--file" in argv:
