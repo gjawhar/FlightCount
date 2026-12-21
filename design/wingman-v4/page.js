@@ -49,7 +49,7 @@
   both(s4, "Full width, 784x132", 784, 132, function (d, w, h) { W.wide(d, w, h, X.REP, V.idle); });
   both(s4, "Full width, before the first flight", 784, 132, function (d, w, h) { W.wide(d, w, h, X.NONE, X.V0); });
   both(s4, "Half page, 388x132", 388, 132, function (d, w, h) { W.half(d, w, h, X.REP, V.counting); });
-  both(s4, "X18 standard slot, about 472x260 (half layout, taller): flagged readings listed", 472, 260, function (d, w, h) { W.half(d, w, h, X.REP, V.idle); });
+  both(s4, "X18 standard slot, about 472x260 (half layout, taller): flagged readings listed, APPROVED 21 Dec", 472, 260, function (d, w, h) { W.half(d, w, h, X.REP, V.idle); });
   both(s4, "Half page, before the first flight", 388, 132, function (d, w, h) { W.half(d, w, h, X.NONE, X.V0); });
   both(s4, "Smaller cells, about 250x100: Today and Lifetime only", 250, 100, function (d, w, h) { W.small(d, w, h, X.REP, V.idle); });
 
