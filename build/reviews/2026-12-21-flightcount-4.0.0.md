@@ -60,3 +60,20 @@ none and its log's id rows name this file; release: version in app.json, app.lua
 manifest, notes heading and tag agree.
 
 The tools/build.py change (a loaded `model` stub in the load check) is approved.
+
+## Re-reviews
+
+- **b3661ef (15:31):** B1 fixed as proposed, with a fc_family case that fails without it.
+  N1 and N2 done. B2 figures in: paint 3,206-8,645 at every slot size, steady wakeup 733.
+  New blocker: create read the whole log (94,156 at 1,000 flights), against
+  BEST_PRACTICES 4's create rule. Re-read wakeup (117,573) accepted as an exception
+  (BUDGETS.md).
+- **e734760 (15:37):** create 689. New blocker: core.init() added to configure and write,
+  which would read the log inside a settings callback before the first wakeup.
+- **e3bceda (15:40): approved.** configure and write no longer init; write defers its
+  apply to the first wakeup after the load (fc_family case 10). Checked here:
+  fc_run 85/85 + 25/25; fc_budget on 1,000 flights: create 689, paint before the first
+  wakeup 3,205 with no log read, first wakeup 117,664 and re-read 117,576 (accepted
+  exception), steady wakeup 736, paint 787-8,173; build --release OK; test_build 26/26.
+  Nit: fc_run and fc_budget test whatever is in dist/; run `tools/build.py flightcount`
+  first (CI does). A stale dist gave a false "over budget" here once.
