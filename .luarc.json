@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "Lua 5.4",
+  "workspace.library": [".tools/ethos-lua-definitions/library"],
+  "workspace.ignoreDir": ["dist", "harness", "analysis", "probe", ".tools"],
+  "completion.autoRequire": false,
+  "diagnostics.globals": ["KEY_ENTER_BREAK", "KEY_ENTER_FIRST", "KEY_ENTER_LONG", "KEY_RTN_BREAK", "KEY_RTN_FIRST", "KEY_RTN_LONG"],
+  "runtime.builtin": { "bit": "disable", "bit32": "disable", "coroutine": "disable", "ffi": "disable", "jit": "disable" }
+}
