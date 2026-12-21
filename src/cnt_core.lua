@@ -639,7 +639,7 @@ local function stepInner(J)
     J.lastByte = string.sub(chunk, -1)
     local text, from = J.buf .. chunk, 1
     while true do
-      local a, b = string.find(text, "\r?\n", from)
+      local a, b = string.find(text, "[\r\n]", from)   -- any \r or \n ends a line, as in parseLog
       if not a then break end
       if a > from then J.L = parseLine(J.L, string.sub(text, from, a - 1)) end
       from = b + 1

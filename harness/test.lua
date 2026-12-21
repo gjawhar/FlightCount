@@ -451,6 +451,23 @@ core = boot()
 check("float timestamp: loads", core.view(clock).lifetime == 2, core.view(clock).lifetime)
 check("float timestamp: last flight time is an integer", math.type(core.view(clock).lastTs) == "integer", math.type(core.view(clock).lastTs))
 
+-- build review extras (temporary)
+do
+  reset(); local c0 = boot(); flight(c0, c0.counter(), CFG)   -- creates folder, index, M1
+  local rows = {}
+  for i = 1, 150 do
+    local t = BASE + i * 3600
+    rows[#rows + 1] = t .. "," .. os.date("%Y-%m-%d", t) .. ",f,1,"
+  end
+  rows[#rows + 1] = (BASE + 151 * 3600) .. "," .. os.date("%Y-%m-%d", BASE + 150 * 3600) .. ",u,-1," .. os.date("%Y-%m-%d", BASE + 150 * 3600)
+  FS[LOG1] = table.concat(rows, "\r\n") .. "\r\n"
+  local core = loadCore(); core.init()
+  for _ = 1, 60 do core.service() end
+  local v = core.view(clock)
+  check("review: CRLF 150-flight log with undo of the latest reads 149", v.lifetime == 149, v.lifetime)
+  check("review: lastTs after undo of latest is the 149th flight", v.lastTs == BASE + 149 * 3600, tostring(v.lastTs) .. " vs " .. (BASE + 149 * 3600))
+end
+
 print(string.format("\n%d checks, %d failed", checks, failures))
 if failures > 0 then error(failures .. " TEST(S) FAILED") end
 print("ALL TESTS PASSED")
