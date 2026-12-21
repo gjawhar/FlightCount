@@ -39,15 +39,23 @@
   both(s3, "Standard 784x294", 784, 294, function (d, w, h) { S.report(d, w, h, X.NONE, X.V0); });
   both(s3, "Full screen 800x480", 800, 480, function (d, w, h) { S.report(d, w, h, X.NONE, X.V0); });
 
+  var s3b = section("nosensors", "3b. No sensors chosen (new)",
+    "A model with no Wingman sensors set shows the report with no rows, the limits and the mini counter. The two lines in the table area are placeholders for copywriting.");
+  both(s3b, "Standard 784x294", 784, 294, function (d, w, h) { W.nosensors(d, w, h, X.NOSENS, X.V0); });
+  both(s3b, "Full screen 800x480", 800, 480, function (d, w, h) { W.nosensors(d, w, h, X.NOSENS, X.V0); });
+
   var s4 = section("small", "4. Smaller widget slots (new)",
-    "3.1.0 shows only the counter in smaller slots. Wingman shows the latest flight's result first, then the mini counter. A flagged reading is listed with its value and usual range.");
+    "3.1.0 shows only the counter in smaller slots. At 784x132 and 388x132 Wingman shows the latest flight's result first, then the mini counter; a flagged reading is listed with its value and usual range. Smaller cells show Today and Lifetime only.");
   both(s4, "Full width, 784x132", 784, 132, function (d, w, h) { W.wide(d, w, h, X.REP, V.idle); });
   both(s4, "Full width, before the first flight", 784, 132, function (d, w, h) { W.wide(d, w, h, X.NONE, X.V0); });
   both(s4, "Half page, 388x132", 388, 132, function (d, w, h) { W.half(d, w, h, X.REP, V.counting); });
-  both(s4, "Small, about 250x100", 250, 100, function (d, w, h) { W.small(d, w, h, X.REP, V.idle); });
+  both(s4, "Half page, before the first flight", 388, 132, function (d, w, h) { W.half(d, w, h, X.NONE, X.V0); });
+  both(s4, "Smaller cells, about 250x100: Today and Lifetime only", 250, 100, function (d, w, h) { W.small(d, w, h, X.REP, V.idle); });
 
   var s5 = section("tap", "5. Tapping the mini counter: your call",
     "Option A (recommended): the tile opens nothing. The wheel moves through the ten rows only, and Flight Count is the app for months and bars.\nOption B: the tile opens a small counts page with numbers and no bars. Return or \"Flight report\" goes back.");
+  both(s5, "Option A, standard 784x294: wheel on the last row, the next turn wraps to row 1", 784, 294, function (d, w, h) { S.report(d, w, h, X.REP, V.idle, { sel: 10 }); });
+  both(s5, "Option A, full screen 800x480", 800, 480, function (d, w, h) { S.report(d, w, h, X.REP, V.idle, { sel: 10 }); });
   both(s5, "Option B, standard 784x294", 784, 294, function (d, w, h) { W.counts(d, w, h, V.idle); });
 
   var s6 = section("same", "6. Unchanged from 3.1.0",

@@ -58,12 +58,17 @@
     var st = v.tileStatus; d.text(10, h - 26, st.text, st.kind === "counting" || st.kind === "warn" ? p.warn : st.kind === "just" ? p.acc : st.kind === "bad" ? p.bad : p.sub, "s", w - 20);
     if (v.status.kind === "counting") C.bar(d, 6, h - 6, w - 12, 4, v.status.progress, p.warn, p.tile);
   };
+  // smaller cells: Today / Lifetime only (W-21)
   W.small = function (d, w, h, rep, v) {
-    var p = d.p, s = sq(p, rep);
-    if (s) { d.square(10, 12, s); d.text(27, 6, rep.result, p.text, "sb", w - 36); } else d.text(10, 6, rep.result, p.sub, "sb", w - 20);
-    d.rect(8, 34, w - 16, 1, p.grid);
-    miniCounts(d, 10, 42, w - 20, v, "lb");
+    var p = d.p;
+    miniCounts(d, 10, 8, w - 20, v, "xl");
     if (v.status.kind === "counting") C.bar(d, 6, h - 6, w - 12, 4, v.status.progress, p.warn, p.tile);
+  };
+  // no sensors chosen (W-22): the report frame with no rows
+  W.nosensors = function (d, w, h, rep, v) {
+    var L = S.report(d, w, h, rep, v), p = d.p;
+    d.text(L.tableX, L.top + 6, "No sensors chosen", p.text, L.band ? "l" : "std");
+    d.text(L.tableX, L.top + (L.band ? 44 : 36), "Pick them in the widget's settings", p.sub, L.band ? "std" : "s", w - L.tableX - 12);
   };
   // Option B for a tap on the mini counter: a small counts page (numbers, no bars)
   W.counts = function (d, w, h, v) {
@@ -77,5 +82,6 @@
     C.statusLine(d, 18, y + th + 18, w - 36, "s", v.status);
     C.button(d, { x: w - 14 - 150, y: h - 40, w: 150, h: 28 }, "Flight report", false);
   };
-  window.V4 = { V: V, REP: REP, NONE: NONE, V0: V0, W: W, S: S, F: F };
+  var NOSENS = cl(NONE, { rows: [] });
+  window.V4 = { NOSENS: NOSENS, V: V, REP: REP, NONE: NONE, V0: V0, W: W, S: S, F: F };
 })();

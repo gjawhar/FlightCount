@@ -21,7 +21,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
 </style></head><body>
 <header><h1>Wingman v4: plane health always on, mini counter built in</h1>
 <p class="lede">Mockups for Gihad's direction of 21 December: Wingman is on from install, plane health is the main job and the flight counter is a small piece of it. Everything not shown here stays as 3.1.0. Drawn with the Ethos design system v1 at the radio's pixel sizes. Font widths are estimates; the simulator confirms them before build.</p></header>
-<nav><a href="#home">1 Home</a><a href="#tile">2 Mini counter</a><a href="#first">3 Before the first flight</a><a href="#small">4 Smaller slots</a><a href="#tap">5 Tap the counter</a><a href="#same">6 Unchanged</a></nav>
+<nav><a href="#home">1 Home</a><a href="#tile">2 Mini counter</a><a href="#first">3 Before the first flight</a><a href="#nosensors">3b No sensors</a><a href="#small">4 Smaller slots</a><a href="#tap">5 Tap the counter</a><a href="#same">6 Unchanged</a></nav>
 <main id="app"></main>
 <footer>Design gate 1 draft. Mockups are discussed with Gihad before any code changes.</footer>
 <script>'''+b+'''</script>
