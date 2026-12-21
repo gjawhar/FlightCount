@@ -52,11 +52,10 @@
   both(s4, "Half page, before the first flight", 388, 132, function (d, w, h) { W.half(d, w, h, X.NONE, X.V0); });
   both(s4, "Smaller cells, about 250x100: Today and Lifetime only", 250, 100, function (d, w, h) { W.small(d, w, h, X.REP, V.idle); });
 
-  var s5 = section("tap", "5. Tapping the mini counter: your call",
-    "Option A (recommended): the tile opens nothing. The wheel moves through the ten rows only, and Flight Count is the app for months and bars.\nOption B: the tile opens a small counts page with numbers and no bars. Return or \"Flight report\" goes back.");
-  both(s5, "Option A, standard 784x294: wheel on the last row, the next turn wraps to row 1", 784, 294, function (d, w, h) { S.report(d, w, h, X.REP, V.idle, { sel: 10 }); });
-  both(s5, "Option A, full screen 800x480", 800, 480, function (d, w, h) { S.report(d, w, h, X.REP, V.idle, { sel: 10 }); });
-  both(s5, "Option B, standard 784x294", 784, 294, function (d, w, h) { W.counts(d, w, h, V.idle); });
+  var s5 = section("tap", "5. Tapping the mini counter: opens nothing (decided 21 Dec)",
+    "Gihad's call: a tap on the mini counter does nothing. The wheel moves through the ten rows only and wraps from the last row to the first. Flight Count is the app for months and bars.");
+  both(s5, "Standard 784x294, wheel on the last row", 784, 294, function (d, w, h) { S.report(d, w, h, X.REP, V.idle, { sel: 10 }); });
+  both(s5, "Full screen 800x480, wheel on the last row", 800, 480, function (d, w, h) { S.report(d, w, h, X.REP, V.idle, { sel: 10 }); });
 
   var s6 = section("same", "6. Unchanged from 3.1.0",
     "Row detail pages, the live screen while flying, the end-of-flight pop-up and spoken limits stay exactly as today. They're drawn in the design system: https://claude.ai/artifact/Lh7RThZG7sFRZwfpm6PKa2\nSettings lose the \"Wingman on\" switch. It's an Ethos form, so there's no mockup.");
