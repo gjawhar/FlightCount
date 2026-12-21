@@ -60,9 +60,8 @@ jobs:
           path: harness/out/
 
   simulator:
-    name: Ethos firmware simulator (experimental)
+    name: Ethos firmware simulator
     runs-on: ubuntu-latest
-    continue-on-error: true     # until it has run green a few times
     timeout-minutes: 30
     strategy:
       fail-fast: false
