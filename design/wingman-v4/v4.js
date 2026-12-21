@@ -48,13 +48,21 @@
     if (v.status.kind === "counting") C.bar(d, w - 170, h - 10, 160, 4, v.status.progress, p.warn, p.tile);
   };
   W.half = function (d, w, h, rep, v) {
-    var p = d.p, s = sq(p, rep), fl = flagged(rep);
+    var p = d.p, s = sq(p, rep), fl = flagged(rep), sp = Math.max(238, w - 150);
     d.text(10, 4, "Flight " + (rep.number == null ? "--" : rep.number), p.sub, "xs");
     if (s) { d.square(10, 30, s); d.text(27, 24, rep.result, p.text, "b", 200); } else d.text(10, 24, rep.result, p.sub, "b", 210);
-    if (fl.length) d.text(10, 56, shortL(fl[0].label) + ": " + fl[0].word, p.text, "s", 220);
+    var room = h >= 200 ? Math.floor((h - 30 - 60) / 36) : 0;   // taller half slots (X18 480x272): list the flagged readings
+    if (room > 0) {
+      if (!fl.length) d.text(10, 60, rep.number == null ? "Readings show after a flight" : rep.landed, p.sub, "s", 220);
+      fl.slice(0, room).forEach(function (r, i) {
+        var yy = 60 + i * 36; d.square(10, yy + 7, colourOf(p, r.colour));
+        d.text(27, yy, shortL(r.label), p.text, "sb", sp - 130); d.text(sp - 96, yy, r.word, p.text, "sb", 84);
+        d.text(27, yy + 18, r.value + ", usual " + r.usual, p.sub, "xs", sp - 40);
+      });
+    } else if (fl.length) d.text(10, 56, shortL(fl[0].label) + ": " + fl[0].word, p.text, "s", 220);
     else d.text(10, 56, rep.landed, p.sub, "s", 220);
-    d.rect(238, 8, 1, h - 16, p.grid);
-    miniCounts(d, 250, 6, 130, v, "lb");
+    d.rect(sp, 8, 1, h - 16, p.grid);
+    miniCounts(d, sp + 12, 6, 130, v, "lb");
     var st = v.tileStatus; d.text(10, h - 26, st.text, st.kind === "counting" || st.kind === "warn" ? p.warn : st.kind === "just" ? p.acc : st.kind === "bad" ? p.bad : p.sub, "s", w - 20);
     if (v.status.kind === "counting") C.bar(d, 6, h - 6, w - 12, 4, v.status.progress, p.warn, p.tile);
   };
