@@ -107,7 +107,14 @@ $RUN quit --port $PORT > /dev/null 2>&1
 wait $SIM 2>/dev/null
 
 LUAERR='(attempt to|stack traceback|\.lua:[0-9]+:|failed to load|settings error)'
-grep -qE "$LUAERR" "$OUT/log.json" && FAILS="$FAILS lua-error-in-log"
+note "lua-error lines: $(grep -oE "[^\"]{0,90}$LUAERR[^\"]{0,90}" "$OUT/log.json" | head -6 | tr '\n' ' ')"
+if [ -n "${FC_WM_KNOWN:-}" ]; then
+  # Wingman 3.1.0's known abort at this size leaves its own error lines (they name scripts/Wingman/);
+  # any other Lua error line, Flight Count's included, still fails the run
+  grep -oE "[^\"]{0,200}$LUAERR[^\"]{0,200}" "$OUT/log.json" | grep -v "Wingman/" | grep -v "Max instructions" | grep -q . && FAILS="$FAILS lua-error-in-log"
+else
+  grep -qE "$LUAERR" "$OUT/log.json" && FAILS="$FAILS lua-error-in-log"
+fi
 if [ -n "${FC_WM_KNOWN:-}" ]; then
   note "instruction-limit lines tolerated (Wingman 3.1.0 known create abort at this size)"
 else
