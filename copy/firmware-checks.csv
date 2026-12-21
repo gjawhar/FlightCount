@@ -1,34 +1,37 @@
-id,slot,ethos_font,text,room_px,estimate_px,estimate_result,method
-C02,STD 784x294,FONT_S,Last flight today 12:59 PM,201,199,tight,lcd.getTextSize
-C03,STD 784x294,FONT_S,Last flight 12/31/26 12:59 PM,201,228,over,lcd.getTextSize
-C04,STD 784x294,FONT_L_BOLD,CARF EXTRA 330 SC 2,290,269,tight,lcd.getTextSize
-C05,WIDE 784x152,FONT_S,Can't read flight log - retrying,214,217,over,lcd.getTextSize
-C07,STD 784x294,FONT_S,No trigger switch - set one in widget settings,290,337,over: short form shown,lcd.getTextSize
-C07,HALF 388x152,FONT_S,No trigger switch - set one in widget settings,368,337,tight,lcd.getTextSize
-C07,WIDE 784x152,FONT_S,No trigger switch - set one in widget settings,214,337,over: short form shown,lcd.getTextSize
-C09,WIDE 784x152,FONT_S,12 flights not saved yet - retrying,214,246,over,lcd.getTextSize
-C10,STD 784x294,FONT_S,Counted - power-cycle to count again,290,281,tight,lcd.getTextSize
-C10,WIDE 784x152,FONT_S,Counted - power-cycle to count again,214,281,over: short form shown,lcd.getTextSize
-C13,STD 784x294,FONT_XS_BOLD,Pre-filled 1250 from v1 - check in Settings,266,280,over,lcd.getTextSize
-C24,WIDE 784x152,FONT_S_BOLD,Sep 31    Since 12/31 254,214,197,tight,lcd.getTextSize
-S15,FORM,FORM,not readable yet (short read 1024/2048),350,403,over,screenshot (Ethos form/dialog font)
-S16,FORM,FORM,Undo flight 12345 (12/31/26 12:59 PM),350,397,over,screenshot (Ethos form/dialog font)
-H20,HALF 388x152,FONT_S_BOLD,Learning 3 of 5,86,116,over,lcd.getTextSize
-H22,STD 784x294,FONT_S,Delete the old FlightCount2 folder from scripts,290,351,over: short form shown,lcd.getTextSize
-H22,Count tile STD,FONT_XS,Delete old FlightCount2,116,152,over,lcd.getTextSize
-H22,Count tile FULL,FONT_XS,Delete old FlightCount2,140,152,over,lcd.getTextSize
-H23,Count tile STD,FONT_XS,Can't write flight data - retrying,116,198,over,lcd.getTextSize
-H24,Count tile STD,FONT_XS,Can't read flight data - retrying,116,195,over,lcd.getTextSize
-H25,STD 784x294,FONT_S,Set the ignition switch in widget settings,290,306,over: short form shown,lcd.getTextSize
-H25,Count tile STD,FONT_XS,Set ignition switch,116,120,over,lcd.getTextSize
-H27,Count tile STD,FONT_XS,Counted this power-up,116,147,over,lcd.getTextSize
-H27,Count tile STD,FONT_XS,12 flights not saved yet - retrying,116,212,over,lcd.getTextSize
-H27,Count tile STD,FONT_XS,Can't read flight log - retrying,116,186,over,lcd.getTextSize
-R02,STD 784x294,FONT_S_BOLD,Learning 3 of 5,119,116,tight,lcd.getTextSize
-R03,STD 784x294,FONT_S,Landed 12:59 PM,136,133,tight,lcd.getTextSize
-R04,STD 784x294,FONT_S,"12/31, 59 min 59 s",136,141,over,lcd.getTextSize
-R04,STD 784x294,FONT_S,"12/31, 1 h 59 min",136,132,tight,lcd.getTextSize
-D06,STD 784x294,FONT_S,First flight outside the usual range.,280,262,tight,lcd.getTextSize
-P04,DIALOG,DIALOG,Keep watching: warn again if it repeats next flight.,500,501,over,screenshot (Ethos form/dialog font)
-P04,DIALOG,DIALOG,New normal: treat these values as usual from now on.,500,540,over,screenshot (Ethos form/dialog font)
-P05,DIALOG,DIALOG,Keep watching,160,149,tight,screenshot (Ethos form/dialog font)
+id,slot,ethos_font,text,room_px,estimate_px,firmware_px_26.2.1,method
+C02,STD 784x294,FONT_S,Last flight today 12:59 PM,205,202,,lcd.getTextSize
+C03,STD 784x294,FONT_S,Last flight 12/31/26 12:59 PM,205,232,,lcd.getTextSize
+C04,STD 784x294,FONT_L_BOLD,CARF EXTRA 330 SC 2,290,265,265,lcd.getTextSize
+C05,WIDE 784x152,FONT_S,Can't read flight log - retrying,214,220,225,lcd.getTextSize
+C07,STD 784x294,FONT_S,No trigger switch - set one in widget settings,290,343,343,lcd.getTextSize
+C07,HALF 388x152,FONT_S,No trigger switch - set one in widget settings,368,343,343,lcd.getTextSize
+C07,WIDE 784x152,FONT_S,No trigger switch - set one in widget settings,214,343,343,lcd.getTextSize
+C09,WIDE 784x152,FONT_S,12 flights not saved yet - retrying,214,251,258,lcd.getTextSize
+C10,STD 784x294,FONT_S,Counted - power-cycle to count again,290,286,284,lcd.getTextSize
+C10,WIDE 784x152,FONT_S,Counted - power-cycle to count again,214,286,284,lcd.getTextSize
+C13,STD 784x294,FONT_XS_BOLD,Pre-filled 1250 from v1 - check in Settings,266,267,266,lcd.getTextSize
+C24,WIDE 784x152,FONT_S_BOLD,Sep 31    Since 12/31 254,214,186,186,lcd.getTextSize
+S15,FORM,FORM,not readable yet (short read 1024/2048),350,403,,screenshot (Ethos form/dialog font)
+S16,FORM,FORM,Undo flight 12345 (12/31/26 12:59 PM),350,397,,screenshot (Ethos form/dialog font)
+H20,HALF 388x152,FONT_S_BOLD,Learning 3 of 5,93,109,,lcd.getTextSize
+H22,STD 784x294,FONT_S,Delete the old FlightCount2 folder from scripts,290,357,351,lcd.getTextSize
+H22,Count tile STD,FONT_XS,Delete old FlightCount2,116,156,150,lcd.getTextSize
+H22,Count tile FULL,FONT_XS,Delete old FlightCount2,140,156,150,lcd.getTextSize
+H23,Count tile STD,FONT_XS,Can't write flight data - retrying,116,202,207,lcd.getTextSize
+H24,Count tile STD,FONT_XS,Can't read flight data - retrying,116,199,202,lcd.getTextSize
+H25,STD 784x294,FONT_S,Set the ignition switch in widget settings,290,311,307,lcd.getTextSize
+H25,Count tile STD,FONT_XS,Set ignition switch,116,122,117,lcd.getTextSize
+H27,Count tile STD,FONT_XS,Counted this power-up,116,150,146,lcd.getTextSize
+H27,Count tile STD,FONT_XS,12 flights not saved yet - retrying,116,216,221,lcd.getTextSize
+H27,Count tile STD,FONT_XS,Can't read flight log - retrying,116,190,193,lcd.getTextSize
+R02,STD 784x294,FONT_S_BOLD,Learning 3 of 5,119,109,110,lcd.getTextSize
+R03,STD 784x294,FONT_S,Landed 12:59 PM,136,135,132,lcd.getTextSize
+R03,FULL 800x480,FONT_STD,Landed 12:59 PM,200,185,,lcd.getTextSize
+R04,STD 784x294,FONT_S,"12/31, 59 min 59 s",136,144,145,lcd.getTextSize
+R04,STD 784x294,FONT_S,"12/31, 1 h 59 min",136,135,136,lcd.getTextSize
+D06,STD 784x294,FONT_S,First flight outside the usual range.,280,267,259,lcd.getTextSize
+L03,STD 784x294,FONT_STD,"10,050-10,350",165,150,,lcd.getTextSize
+L03,STD 784x294,FONT_STD,Learning 3 of 5,165,158,,lcd.getTextSize
+P04,DIALOG,DIALOG,Keep watching: warn again if it repeats next flight.,500,501,,screenshot (Ethos form/dialog font)
+P04,DIALOG,DIALOG,New normal: treat these values as usual from now on.,500,540,,screenshot (Ethos form/dialog font)
+P05,DIALOG,DIALOG,Keep watching,160,149,,screenshot (Ethos form/dialog font)
