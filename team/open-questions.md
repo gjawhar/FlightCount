@@ -38,7 +38,7 @@ Owner of the queue: product management. Ordered so the fewest answers unblock th
 | Item | Owner | How |
 |---|---|---|
 | Probes P1-P4: one Lua state for two apps? which 7-character key works beside flcnt20? file size or seek? lcd.isVisible, getMemoryUsage, setpause on 1.6 and 26? | Build + QA | Simulator macro (26.x) and Gihad's X20RS (1.6) at the next radio session. P2 feeds decision 4 |
-| Cut or tight strings on the radio: detail reading line (F3), report short vs full names (F6), undo choice past flight 1000 and pop-up lines (copy Q10) | QA | Simulator screenshots at 784x294 and 800x480 |
+| Cut or tight strings on the radio: detail reading line (F3), report short vs full names (F6: closed in drill 2, full names fit at 800x480 on 26.2.1), undo choice past flight 1000 and pop-up lines (copy Q10) | QA | Simulator screenshots at 784x294 and 800x480 |
 | Fonts on Ethos 26, X14, X18; small and tiny slot sizes (F10) | QA | Simulator measurements into the slot matrix |
 | Real pop-up dialog for the reference set (F11) | QA | Simulator capture |
 | README says "usual full-throttle RPM" on the live screen; the screen says "Usual run-up" (copy Q4) | Copy | Fix the README at the next release; no app change |
