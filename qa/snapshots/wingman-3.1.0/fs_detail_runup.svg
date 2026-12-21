@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" font-family="Roboto,Helvetica,Arial,sans-serif"><rect width="800" height="480" fill="#2c2c2c"/>
+<rect x="0" y="0" width="800" height="480" fill="#1b1f26"/>
+<text x="18" y="22" font-size="14" fill="#f2f4f8" font-weight="700">Ground run-up RPM, flight 143: --, usual 6,225-6,373</text>
+<text x="18" y="190" font-size="14" fill="#f2f4f8" font-weight="400">Hold full throttle on the ground for 4 s, at least 10 s before takeoff, to compare.</text>
+<rect x="18" y="154" width="500" height="1" fill="#3a4250"/>
+<text x="18" y="94" font-size="14" fill="#8f98a8" font-weight="400">No timeline kept for this flight</text>
+<rect x="18" y="242" width="9" height="14" fill="#404c5e"/>
+<rect x="32" y="229" width="9" height="27" fill="#404c5e"/>
+<rect x="46" y="217" width="9" height="39" fill="#404c5e"/>
+<rect x="60" y="204" width="9" height="52" fill="#404c5e"/>
+<rect x="74" y="252" width="9" height="4" fill="#404c5e"/>
+<rect x="88" y="240" width="9" height="16" fill="#404c5e"/>
+<rect x="102" y="227" width="9" height="29" fill="#404c5e"/>
+<rect x="116" y="215" width="9" height="41" fill="#404c5e"/>
+<rect x="130" y="202" width="9" height="54" fill="#404c5e"/>
+<rect x="144" y="251" width="9" height="5" fill="#f2f4f8"/>
+<text x="232" y="223" font-size="12" fill="#8f98a8" font-weight="400">Ground run-up RPM, last 10 flights</text>
+<rect x="668" y="254" width="96" height="1" fill="#3ccf6e"/>
+<rect x="668" y="281" width="96" height="1" fill="#3ccf6e"/>
+<rect x="666" y="255" width="100" height="1" fill="#3ccf6e"/>
+<rect x="666" y="280" width="100" height="1" fill="#3ccf6e"/>
+<rect x="665" y="256" width="102" height="2" fill="#3ccf6e"/>
+<rect x="665" y="278" width="102" height="2" fill="#3ccf6e"/>
+<rect x="664" y="258" width="104" height="20" fill="#3ccf6e"/>
+<text x="698" y="273" font-size="14" fill="#0d1a12" font-weight="700">Back</text>
+</svg>

@@ -18,9 +18,9 @@ var E = EthosDS, S = E.screens, F = E.fixtures, C = E.components;
 function draw(d, w, h) {
   S.report(d, w, h, F.report, F.idle);      // replace with your screen
 }
-// 2. The 3.1.0 render to compare with (paths under reference-3.1.0/), or {} for a new screen.
-var refStd = { dark: "reference-3.1.0/full_wingman_night.svg", light: "reference-3.1.0/full_wingman_day.svg" };
-var refFull = { dark: "reference-3.1.0/fullscreen_wingman_night.svg", light: "reference-3.1.0/fullscreen_wingman_day.svg" };
+// 2. The 3.1.0 render to compare with (paths under ../qa/snapshots/wingman-3.1.0/), or {} for a new screen.
+var refStd = { dark: "../qa/snapshots/wingman-3.1.0/full_wingman_night.svg", light: "../qa/snapshots/wingman-3.1.0/full_wingman_day.svg" };
+var refFull = { dark: "../qa/snapshots/wingman-3.1.0/fullscreen_wingman_night.svg", light: "../qa/snapshots/wingman-3.1.0/fullscreen_wingman_day.svg" };
 var r = document.getElementById("root");
 E.compare(r, "Standard layout", 784, 294, refStd, draw, "What changed and why (use case id).");
 E.compare(r, "Full-screen layout", 800, 480, refFull, draw, null);

@@ -14,7 +14,10 @@ cp qa/sim/macros/*.lua "$ST/macros/"
 PORT=8765
 step() { echo "== $*"; }
 note() { echo "$*"; echo "$*" >> "$OUT/summary.txt"; }
-shot() { $RUN resetBacklightTimer --port $PORT > /dev/null 2>&1; $RUN screenshot "$OUT/$1.png" --port $PORT > /dev/null 2>&1; }
+# a shot right after an input can catch a frame half drawn: wait, take it twice, keep the second
+shot() { $RUN resetBacklightTimer --port $PORT > /dev/null 2>&1; $RUN wait 2500 --port $PORT > /dev/null 2>&1
+         $RUN screenshot "$OUT/$1.png" --port $PORT > /dev/null 2>&1; $RUN wait 1500 --port $PORT > /dev/null 2>&1
+         $RUN screenshot "$OUT/$1.png" --port $PORT > /dev/null 2>&1; }
 
 step "simulators on offer"
 $RUN --list-simulators --radio '*' > "$OUT/simulators.json" 2>&1 || true
@@ -94,6 +97,17 @@ PY
   shot "0$n-wingman-$LAYOUT"
   n=$((n+1))
 done
+
+$RUN getModelJson "$OUT/model-after.json" --port $PORT > /dev/null 2>&1
+python3 - "$OUT/model-after.json" "$OUT/summary.txt" <<'PY'
+import json, sys
+try:
+    m = json.load(open(sys.argv[1])); m = m.get("model", m)
+    t = "screens after apply: " + json.dumps(m.get("screens"))[:1500]
+except Exception as e:
+    t = "model-after.json: %s" % e
+open(sys.argv[2], "a").write(t + "\n"); print(t)
+PY
 
 step "probe again with the widget placed"
 $RUN startMacro /macros/qa_probe.lua 120000 --port $PORT > "$OUT/macro2.json" 2>&1

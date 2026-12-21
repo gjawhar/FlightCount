@@ -24,19 +24,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install lupa
-      - name: Harness runs Lua 5.4, like the radio
-        run: python3 -c "import lupa.lua54 as l; v = l.LuaRuntime().eval('_VERSION'); print(v); assert v == 'Lua 5.4'"
-      - name: Static check (late locals, unknown globals)
-        run: python3 harness/globals.py
+      - name: Set up the dev tools (build's one setup command; asserts Lua 5.4 like the radio)
+        run: bash tools/setup_dev.sh
+      - name: Static check (build's lua_lint with the Ethos definitions)
+        run: python3 tools/lua_lint.py Wingman
+      - name: Build tools' own tests
+        run: python3 tools/tests/test_build.py
+      - name: Template app assembles
+        run: python3 tools/build.py template
+      - name: Every string fits its width (copy)
+        run: python3 copy/tools/copy_width.py --file copy/width-checks.csv
       - name: Counter harness (storage glitches, renames, clones, model switches)
         run: python3 harness/run.py
       - name: Whole-widget smoke run (budgets, registration loads nothing)
         run: python3 harness/wm_smoke.py
       - name: Assistant replay (synthetic flights)
         run: python3 harness/wm_replay.py
-      - name: Render every screen
-        run: python3 harness/render.py
+      - name: Render every screen (harness + design's extra shots)
+        run: python3 harness/render.py && python3 qa/render_extra.py
       - name: Screens match the approved snapshots
         run: python3 qa/snapshot_check.py
       - name: Worst-case datasets load correctly in 3.1.0

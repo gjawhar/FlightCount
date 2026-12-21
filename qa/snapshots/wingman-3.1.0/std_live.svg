@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="294" viewBox="0 0 784 294" font-family="Roboto,Helvetica,Arial,sans-serif"><rect width="784" height="294" fill="#2c2c2c"/>
+<rect x="0" y="0" width="784" height="294" fill="#1b1f26"/>
+<rect x="23" y="12" width="359" height="1" fill="#2b323e"/>
+<rect x="23" y="141" width="359" height="1" fill="#2b323e"/>
+<rect x="21" y="13" width="363" height="1" fill="#2b323e"/>
+<rect x="21" y="140" width="363" height="1" fill="#2b323e"/>
+<rect x="20" y="14" width="365" height="1" fill="#2b323e"/>
+<rect x="20" y="139" width="365" height="1" fill="#2b323e"/>
+<rect x="19" y="15" width="367" height="2" fill="#2b323e"/>
+<rect x="19" y="137" width="367" height="2" fill="#2b323e"/>
+<rect x="18" y="17" width="369" height="120" fill="#2b323e"/>
+<text x="34" y="35" font-size="12" fill="#8f98a8" font-weight="400">CYLINDER 1</text>
+<text x="35" y="88" font-size="40" fill="#f2f4f8" font-weight="400">221°</text>
+<text x="34" y="88" font-size="40" fill="#f2f4f8" font-weight="400">221°</text>
+<text x="34" y="126" font-size="14" fill="#8f98a8" font-weight="400">Alarm limit 375°</text>
+<rect x="402" y="12" width="359" height="1" fill="#2b323e"/>
+<rect x="402" y="141" width="359" height="1" fill="#2b323e"/>
+<rect x="400" y="13" width="363" height="1" fill="#2b323e"/>
+<rect x="400" y="140" width="363" height="1" fill="#2b323e"/>
+<rect x="399" y="14" width="365" height="1" fill="#2b323e"/>
+<rect x="399" y="139" width="365" height="1" fill="#2b323e"/>
+<rect x="398" y="15" width="367" height="2" fill="#2b323e"/>
+<rect x="398" y="137" width="367" height="2" fill="#2b323e"/>
+<rect x="397" y="17" width="369" height="120" fill="#2b323e"/>
+<text x="413" y="35" font-size="12" fill="#8f98a8" font-weight="400">CYLINDER 2</text>
+<text x="414" y="88" font-size="40" fill="#f2f4f8" font-weight="400">268°</text>
+<text x="413" y="88" font-size="40" fill="#f2f4f8" font-weight="400">268°</text>
+<text x="413" y="126" font-size="14" fill="#8f98a8" font-weight="400">Alarm limit 375°</text>
+<rect x="23" y="152" width="359" height="1" fill="#2b323e"/>
+<rect x="23" y="281" width="359" height="1" fill="#2b323e"/>
+<rect x="21" y="153" width="363" height="1" fill="#2b323e"/>
+<rect x="21" y="280" width="363" height="1" fill="#2b323e"/>
+<rect x="20" y="154" width="365" height="1" fill="#2b323e"/>
+<rect x="20" y="279" width="365" height="1" fill="#2b323e"/>
+<rect x="19" y="155" width="367" height="2" fill="#2b323e"/>
+<rect x="19" y="277" width="367" height="2" fill="#2b323e"/>
+<rect x="18" y="157" width="369" height="120" fill="#2b323e"/>
+<text x="34" y="175" font-size="12" fill="#8f98a8" font-weight="400">RPM</text>
+<text x="35" y="228" font-size="40" fill="#f2f4f8" font-weight="400">6,290</text>
+<text x="34" y="228" font-size="40" fill="#f2f4f8" font-weight="400">6,290</text>
+<text x="214" y="210" font-size="14" fill="#8f98a8" font-weight="400">Usual run-up</text>
+<text x="214" y="237" font-size="20" fill="#f2f4f8" font-weight="400">6,225-6,373</text>
+<rect x="402" y="152" width="359" height="1" fill="#2b323e"/>
+<rect x="402" y="281" width="359" height="1" fill="#2b323e"/>
+<rect x="400" y="153" width="363" height="1" fill="#2b323e"/>
+<rect x="400" y="280" width="363" height="1" fill="#2b323e"/>
+<rect x="399" y="154" width="365" height="1" fill="#2b323e"/>
+<rect x="399" y="279" width="365" height="1" fill="#2b323e"/>
+<rect x="398" y="155" width="367" height="2" fill="#2b323e"/>
+<rect x="398" y="277" width="367" height="2" fill="#2b323e"/>
+<rect x="397" y="157" width="369" height="120" fill="#2b323e"/>
+<text x="413" y="175" font-size="12" fill="#8f98a8" font-weight="400">VOLTAGE</text>
+<text x="414" y="228" font-size="40" fill="#3ccf6e" font-weight="400">7.9 V</text>
+<text x="413" y="228" font-size="40" fill="#3ccf6e" font-weight="400">7.9 V</text>
+<text x="413" y="266" font-size="14" fill="#8f98a8" font-weight="400">Alarm limit 7.2 V</text>
+</svg>

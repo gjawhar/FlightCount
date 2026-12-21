@@ -41,10 +41,22 @@ PLANTS = [
      ["harness/wm_replay.py"]),
     ("a screen that changed without a sign-off",
      "Wingman/screen.lua", 'draw.tile(8, 8, 124, h - 16, "Today"', 'draw.tile(8, 8, 124, h - 16, "Tday"',
-     ["harness/render.py", "&&", "qa/snapshot_check.py"]),
-    ("a typo in a global name",
-     "Wingman/core.lua", "local core = {}\n", "local core = {}\nlocal _typo = pcal(print)\n",
-     ["harness/globals.py"]),
+     ["harness/render.py", "&&", "qa/render_extra.py", "&&", "qa/snapshot_check.py"]),
+    ("a typo in a global table (globals.py missed these)",
+     "Wingman/core.lua", "local core = {}\n", "local core = {}\nlocal _typo = sytem.getVersion\n",
+     ["tools/lua_lint.py", "Wingman"]),
+    ("lua_lint no longer reports syntax errors",
+     "tools/lua_lint.py",
+     'self.problems.append("%s: syntax error: %s" % (self.path, str(e).splitlines()[0][:200]))',
+     'pass',
+     ["tools/tests/test_build.py"]),
+    ("the template app writes a global",
+     "template/app/x_app.lua", None, "leakedGlobal = 1\n",
+     ["tools/build.py", "template"]),
+    ("a label wider than its room",
+     "copy/width-checks.csv", "C01,STD 784x294,s,No flights logged yet,201,,",
+     "C01,STD 784x294,s,No flights logged yet in this model so far this season,201,,",
+     ["copy/tools/copy_width.py", "--file", "copy/width-checks.csv"]),
     ("a dataset whose counts 3.1.0 would show differently",
      "qa/datasets/gen.py", "    m.flight(NOW - 3600)                    # two today\n",
      "    m.flight(NOW - 3600)                    # two today\n    m.rows.append(\"%d,%s,f,1,\" % (NOW - 900, date(NOW - 900)))\n",
@@ -76,11 +88,14 @@ def main():
     bad = 0
     for name, rel, find, repl, cmd in PLANTS:
         tmp = tempfile.mkdtemp(prefix="selftest-")
-        for d in ("Wingman", "harness", "qa", "tools"):
-            shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d),
-                            ignore=shutil.ignore_patterns("out", "logs", "__pycache__"))
+        for d in ("Wingman", "harness", "qa", "tools", "template", "copy", "design", ".tools"):
+            if os.path.isdir(os.path.join(ROOT, d)):
+                shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d),
+                                ignore=shutil.ignore_patterns("out", "logs", "__pycache__", "luals"))
         path = os.path.join(tmp, rel)
         text = open(path, encoding="utf-8").read()
+        if find is None:                       # None: put the bug at the top of the file
+            find, repl = text[:0] + text.split("\n", 1)[0] + "\n", repl + text.split("\n", 1)[0] + "\n"
         n = text.count(find)
         if n != 1:
             print("BROKEN  %s: the planting point occurs %d times in %s (update qa/selftest.py)" % (name, n, rel))
@@ -90,7 +105,7 @@ def main():
         open(path, "w", encoding="utf-8").write(text.replace(find, repl))
         code, tail = run_cmd(tmp, cmd)
         if code != 0:
-            print("red     %s  (%s caught it)" % (name, cmd[-1]))
+            print("red     %s  (%s caught it)" % (name, cmd[0]))
         else:
             print("GREEN   %s: %s did NOT catch it" % (name, " ".join(cmd)))
             bad += 1

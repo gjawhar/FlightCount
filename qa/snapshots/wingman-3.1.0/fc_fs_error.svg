@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" font-family="Roboto,Helvetica,Arial,sans-serif"><rect width="800" height="480" fill="#2c2c2c"/>
+<rect x="0" y="0" width="800" height="480" fill="#1b1f26"/>
+<text x="18" y="27" font-size="22" fill="#f2f4f8" font-weight="700">Extra 330SC</text>
+<text x="786" y="24" font-size="14" fill="#8f98a8" font-weight="400"></text>
+<rect x="23" y="42" width="118" height="1" fill="#2b323e"/>
+<rect x="23" y="254" width="118" height="1" fill="#2b323e"/>
+<rect x="21" y="43" width="122" height="1" fill="#2b323e"/>
+<rect x="21" y="253" width="122" height="1" fill="#2b323e"/>
+<rect x="20" y="44" width="124" height="1" fill="#2b323e"/>
+<rect x="20" y="252" width="124" height="1" fill="#2b323e"/>
+<rect x="19" y="45" width="126" height="2" fill="#2b323e"/>
+<rect x="19" y="250" width="126" height="2" fill="#2b323e"/>
+<rect x="18" y="47" width="128" height="203" fill="#2b323e"/>
+<text x="28" y="59" font-size="12" fill="#8f98a8" font-weight="400">TODAY</text>
+<text x="29" y="169" font-size="40" fill="#8f98a8" font-weight="400">--</text>
+<text x="28" y="169" font-size="40" fill="#8f98a8" font-weight="400">--</text>
+<rect x="161" y="42" width="146" height="1" fill="#2b323e"/>
+<rect x="161" y="254" width="146" height="1" fill="#2b323e"/>
+<rect x="159" y="43" width="150" height="1" fill="#2b323e"/>
+<rect x="159" y="253" width="150" height="1" fill="#2b323e"/>
+<rect x="158" y="44" width="152" height="1" fill="#2b323e"/>
+<rect x="158" y="252" width="152" height="1" fill="#2b323e"/>
+<rect x="157" y="45" width="154" height="2" fill="#2b323e"/>
+<rect x="157" y="250" width="154" height="2" fill="#2b323e"/>
+<rect x="156" y="47" width="156" height="203" fill="#2b323e"/>
+<text x="166" y="59" font-size="12" fill="#8f98a8" font-weight="400">LIFETIME</text>
+<text x="166" y="163" font-size="22" fill="#f2f4f8" font-weight="700">--</text>
+<rect x="23" y="265" width="118" height="1" fill="#2b323e"/>
+<rect x="23" y="439" width="118" height="1" fill="#2b323e"/>
+<rect x="21" y="266" width="122" height="1" fill="#2b323e"/>
+<rect x="21" y="438" width="122" height="1" fill="#2b323e"/>
+<rect x="20" y="267" width="124" height="1" fill="#2b323e"/>
+<rect x="20" y="437" width="124" height="1" fill="#2b323e"/>
+<rect x="19" y="268" width="126" height="2" fill="#2b323e"/>
+<rect x="19" y="435" width="126" height="2" fill="#2b323e"/>
+<rect x="18" y="270" width="128" height="165" fill="#2b323e"/>
+<text x="28" y="282" font-size="12" fill="#8f98a8" font-weight="400">MONTH</text>
+<text x="28" y="367" font-size="22" fill="#f2f4f8" font-weight="700">--</text>
+<rect x="161" y="265" width="146" height="1" fill="#2b323e"/>
+<rect x="161" y="439" width="146" height="1" fill="#2b323e"/>
+<rect x="159" y="266" width="150" height="1" fill="#2b323e"/>
+<rect x="159" y="438" width="150" height="1" fill="#2b323e"/>
+<rect x="158" y="267" width="152" height="1" fill="#2b323e"/>
+<rect x="158" y="437" width="152" height="1" fill="#2b323e"/>
+<rect x="157" y="268" width="154" height="2" fill="#2b323e"/>
+<rect x="157" y="435" width="154" height="2" fill="#2b323e"/>
+<rect x="156" y="270" width="156" height="165" fill="#2b323e"/>
+<text x="166" y="282" font-size="12" fill="#8f98a8" font-weight="400">YEAR</text>
+<text x="166" y="367" font-size="22" fill="#f2f4f8" font-weight="700">--</text>
+<text x="18" y="464" font-size="14" fill="#ff5d5d" font-weight="400">Can't read flight log - retrying</text>
+</svg>
