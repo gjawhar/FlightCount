@@ -39,3 +39,7 @@ RPM glitch filter; RPM rule changes (2026-12-19); prefs: skip spread, RPM per pr
 | 1 | Gihad only, rarely | Off-mission | Others do it better | A guess | Under a day |
 | 3 | Gihad every flight, or a few pilots | Helps the mission | Rare on Ethos | Some evidence | About a week |
 | 5 | Many Ethos pilots | Core to the family | Only we do it | Field data or Gihad's direct ask | A month or more |
+
+## Added 2026-12-21 (Flight Count 4.0.0 QA)
+- Wingman 4 rebuild, must: don't read the whole log in create (3.1.0 hits 26.2.1's instruction limit at 1,000 flights; QA to find the threshold). Evidence: team/qa/flightcount-4.0.0-signoff.md finding 1.
+- Wingman 4, should: show a count another app added without a reload, so both apps on one model stay in step (finding 2). This is a step toward lifting "one app per model".
