@@ -13,7 +13,8 @@ cp -r "$APP" "$ST/scripts/"
 cp qa/sim/macros/*.lua "$ST/macros/"
 PORT=8765
 step() { echo "== $*"; }
-note() { echo "::notice title=simulator $RADIO::$*"; echo "$*" >> "$OUT/summary.txt"; }
+note() { echo "$*"; echo "$*" >> "$OUT/summary.txt"; }
+shot() { $RUN resetBacklightTimer --port $PORT > /dev/null 2>&1; $RUN screenshot "$OUT/$1.png" --port $PORT > /dev/null 2>&1; }
 
 step "simulators on offer"
 $RUN --list-simulators --radio '*' > "$OUT/simulators.json" 2>&1 || true
@@ -35,9 +36,17 @@ fi
 note "started: $(tr -d '\n' < "$OUT/status.json" | head -c 200)"
 $RUN getInformation --port $PORT > "$OUT/info.json" 2>&1
 note "info: $(tr -d '\n' < "$OUT/info.json" | head -c 300)"
-$RUN resetBacklightTimer --port $PORT > /dev/null 2>&1
 sleep 5
-$RUN screenshot "$OUT/01-home.png" --port $PORT > /dev/null 2>&1
+shot 01-start
+# A fresh radio storage opens with "Select language": confirm it (its button sits at
+# about 560,282 on 800x480), then reload so the first-run dialogs are gone.
+$RUN touch 560 282 --port $PORT > /dev/null 2>&1
+sleep 2
+shot 02-after-language
+$RUN press RTN --port $PORT > /dev/null 2>&1
+$RUN reload all --port $PORT > "$OUT/reload.json" 2>&1
+note "reload all: $(tr -d '\n' < "$OUT/reload.json" | head -c 120)"
+shot 03-home
 
 step "probe macro"
 $RUN startMacro /macros/qa_probe.lua 120000 --port $PORT > "$OUT/macro.json" 2>&1
@@ -53,15 +62,15 @@ qa = [l if isinstance(l, str) else json.dumps(l) for l in lines]
 qa = [l for l in qa if "QA " in l or "rror" in l]
 with open(sys.argv[2], "a") as f:
     for l in qa[:30]:
-        print("::notice title=probe::" + l[:300]); f.write(l + "\n")
+        print(l[:300]); f.write(l + "\n")
 PY
 $RUN listFiles /scripts/FlightCountData --port $PORT > "$OUT/datafiles.json" 2>&1
 note "data folder: $(tr -d '\n' < "$OUT/datafiles.json" | head -c 300)"
 $RUN getModelJson "$OUT/model.json" --port $PORT > /dev/null 2>&1
-$RUN screenshot "$OUT/02-after-probe.png" --port $PORT > /dev/null 2>&1
+shot 04-after-probe
 
 step "place the widget on a screen of each layout (through the model JSON)"
-n=3
+n=5
 for LAYOUT in full_screen_borderless full_screen 2x1; do
   python3 - "$OUT/model.json" "$OUT/model-$LAYOUT.json" "$LAYOUT" <<'PY'
 import json, sys
@@ -76,8 +85,7 @@ PY
   $RUN applyModelJson "$OUT/model-$LAYOUT.json" --port $PORT > "$OUT/apply-$LAYOUT.json" 2>&1
   note "apply $LAYOUT: $(tr -d '\n' < "$OUT/apply-$LAYOUT.json" | head -c 200)"
   $RUN wait 6000 --port $PORT > /dev/null 2>&1
-  $RUN resetBacklightTimer --port $PORT > /dev/null 2>&1
-  $RUN screenshot "$OUT/0$n-wingman-$LAYOUT.png" --port $PORT > /dev/null 2>&1
+  shot "0$n-wingman-$LAYOUT"
   n=$((n+1))
 done
 
@@ -94,10 +102,17 @@ qa = [l if isinstance(l, str) else json.dumps(l) for l in lines]
 qa = [l for l in qa if "QA core" in l or "QA model" in l or "QA datafiles" in l or "rror" in l or "Wingman" in l]
 with open(sys.argv[2], "a") as f:
     for l in qa[:12]:
-        print("::notice title=probe 2::" + l[:300]); f.write(l + "\n")
+        print(l[:300]); f.write("probe2: " + l + "\n")
 PY
 $RUN readFile /scripts/FlightCountData/diag.csv --port $PORT > "$OUT/diag.json" 2>&1
 note "diag.csv: $(tr -d '\n' < "$OUT/diag.json" | head -c 600)"
 $RUN quit --port $PORT > /dev/null 2>&1
 wait $SIM 2>/dev/null
 ls -la "$OUT"
+# the summary as a few annotations (GitHub keeps 10 per step)
+python3 - "$OUT/summary.txt" "$RADIO" <<'PY'
+import sys
+t = open(sys.argv[1]).read().replace("\n", " || ")
+for i in range(0, min(len(t), 27000), 3000):
+    print("::notice title=simulator %s %d::%s" % (sys.argv[2], i // 3000 + 1, t[i:i + 3000]))
+PY

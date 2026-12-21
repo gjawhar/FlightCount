@@ -9,15 +9,15 @@ import base64, io, os, sys
 
 from PIL import Image
 
-CHUNK = 7000
-for path in sys.argv[1:]:
+CHUNK = 60000
+for path in sys.argv[1:10]:            # GitHub keeps 10 annotations per step
     if not os.path.exists(path):
         print("::notice title=shot missing::" + path)
         continue
     im = Image.open(path).convert("RGB")
     im = im.resize((im.width // 2, im.height // 2))
     buf = io.BytesIO()
-    im.save(buf, "JPEG", quality=70)
+    im.save(buf, "JPEG", quality=55)
     data = base64.b64encode(buf.getvalue()).decode()
     parts = [data[i:i + CHUNK] for i in range(0, len(data), CHUNK)]
     name = os.path.basename(path).rsplit(".", 1)[0]
