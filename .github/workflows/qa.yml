@@ -96,10 +96,10 @@ jobs:
           cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 10-report-home-full_screen.png 10-report-home-full_screen_borderless.png
       - name: Screenshots as notes, 2
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-04-assistant-row.png ocr-05-assistant-on.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 13-live-full_screen.png 13-live-full_screen_borderless.png
       - name: Screenshots as notes, 3
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 11-report-row-detail.png 13-live-full_screen.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 11-report-row-detail.png ocr-05-assistant-on.png
       - name: Screenshots as notes, 4
         if: always() && matrix.radio == 'X20RS'
         run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-06-report-home.png ocr-03-settings.png

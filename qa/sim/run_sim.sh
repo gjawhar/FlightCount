@@ -14,8 +14,11 @@ rm -rf "$OUT" "$ST"; mkdir -p "$OUT" "$ST/scripts" "$ST/macros"
 cp -r "$APP" "$ST/scripts/"
 cp qa/sim/macros/*.lua "$ST/macros/"
 mkdir -p "$ST/documents"
-if [ -n "$SEED" ] && [ -d "$SEED/scripts/FlightCountData" ]; then
-  cp -r "$SEED/scripts/FlightCountData" "$ST/scripts/"
+FIX_SEED="${5:-qa/datasets/out/report_worst}"   # the fixture pass's data (drill 2 worst case)
+# copy a dataset's FlightCountData in and re-file its M1 to the simulator's first model
+seed_data() {
+  rm -rf "$ST/scripts/FlightCountData"
+  cp -r "$1/scripts/FlightCountData" "$ST/scripts/"
   python3 - "$ST/scripts/FlightCountData/models.csv" <<'PY'
 import sys
 p = sys.argv[1]; lines = open(p).read().splitlines()
@@ -28,8 +31,9 @@ for l in lines:
     out.append(l)
 open(p, "w").write("\n".join(out) + "\n")
 PY
-  echo "seeded from $SEED"
-fi
+  echo "seeded from $1"
+}
+if [ -n "$SEED" ] && [ -d "$SEED/scripts/FlightCountData" ]; then seed_data "$SEED"; fi
 [ -f copy/tools/firmware_checks.lua ] && cp copy/tools/firmware_checks.lua "$ST/macros/"
 PORT=8765
 step() { echo "== $*"; }
@@ -163,6 +167,7 @@ step "fixture build: assistant on by default (QA only, never shipped)"
 # starts that with the assistant on. Everything else is the app under test, byte for byte
 # (the diff is printed below).
 if [ "$APP" = "Wingman" ] && grep -q 'return { on = false, kill = nil' "$ST/scripts/Wingman/wm_host.lua"; then
+  if [ -d "$FIX_SEED/scripts/FlightCountData" ]; then seed_data "$FIX_SEED"; note "fixture data: $FIX_SEED"; fi
   sed -i 's/return { on = false, kill = nil/return { on = true, kill = nil/' "$ST/scripts/Wingman/wm_host.lua"
   # a stored copy from an earlier widget would override the defaults: the fixture ignores it
   sed -i 's/local st = storage.read("wmAt")/local st = nil -- QA fixture/' "$ST/scripts/Wingman/wm_host.lua"
@@ -180,26 +185,32 @@ json.dump(m, open(sys.argv[2], "w"))
 PY
     $RUN applyModelJson "$OUT/model-fx-$LAYOUT.json" --port $PORT > "$OUT/apply-fx.json" 2>&1
     note "fixture apply $LAYOUT: $(tr -d '\n' < "$OUT/apply-fx.json" | head -c 120)"
-    $RUN wait 4000 --port $PORT > /dev/null 2>&1
-    dismiss
-    shot "10-report-home-$LAYOUT"
+    $RUN wait 5000 --port $PORT > /dev/null 2>&1
+    shot "10-report-home-$LAYOUT"     # no ENTER/RTN here: they would act on the widget
   done
   # tap the first table row: the row's detail page (W-10.3 path), then back
   $RUN touch 400 200 --port $PORT > /dev/null 2>&1; shot "11-report-row-detail"
   $RUN press RTN --port $PORT > /dev/null 2>&1; shot "12-back-from-detail"
-  # Live screen: the fixture also treats the live switch as on
+  # Live screen: the fixture also treats the live switch as on, and 3.1.0's own simulator
+  # replay (scripts/Wingman/replay.csv, read only when system.getVersion().simulation) feeds
+  # live values: left cylinder over its limit, receiver under 7.2 V. No key press after the
+  # widget is placed: Enter, Return or a touch dismisses the Live screen (3.1.0 behaviour).
   sed -i 's/return c.on and switchOn(c.live) == true/return c.on -- QA fixture: live switch on/' "$ST/scripts/Wingman/wm_host.lua"
-  note "live fixture lines: $(grep -c 'QA fixture' "$ST/scripts/Wingman/wm_host.lua")"
+  [ -f "$FIX_SEED/replay/replay.csv" ] && cp "$FIX_SEED/replay/replay.csv" "$ST/scripts/Wingman/replay.csv"
+  note "live fixture lines: $(grep -c 'QA fixture' "$ST/scripts/Wingman/wm_host.lua"), replay: $(ls "$ST/scripts/Wingman/replay.csv" 2>/dev/null)"
   $RUN reload all --port $PORT > /dev/null 2>&1
   $RUN wait 3000 --port $PORT > /dev/null 2>&1
   dismiss
-  $RUN applyModelJson "$OUT/model-fx-full_screen.json" --port $PORT > /dev/null 2>&1
-  $RUN wait 4000 --port $PORT > /dev/null 2>&1
-  dismiss
-  shot "13-live-full_screen"
+  for LAYOUT in full_screen full_screen_borderless; do
+    $RUN applyModelJson "$OUT/model-fx-$LAYOUT.json" --port $PORT > /dev/null 2>&1
+    $RUN wait 6000 --port $PORT > /dev/null 2>&1
+    shot "13-live-$LAYOUT"
+  done
+  rm -f "$ST/scripts/Wingman/replay.csv"
   $RUN getLog --port $PORT > "$OUT/log-fx.json" 2>&1
   grep -qiE '(error|attempt to)' "$OUT/log-fx.json" && FAILS="$FAILS lua-error-in-log"
   [ -s "$OUT/10-report-home-full_screen_borderless.png" ] || FAILS="$FAILS no-report-shot"
+  [ -s "$OUT/13-live-full_screen_borderless.png" ] || FAILS="$FAILS no-live-shot"
   note "fixture log errors: $(grep -oiE '[^"]{0,120}(error|attempt to)[^"]{0,160}' "$OUT/log-fx.json" | head -5 | tr '\n' ' ' | head -c 900)"
   cp "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua"
 fi

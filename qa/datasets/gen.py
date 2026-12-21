@@ -273,6 +273,34 @@ def ds_shaped_like_gihad(rng):
                 "clone, 2 counter-only models, diag rows")
 
 
+def ds_report_worst(rng):
+    """Drill 2's worst case (PM gate 0), as the app itself writes it: the last flight has a limit
+    reached, a red and two yellow steps, Learning, Not enough data and No data; two cylinders,
+    a 4-digit lifetime, the longest model name. For the Report home and the Live screen on firmware."""
+    m = Model("M1", "carf extra 330 sc 2.bin", "CARF EXTRA 330 SC 2", created="2024-04-01")
+    m.set_before(calendar.timegm((2024, 4, 1, 12, 0, 0)), 1140)
+    times = wingman_history(m, rng, 39, NOW - 200 * DAY, NOW - 2 * DAY)
+    last = NOW - 7200
+    m.flight(last)
+    v = gas_values(rng)
+    v.update({"t1max": 395, "t2max": 301, "spread": 40, "rssi24": -72, "rssi9": None, "sag": 0.31})
+    status = ";".join([
+        "t1max:red:Limit reached", "t2max:yellow:Up 21", "spread:yellow:Up 18", "runup:green:Normal",
+        "ftRpm:grey:Not enough data", "sag:grey:Learning 3 of 5", "vfr24:green:Normal", "vfr9:green:Normal",
+        "rssi24:red:Down 12", "rssi9:yellow:No data"])
+    m.wm.append(wm_flight_line(last + 5, 452, v, flags="t2max:yellow+;spread:yellow+;rssi24:red-",
+                               limits="T", ft=6, status=status))
+    m.expect_extra = {"wm_rows_min": 40}
+    # Wingman 3.1.0 replays scripts/Wingman/replay.csv in the simulator only (wm_host loadReplay):
+    # live values for the Live screen, the left cylinder over the 375°F limit and the receiver under 7.2 V
+    head = "Date,Time,Throttle,ENGINE RPM(r/m),LEFT TEMP(°F),RIGHT TEMP(°F),RxBatt(V),VFR 2.4G(%),VFR 900M(%),RSSI 2.4G(dB),RSSI 900M(dB),SF"
+    rows = [head] + ["2026-12-20,16:00:%02d,300,%d,%d,%d,%.2f,%d,%d,%d,%d,0" % (
+        i % 60, 6650 + rng.randint(-40, 40), 388 + (i % 7), 298 + (i % 5), 7.05 - (i % 3) * 0.02,
+        95 + (i % 3), 96, -61 + (i % 4), -56 + (i % 3)) for i in range(900)]
+    write("report_worst", [m], extra_files={"replay/replay.csv": "\n".join(rows) + "\n"}, notes="drill 2 worst case: limit reached, red and yellow steps, Learning, "
+                                    "Not enough data, No data; lifetime 1180")
+
+
 def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -286,6 +314,7 @@ def main():
     ds_v1_and_fc2(rng)
     ds_wm_seasons(rng)
     ds_shaped_like_gihad(rng)
+    ds_report_worst(random.Random(20261222))
     names = sorted(os.listdir(OUT))
     print("generated %d datasets in %s: %s" % (len(names), os.path.relpath(OUT), ", ".join(names)))
 
