@@ -24,7 +24,7 @@ Spec 1.0 describes what Wingman 3.1.0 and Flight Count 4.0.0 do today. Anything 
 | Trim `diag.csv` (section 6) | yes | yes |
 | Write `M<n>_wm.csv`, `M<n>_t1..t5.csv`, `M<n>_tidx.csv`, `M<n>_eng.csv` | **never** | yes |
 | Read the Wingman files | may, never required | yes |
-| Delete or replace the folder or any file in it | **never** | **never** (except its own trace ring, section 7) |
+| Delete or replace the folder or any file in it | **never** | **never**, except its own trace ring and its history trim (section 7) |
 | List a data file in an install ZIP | **never** | **never** |
 
 ## 2. The folder
@@ -130,6 +130,11 @@ ts,model,code,detail,app
 | `M<n>_t1.csv` ... `_t5.csv` | ring of five flight traces: `#flight,<os.time>,<clock>,<sensor>=<name>;...` then 2 s samples; Wingman removes and rewrites the oldest slot |
 | `M<n>_tidx.csv` | `slot,start,counted` per trace marker |
 | `M<n>_setups.csv` (1.1) | plane setups, section 7a |
+
+**History trim (Wingman only).** When `M<n>_wm.csv` passes 600 lines, Wingman rewrites it
+to its last 300 lines through a temp file (3.1.0: 400/200; raised in Wingman 4.0 because of
+the `fsetup` lines). A cut can only drop a flight and keep its `fsetup` line (an orphan
+`fsetup` is ignored), never the reverse. Flight Count never relies on old rows of this file.
 
 They follow the model's key, so a rename keeps them and a clone starts without them.
 An erase in Flight Count writes `e` to `M<n>.csv` only; Wingman's history stays.
