@@ -9,7 +9,7 @@ scripts/FlightCount/Files/ for 1.x totals) plus expected.json, which says what
 3.1.0 must show for each model at the dataset's fixed "now". Same seed, same
 bytes: the generator is deterministic, so CI can diff a regenerated dataset.
 
-Formats (from Wingman/core.lua and wm_history.lua, 3.1.0):
+Formats (from qa/fixtures/Wingman-3.1.0/core.lua and wm_history.lua, 3.1.0):
   models.csv  "# Flight Counter 2 models: key,file,rxid,name,created,v1" then key,file,rxid,name,created,v1
   M<n>.csv    ts,date,kind,n,extra   kinds f (flight), u (undo), b (flights before), e (erase), id
   M<n>_wm.csv ts,flight,complete,dur,<10 metrics>,flags,limits,reason,ftSec,dropouts,status

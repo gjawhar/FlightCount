@@ -26,36 +26,22 @@ jobs:
           python-version: "3.12"
       - name: Set up the dev tools (build's one setup command; asserts Lua 5.4 like the radio)
         run: bash tools/setup_dev.sh
-      - name: Static check (build's lua_lint with the Ethos definitions)
-        run: python3 tools/lua_lint.py Wingman
       - name: Build tools' own tests
         run: python3 tools/tests/test_build.py
       - name: Template app assembles
         run: python3 tools/build.py template
       - name: Every string fits its width (copy), and copy's own planted over-width row fails
         run: python3 copy/tools/copy_width.py --file copy/width-checks.csv && python3 copy/tools/copy_width.py --selftest
-      - name: Counter harness (storage glitches, renames, clones, model switches)
-        run: python3 harness/run.py
-      - name: Whole-widget smoke run (budgets, registration loads nothing)
-        run: python3 harness/wm_smoke.py
-      - name: Assistant replay (synthetic flights)
-        run: python3 harness/wm_replay.py
-      - name: Render every screen (harness + design's extra shots)
-        run: python3 harness/render.py && python3 qa/render_extra.py
-      - name: Screens match the approved snapshots
-        run: python3 qa/snapshot_check.py
-      - name: Worst-case datasets load correctly in 3.1.0
+      - name: Upgrade test (data contract) - every worst-case dataset shows Wingman 3.1.0's counts
         run: python3 qa/datasets/gen.py && python3 qa/datasets/verify.py
-      - name: Release ZIP passes FrSky Suite's installer rules
-        run: |
-          mkdir -p ~/Downloads
-          python3 tools/make_zip.py HEAD "$(grep -o 'VERSION = "[^"]*"' Wingman/core.lua | cut -d'"' -f2)"
       - name: Flight Count builds (app.json, lint, Lua 5.4 load check, create budget, Suite ZIP)
         run: python3 tools/build.py flightcount --release flightcount-v$(python3 -c "import json;print(json.load(open('apps/flightcount/app.json'))['version'])")
       - name: Flight Count runs the 3.1.0 counter harness and the two-apps-on-one-card tests
         run: python3 harness/fc_run.py
       - name: Flight Count's instruction budgets on a 1,000-flight log
         run: python3 harness/fc_budget.py
+      - name: Log read per wakeup at 220 and 1,000 flights (rule 4e, report only until 4.0.1)
+        run: python3 qa/fc_4e_check.py
       - name: Flight Count's screens match the approved snapshots (byte for byte with 3.1.0's counter)
         run: python3 harness/fc_render.py && python3 qa/snapshot_check.py --set flightcount-4.0.0 --out harness/out-fc
       - name: Self-tests (every planted bug must turn its check red)
@@ -66,60 +52,8 @@ jobs:
         with:
           name: renders
           path: |
-            harness/out/
             harness/out-fc/
             dist/
-
-  simulator:
-    name: Ethos firmware simulator
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        radio: [X20RS, X20S]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Get FrSky ethos-tools
-        run: git clone --depth 1 https://github.com/FrSkyRC/ethos-tools.git ../ethos-tools && git -C ../ethos-tools log -1 --format='ethos-tools %h %cs'
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ethos-tools
-          key: ethos-sim-${{ matrix.radio }}-v1
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: OCR test dependencies (FrSky's test framework)
-        run: pip install -q -r ../ethos-tools/simulation/tests/requirements.txt pillow
-      - name: Boot the simulator, run the probe and the OCR test, take screenshots
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          TZ: UTC
-        run: |
-          python3 qa/datasets/gen.py
-          qa/sim/run_sim.sh ../ethos-tools ${{ matrix.radio }} Wingman qa/datasets/out/shaped_like_gihad
-      - name: Screenshots as notes, 1 (the cloud QA session can't download artifacts)
-        if: always() && matrix.radio == 'X20RS'
-        run: |
-          cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 10-report-home-full_screen.png 10-report-home-full_screen_borderless.png
-      - name: Screenshots as notes, 2
-        if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 13-live-full_screen.png 13-live-full_screen_borderless.png
-      - name: Screenshots as notes, 3
-        if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 11-report-row-detail.png ocr-05-assistant-on.png
-      - name: Screenshots as notes, 4
-        if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-06-report-home.png ocr-03-settings.png
-      - name: Keep screenshots and logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: simulator-${{ matrix.radio }}
-          path: qa-sim-out/
 
   simulator-flightcount:
     name: Flight Count on the Ethos firmware simulator

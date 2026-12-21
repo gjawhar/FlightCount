@@ -24,7 +24,7 @@ def sha(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--app", default="Wingman", help="folder holding core.lua (default Wingman)")
+    ap.add_argument("--app", default="qa/fixtures/Wingman-3.1.0", help="folder holding core.lua (default: the frozen Wingman 3.1.0)")
     ap.add_argument("--load-budget", type=int, default=0,
                     help="fail when loading one model costs more instructions (0 = report only; "
                          "3.1.0 loads the whole log in create, so it is measured, not enforced)")
