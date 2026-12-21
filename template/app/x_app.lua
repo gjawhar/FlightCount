@@ -1,7 +1,7 @@
 -- x_app.lua: the template app module (no app behaviour).
--- A new family app copies template/app/ to apps/<name>/, renames x_ to its own
+-- A new family app copies template/app/ to its repo's src/, renames x_ to its own
 -- prefix, lists its modules in app.json, and fills these hooks. In a real app the
--- shared shell (lib_shell) provides M.widget and calls the app's hooks; this stub
+-- app's shell (lib_shell) provides M.widget and calls the app's hooks; this stub
 -- provides M.widget itself so the template builds, loads and paints on its own.
 --
 -- Module standard (build/MODULE_STANDARD.md): the file returns ONE function that

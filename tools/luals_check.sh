@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # LuaLS check of a folder with the Ethos definitions (proposed rule 9c).
-#   bash tools/luals_check.sh dist/Wingman [Error|Warning]
+#   bash tools/luals_check.sh dist/<Folder> [Error|Warning]
 # Needs tools/setup_dev.sh first. Undefined globals and syntax errors fail it.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

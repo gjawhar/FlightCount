@@ -35,7 +35,7 @@ jobs:
       - name: Upgrade test (data contract) - every worst-case dataset shows Wingman 3.1.0's counts
         run: python3 qa/datasets/gen.py && python3 qa/datasets/verify.py
       - name: Flight Count builds (app.json, lint, Lua 5.4 load check, create budget, Suite ZIP)
-        run: python3 tools/build.py flightcount --release flightcount-v$(python3 -c "import json;print(json.load(open('apps/flightcount/app.json'))['version'])")
+        run: python3 tools/build.py flightcount --release flightcount-v$(python3 -c "import json;print(json.load(open('src/app.json'))['version'])")
       - name: Flight Count runs the 3.1.0 counter harness and the two-apps-on-one-card tests
         run: python3 harness/fc_run.py
       - name: Flight Count's instruction budgets on a 1,000-flight log
