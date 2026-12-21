@@ -53,7 +53,8 @@ or one refactor step per PR. A refactor PR changes no behaviour and says so.
 - [ ] Reads through lib_fileio only (chunked, short read ends, unreadable is an error).
 - [ ] Appends verified and queued; no rewrite except models.csv (re-read, temp-and-rename).
 - [ ] CSV columns appended, never reordered; free text cleaned of commas and newlines.
-- [ ] Any format change listed in DATA_FORMATS.md with an upgrade path and an upgrade test.
+- [ ] Any FlightCountData change is a new version of `FLIGHTCOUNTDATA_SPEC.md`, with an upgrade path, an upgrade test and the matching PR in the other repo.
+- [ ] `qa/contract/` passes, including the cross-app checks against the other app's pinned release.
 - [ ] Nothing writes into an install folder or deletes from the data folder.
 - [ ] Works when both apps are on one model (no double count, no lost model record).
 

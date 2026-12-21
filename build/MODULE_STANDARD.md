@@ -12,6 +12,11 @@ and `tools/lua_lint.py` enforce the parts marked **[checked]**; review covers th
 | UI (draw, chart, form helpers) | `shared/ui/` | `ui_` | every app |
 | App files | `apps/<app>/` | the app's own (`fc_`, `wm_`, ...) | that app only |
 
+Each repo holds one app, so "every app" above means this repo's app; the layers are a
+way to keep files small and testable, not code shared with the other repo. Flight Count
+keeps today's `shared/` and `apps/flightcount/` folders (renaming them is churn with no
+pilot benefit); a new repo may use the same layout or `lib/ counter/ ui/` at the top.
+
 - Radio folders are flat; every radio file name is unique across the app **[checked]**.
 - `main.lua` and `app.lua` are written by the build, never listed **[checked]**.
 - One job per module. Split when a file passes about 600 lines or holds two jobs a pilot
@@ -80,8 +85,8 @@ Pure modules take inputs as tables and act only through callbacks given to them
 - Read files only with `lib_fileio` (2 KB chunks, short read ends; unreadable = error).
 - Append rows through the write queue; verify growth; one retry pass a second.
 - CSV: append columns, never reorder; strip commas and newlines from free text.
-- Every file and format is listed in `build/DATA_FORMATS.md`; a change needs an upgrade
-  test (proposed rule 9e).
+- Every file and format in FlightCountData is in `FLIGHTCOUNTDATA_SPEC.md` (repo root);
+  a change is a new spec version in both repos, with an upgrade test (proposed rule 9e).
 
 ## 6. Errors and diag
 
