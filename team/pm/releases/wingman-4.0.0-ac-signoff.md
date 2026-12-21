@@ -23,3 +23,9 @@ Date 2026-12-21 21:30 UTC. QA passed gates 4-6. Checked against brief rev 102.
 2. The wheel needs the widget touched first, the same as 3.1.0.
 3. After a downgrade to 3.1.0, the report keeps about 50 past flights instead of 80. Copy should add one line to the release notes.
 4. 4.0.0 hasn't run on Ethos 1.6.6, Gihad's version, so the first field-test step is to open settings and check that the switches, limits and sensors match 3.1.0's.
+
+## Update 21:35 UTC: gap closed at 7dca23c
+- W-24.5 is met. The note is on the setup line, and the third line shows the count and dates (std_compare_self.png: "GP-76, 24x10, New carb" / "4 flights, Sep 10 to 26"). **PM: pass**, once QA's firmware re-shoot matches.
+- Two fixes to the release notes (apps/wingman/RELEASE_NOTES.md), for copy:
+  1. Change "so counts and setups stay in step when you move a model from one app to the other" to "counts". Flight Count ignores setups (W-20.9).
+  2. Add the downgrade line, for example: "If you go back to 3.1.0, its report keeps about 50 past flights instead of 80."
