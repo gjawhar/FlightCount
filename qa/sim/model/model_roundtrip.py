@@ -116,7 +116,8 @@ def edit(m):
     # one free mix per stick (analog 0-3 -> CH1-CH4), so the endpoints show in the outputs
     m["mixes"] = (m.get("mixes") or []) + [
         {"name": "QA ch%d" % (i + 1), "activeFlightModes": [0], "activeCondition": None, "key": "free",
-         "channels": [{"index": i + 1, "invert": False}], "input": sref("analog", i), "operation": 0, "actions": []}
+         "channels": [{"index": i + 1, "invert": False}], "input": sref("analog", i), "operation": 0,
+         "actions": [{"key": "weight", "activeCondition": None, "weight": {"defaultValue": 100, "rates": []}}]}
         for i in range(4)]
     if m.get("timers"):
         m["timers"][0].update({"name": "QA flight", "mode": 1, "startValue": 600, "alarmValue": 60})
@@ -198,9 +199,9 @@ if after is None or compare("applied", after):
 note("channel outputs (sticks: index 0-3)")
 got = {}
 for v in (0, 100, -100):
-    for i in range(4):
-        cmd("setAnalog", i, v)
-    time.sleep(1)
+    rs = [cmd("setAnalog", i, v) for i in range(4)]
+    time.sleep(1.5)
+    note("  setAnalog %+d: %s" % (v, json.dumps(rs[0])[:120]))
     got[v] = outputs("sticks %+d" % v)
 def ch(v, n):
     try:
