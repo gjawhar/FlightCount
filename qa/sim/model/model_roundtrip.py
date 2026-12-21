@@ -228,6 +228,8 @@ for l in (lg.get("lines") or lg.get("log") or []):
     if "QA " in l or "rror" in l:
         note("  log:", l[:250])
 got_lua = outputs("after Lua +100")
+s.shot("m-03-sticks-up")
+note("base mixes:", json.dumps(base.get("mixes"))[:300], "| preflightChecks:", json.dumps(base.get("preflightChecks"))[:300])
 for i in range(4):
     cmd("setAnalog", i, 0)
 note("trims:", json.dumps(cmd("getTrims"))[:200])
