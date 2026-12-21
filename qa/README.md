@@ -109,10 +109,13 @@ What one simulator run does (Ethos 26.2.1, X20RS and X20S):
    not open it (long ENTER is the Home menu). Turning the assistant on rebuilds the form and the page jumps to
    the top, so the test finds the row again before it reads the switch; it never touches blind.
 4. **QA fixture pass** (a QA-only copy, never shipped, its diff printed in the notes): assistant on by default,
-   stored copy ignored, sensors marked set, live switch on. This is how the simulator, which has no telemetry,
-   draws the Report's rows, the row detail and the Live screen. The real switch path is step 3.
-5. The job is red when the OCR test fails, the log has a Lua error, the Report shot is missing or the core
-   doesn't bind.
+   stored copy ignored, sensors marked set, live switch on. Data: `qa/datasets/out/report_worst` (drill 2's
+   worst case: limit reached, red and yellow steps, Learning, Not enough data, No data, lifetime 1180). Live
+   values come from 3.1.0's own simulator replay (`scripts/Wingman/replay.csv`, read only in the simulator).
+   No key press after the widget is placed: Enter, Return or a touch dismisses the Live screen. The real switch
+   path is step 3.
+5. The job is red when the OCR test fails, the log has a Lua error (attempt to, traceback, file:line), the Report
+   or Live shot is missing or the core doesn't bind. The firmware's own file log lines are noted, not failed.
 
 ## Known gaps (tracked)
 
