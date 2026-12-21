@@ -63,5 +63,6 @@ Every 3.1.0 screen is redrawn from this system at **784x294** (standard layout) 
 ## Where things live
 
 - This design system (the source of truth for tokens, components and mockups).
-- `/mnt/project-files/team/design/`: the playbook, mockup template page, the 3.1.0 reference renders and the renderer source.
+- `/mnt/project-files/team/design/`: the mockup template page, the renderer source, the gate-1 drill evidence.
+- **3.1.0 reference renders: one copy, QA's** `qa/snapshots/wingman-3.1.0/` (checked by CI's snapshot step). The renders shown in this system's previews are uploads of those same files (byte-identical); the extra shots design needed (784x294 and 800x480 counter page, live screen, detail pages) are being added to QA's set so CI checks them too. Design keeps no second copy.
 - The repo branch `prep/design`, folder `design/` (never main).

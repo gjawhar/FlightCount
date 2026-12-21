@@ -29,7 +29,8 @@ Which layout a widget draws is chosen by its slot size alone, never by radio nam
 | Radio / Ethos | Font heights | Status |
 | --- | --- | --- |
 | X20RS, Ethos 1.6.7 | XS 15, S 18, STD 25, L 27, XL 37, XXL 49 | measured (FCFonts probe) |
-| X20 Pro, Ethos 26.x | assumed the same | to measure (simulator screenshots, `lcd.getTextSize`) |
+| X20RS, Ethos 26.2.1 | STD 26 (QA, simulator); others not yet read | full set requested from QA |
+| X20 Pro, Ethos 26.x | assumed as 26.2.1 X20RS | to measure (simulator, `lcd.getTextSize`) |
 | X14 | taller than the simulator's (BEST_PRACTICES) | to measure |
 | X18 | not measured | to measure |
 
