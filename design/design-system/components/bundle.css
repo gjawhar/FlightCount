@@ -1,0 +1,13 @@
+/* Ethos family design system: preview layout only (the radio never sees CSS). */
+.eds-page, .eds-demo { font-family: Roboto, Helvetica, Arial, sans-serif; color: var(--text, #f2f4f8); }
+.eds-demo { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.eds-compare { margin: 0 0 26px; }
+.eds-title { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.eds-row { display: flex; gap: 28px; align-items: flex-start; }
+.eds-cell { margin: 0; }
+.eds-cell figcaption { font-size: 13px; color: var(--sub, #8f98a8); margin: 0 0 6px; }
+.eds-cell canvas, .eds-ref { outline: 6px solid var(--screen, #2c2c2c); }
+.eds-ref img { display: block; }
+.eds-none { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 24px; box-sizing: border-box;
+  text-align: center; font-size: 14px; color: var(--sub, #8f98a8); background: var(--bg, #1b1f26); }
+.eds-note { font-size: 13px; color: var(--sub, #8f98a8); margin: 8px 0 0; max-width: 1500px; }

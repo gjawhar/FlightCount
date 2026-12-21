@@ -1,0 +1,9 @@
+<!-- @dsCard group="Components" height=120 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Last 11 flights, this one flagged yellow",170,60,function(d){var x=F.detailT2;C.trend(d,0,2,56,x.trend,x.range,x.colour)});
+add("Flagged and not adopted = hollow",170,60,function(d){var t=F.detailT2.trend.map(function(v,i){return {value:v.value,flagged:i===6||i===7}});C.trend(d,0,2,56,t,F.detailT2.range,"red")});
+})();
+</script>

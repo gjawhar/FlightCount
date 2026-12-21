@@ -1,0 +1,10 @@
+<!-- @dsCard group="Components" height=360 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Full page chart",450,250,function(d){C.chart(d,0,0,450,250,F.idle,{title:true,values:true,letters:true,range:true,avg:true})});
+add("Logging started this month",450,250,function(d){C.chart(d,0,0,450,250,F.day1,{title:true,values:true,letters:true,range:true,avg:true,earlier:"150 earlier",started:"logging started 9/26/26"})});
+add("Half-page strip",368,30,function(d){C.chart(d,0,2,368,26,F.idle,{})});
+})();
+</script>

@@ -1,0 +1,11 @@
+<!-- @dsCard group="Screens: Flight Count" height=1840 width=1680 page subtitle="Counter page at 784x294, every state: the 3.1.0 render beside the redraw" -->
+<div id="root" class="eds-page"></div>
+<script>
+(function(){var E=window.EthosDS,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+E.compare(r,"Counter page, idle",784,294,{"dark": "/_blob/b15789b6cccfe4d6fe367f3b38906259", "light": "/_blob/6b72a62498fba36eacdb5593ffd4463b"},function(d,w,h){S.counter(d,w,h,F.idle)},null);
+E.compare(r,"Counting (5 s delay, 3 s left)",784,294,{"dark": "/_blob/b992233a0ea1d735aa782bf0f7b0a4b9"},function(d,w,h){S.counter(d,w,h,F.counting)},null);
+E.compare(r,"Flight just logged",784,294,{"dark": "/_blob/f10d82d00b3bee61f6ec2cfd7b27dd40"},function(d,w,h){S.counter(d,w,h,F.just)},null);
+E.compare(r,"Flight log unreadable: dashes, never zeros",784,294,{"dark": "/_blob/29485412828ad5da3c715261733197ff"},function(d,w,h){S.counter(d,w,h,F.error)},null);
+E.compare(r,"Install day, 150 earlier flights",784,294,{"dark": "/_blob/cc8934484580b71357230b43c6f629d1"},function(d,w,h){S.counter(d,w,h,F.day1)},null);
+})();
+</script>

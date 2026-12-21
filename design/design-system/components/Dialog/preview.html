@@ -1,0 +1,8 @@
+<!-- @dsCard group="Components" height=330 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Post-flight pop-up (Ethos dialog, 540 px wide)",600,300,function(d,w,h){S.popup(d,w,h,F.popup)});
+})();
+</script>

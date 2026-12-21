@@ -1,0 +1,13 @@
+<!-- @dsCard group="Screens: Flight Count" height=1421 width=1680 page subtitle="Smaller slots: full width half height, half page, small, tiny" -->
+<div id="root" class="eds-page"></div>
+<script>
+(function(){var E=window.EthosDS,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+E.compare(r,"Full width, half height",784,152,{"dark": "/_blob/7eaf9eaa8a458d0bd187908fe7310a1f"},function(d,w,h){S.counter(d,w,h,F.idle)},null);
+E.compare(r,"Half page, idle (12-month strip)",388,152,{"dark": "/_blob/e70dfd6a7002715df0ba5da42f0a05b0"},function(d,w,h){S.counter(d,w,h,F.idle)},null);
+E.compare(r,"Half page, counting",388,152,{"dark": "/_blob/95c41f808718cd8d816c74b18602bd52"},function(d,w,h){S.counter(d,w,h,F.counting)},null);
+E.compare(r,"Half page, no trigger switch",388,152,{"dark": "/_blob/2990f93dd30a006f12b3c7b19a1707e5"},function(d,w,h){S.counter(d,w,h,F.noswitch)},null);
+E.compare(r,"Half page, log unreadable",388,152,{"dark": "/_blob/32c5c7cd94e9ef765b27e27fdc23e6b2"},function(d,w,h){S.counter(d,w,h,F.error)},null);
+E.compare(r,"Small (estimated slot)",256,95,{"dark": "/_blob/ff3f0ccf453c7eb589d01eda8643dce6"},function(d,w,h){S.counter(d,w,h,F.idle)},"Small and tiny sizes are estimates; not yet measured on a radio.");
+E.compare(r,"Tiny (estimated slot)",190,56,{"dark": "/_blob/04109d322c1c46caacea60662bc76bda"},function(d,w,h){S.counter(d,w,h,F.idle)},null);
+})();
+</script>

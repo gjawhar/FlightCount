@@ -1,0 +1,9 @@
+<!-- @dsCard group="Components" height=300 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+var rows=[F.idle.status,F.counting.status,F.just.status,F.counted.status,F.noswitch.status,F.error.status,F.note.status];
+add("The counter's status line, every kind (290 px wide, FONT_S)",300,rows.length*34+6,function(d){rows.forEach(function(st,i){C.statusLine(d,4,10+i*34,290,"s",st)})});
+})();
+</script>
