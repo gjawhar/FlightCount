@@ -1014,6 +1014,12 @@ end
 -- switch, no timestamp) is ignored. Kept in memory per model file name.
 S.cfgByModel = {}
 
+-- A trigger is an Ethos source (userdata; a table in the harness). Ethos 26.2.1's
+-- storage.read gives back a boolean for a switch slot saved empty: anything that is not
+-- a source means "no switch", never a value whose :state() would fault every wakeup.
+local function isSource(v) return type(v) == "userdata" or type(v) == "table" end
+core.isSource = isSource
+
 local function defaultCfg()
   return { switch = nil, delay = 0, onePerCycle = true, border = false, at = nil, adoptedAt = nil }
 end
@@ -1031,13 +1037,14 @@ end
 -- stored = one widget's saved values (read() callback: that widget belongs to
 -- the model being loaded, so the live model file name is the key).
 function core.adoptCfg(stored)
-  if stored.switch == nil and stored.at == nil then return false end
+  local sw = isSource(stored.switch) and stored.switch or nil
+  if sw == nil and stored.at == nil then return false end
   local k = modelPath() or "?"
   local cur = S.cfgByModel[k]
   local at = tonumber(stored.at) or 0
   if cur and cur.adoptedAt ~= nil and at <= cur.adoptedAt then return false end
   S.cfgByModel[k] = {
-    switch = stored.switch,
+    switch = sw,
     delay = tonumber(stored.delay) or 0,
     onePerCycle = stored.onePerCycle ~= false,
     border = stored.border == true,
@@ -1098,8 +1105,9 @@ end
 function core.poll(now)
   now = now or os.time()
   local cfg, c = core.cfg(), S.counter
-  if not cfg.switch then c.state = "noswitch" return c end
-  local ok, active = pcall(cfg.switch.state, cfg.switch)
+  if not isSource(cfg.switch) then c.state = "noswitch" return c end
+  local sw = cfg.switch
+  local ok, active = pcall(function() return sw:state() end)   -- the index too inside the pcall
   active = ok and active == true
   if c.dueAt then
     -- a flight that came due while the log was being read: counted once it is read,

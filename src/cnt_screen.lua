@@ -35,7 +35,7 @@ end
 screen.lastFlightText = lastFlightText
 
 local function switchName(cfg)
-  if not cfg.switch then return nil end
+  if not (core.isSource and core.isSource(cfg.switch)) then return nil end
   local ok, n = pcall(function() return cfg.switch:name() end)
   if ok and type(n) == "string" and n ~= "" then return n end
   return "switch"
