@@ -24,6 +24,7 @@ Score = (Reach + Fit + Distinctiveness + Confidence) / Effort, each 1-5. Re-scor
 | Item | Pilot problem | Evidence | R | F | D | C | E | Score |
 |---|---|---|---|---|---|---|---|---|
 | Separate voltage-monitor widget (to discuss) | Not yet described | Gihad 2026-12-21 | - | - | - | - | - | - |
+| Detail page and live screen use the full height at 800x480 (design F2) | Bottom 186 px empty on full-screen layout | Design finding 2026-12-21 | 1 | 4 | 2 | 3 | 2 | 5.0 |
 | The new feature idea Gihad mentioned | Not yet described | Gihad 2026-12-20 | - | - | - | - | - | - |
 
 ## On hold (Gihad decides when)
