@@ -208,10 +208,13 @@ PY
   done
   rm -f "$ST/scripts/Wingman/replay.csv"
   $RUN getLog --port $PORT > "$OUT/log-fx.json" 2>&1
-  grep -qiE '(error|attempt to)' "$OUT/log-fx.json" && FAILS="$FAILS lua-error-in-log"
+  # a Lua error, not the firmware's own file log (f_unlink of a missing trace slot is normal)
+  LUAERR='(attempt to|stack traceback|\.lua:[0-9]+:|Wingman failed to load|settings error)'
+  grep -qE "$LUAERR" "$OUT/log-fx.json" && FAILS="$FAILS lua-error-in-log"
   [ -s "$OUT/10-report-home-full_screen_borderless.png" ] || FAILS="$FAILS no-report-shot"
   [ -s "$OUT/13-live-full_screen_borderless.png" ] || FAILS="$FAILS no-live-shot"
-  note "fixture log errors: $(grep -oiE '[^"]{0,120}(error|attempt to)[^"]{0,160}' "$OUT/log-fx.json" | head -5 | tr '\n' ' ' | head -c 900)"
+  note "fixture log, Lua errors: $(grep -oE "[^\"]{0,120}$LUAERR[^\"]{0,160}" "$OUT/log-fx.json" | head -5 | tr '\n' ' ' | head -c 900)"
+  note "fixture log, other errors: $(grep -oiE '[^"]{0,100}error[^"]{0,100}' "$OUT/log-fx.json" | head -3 | tr '\n' ' ' | head -c 500)"
   cp "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua"
 fi
 
