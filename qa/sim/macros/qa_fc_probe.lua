@@ -1,4 +1,4 @@
--- QA macro for Flight Count 4.0.0 on the FrSky WASM simulator (real Ethos firmware).
+-- QA macro for Flight Count (4.0.0 on) on the FrSky WASM simulator (real Ethos firmware).
 -- Loads the INSTALLED scripts/FlightCount4 modules the way its main.lua does (app.lua,
 -- then each core module given the app table), binds the loaded model, counts one flight
 -- through the real counting rule with a stand-in switch, and reads the result back from
@@ -23,9 +23,11 @@ local SW = { on = false }
 local function lifetime() local v = core.view(os.time()) return v.lifetime end
 try("core", function()
   core.init()
-  for _ = 1, 3 do core.service() end
-  return string.format("key=%s ready=%s lifetime=%s error=%s dir=%s", tostring(core.S.key),
-    tostring(core.ready()), tostring(lifetime()), tostring(core.error()), tostring(core.S.dir))
+  -- 4.0.1 reads the log one 2 KB step per service call (one per wakeup on the radio)
+  local steps = 0
+  repeat core.service(); steps = steps + 1 until (core.ready() and not core.S.job) or steps >= 400
+  return string.format("key=%s ready=%s lifetime=%s error=%s dir=%s steps=%d", tostring(core.S.key),
+    tostring(core.ready()), tostring(lifetime()), tostring(core.error()), tostring(core.S.dir), steps)
 end)
 try("count", function()
   local before = lifetime()
@@ -49,6 +51,6 @@ try("diag", function()
   local s = f:read(8192) or ""
   f:close()
   local n = 0
-  for _ in s:gmatch(",Flight Count 4%.0%.0") do n = n + 1 end
-  return "rows naming Flight Count 4.0.0: " .. n
+  for _ in s:gmatch(",Flight Count %d+%.%d+%.%d+") do n = n + 1 end
+  return "rows naming Flight Count <version>: " .. n
 end)
