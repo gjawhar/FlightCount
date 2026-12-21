@@ -10,7 +10,8 @@
  "libraries": [],
  "sections": {},
  "groups": [
-  "Reference-3.1.0"
+  "Reference-3.1.0",
+  "Gate1-drill"
  ],
  "assetGroups": {
   "Reference-3.1.0": {
@@ -265,6 +266,42 @@
      "type": "image/svg+xml"
     }
    }
+  },
+  "Gate1-drill": {
+   "name": "Gate1-drill",
+   "tile": "l",
+   "order": [
+    "drill_std_dark.png",
+    "drill_std_light.png",
+    "drill_fs_dark.png",
+    "drill_fs_light.png"
+   ],
+   "files": {
+    "drill_std_dark.png": {
+     "name": "drill_std_dark.png",
+     "blob": "6f1e38e89ec04fa15a1101adf1f63423",
+     "size": 74222,
+     "type": "image/png"
+    },
+    "drill_std_light.png": {
+     "name": "drill_std_light.png",
+     "blob": "96d9424b1734bdfa56fb748bb8e1a365",
+     "size": 74959,
+     "type": "image/png"
+    },
+    "drill_fs_dark.png": {
+     "name": "drill_fs_dark.png",
+     "blob": "b3098306752ccd39fcd8ac8eae7d6c54",
+     "size": 77397,
+     "type": "image/png"
+    },
+    "drill_fs_light.png": {
+     "name": "drill_fs_light.png",
+     "blob": "cbb3e6012ea85b5a34744634ac46e631",
+     "size": 78109,
+     "type": "image/png"
+    }
+   }
   }
  },
  "blobs": {},
@@ -274,8 +311,8 @@
  },
  "lastChange": {
   "by": "Gihad Jawhar",
-  "at": "2026-12-21T05:30:00Z",
+  "at": "2026-12-21T05:45:00Z",
   "via": "Claude Code (design thread)",
-  "note": "Design system v1 extracted from Wingman 3.1.0; screens redrawn at 784x294 and 800x480; playbook and findings"
+  "note": "Gate-1 drill on the counter page; findings moved to PM's decision queue; one copy of 3.1.0 renders (QA's)"
  }
 }

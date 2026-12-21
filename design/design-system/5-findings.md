@@ -1,17 +1,17 @@
 # Findings for Gihad
 
-Things design noticed while redrawing 3.1.0. These are findings, not changes: nothing here is in the design system or the redraws. Each needs a decision from Gihad, or a proposal from product management or copywriting, before anything moves.
+Design's findings from redrawing 3.1.0. They are findings, not changes, and nothing here is in the design system or the redraws. **Their status lives in product management's decision queue** (sent 2026-12-21, each tagged with what it blocks); this page only keeps the ids so the rest of the system can point at them.
 
-| # | Finding | Who it goes to | Suggested next step |
-| --- | --- | --- | --- |
-| F1 | Handoff screenshots 1, 2, 3 and 5 are older than the final 3.1.0: they show "Today 10:12 AM / Flew 7:32" and a count tile with "Sep 12  2026 137". The real 3.1.0 code shows "Landed 10:12 AM / 7 min 32 s" and "Flight count >". The redraws follow the code. | All roles | Use the 3.1.0 code renders in this system as the reference, not the handoff PNGs. |
-| F2 | The detail page and the live screen keep their 784x294 layout at 800x480, so on the full-screen layout (yours) the bottom 186 px stays empty. | Product management | A possible Change proposal: use the full height at 800x480. |
-| F3 | The detail page's reading line is cut: "First flight outside the usua.." (280 px in FONT_S, harness widths). | Copywriting, QA | Check on the radio with the simulator; if it cuts there too, shorten or widen. |
-| F4 | The pop-up's change line in the code reads "297°, usual 268 to 276, up 21"; the design doc and handoff say "318°, usual 285°, up 33°". | Copywriting | Confirm the code's wording as approved (brief rule: the code wins). |
-| F5 | The report table shows "Learning 3/5" (the code shortens it everywhere in the table), while the approved word is "Learning 3 of 5". | Copywriting | Confirm "Learning 3/5" as the table form. |
-| F6 | At 784x294 the report uses short names ("Cyl 1 max temp") under the harness's width estimates; real font widths may allow the full names. | QA | Simulator screenshot at 784x294 settles which shows on the radio. |
-| F7 | The last-flight panel on the counter page can no longer appear in 3.1.0 (home shows the report instead). | Build | Leave it out of the rewrite; no visible change. |
-| F8 | Light theme contrast is weak for small text: yellow text 2.9:1 and green 3.5:1 on white (countdown text, warning lines, the "Flight N logged" pill); grey on tiles 4.1:1. Dark theme passes. | Gihad | Look at the light theme in sun at the field; a darker light-theme yellow and green would be a proposal. |
-| F9 | Brief v2 makes Plane health full page. In 3.1.0 a Wingman widget in a smaller slot shows the counter with the result word. | Product management | Say whether Plane health keeps the small-slot counter. |
-| F10 | Font sizes are measured only on the X20RS with Ethos 1.6.7. Ethos 26 on the X20 Pro, the X14 and the X18 are not measured; small and tiny slot sizes are estimates. | QA | Measure with the simulator; update the slot-size matrix. |
-| F11 | The pop-up redraw is an approximation: Ethos draws the dialog. | QA | Capture the real dialog from the simulator for the reference set. |
+| # | Finding (one line) | Blocks |
+| --- | --- | --- |
+| F1 | Handoff PNGs 1, 2, 3, 5 predate final 3.1.0 wording; the code renders are the reference | Nothing (reference choice made) |
+| F2 | Detail and live keep 784x294 layout at 800x480, bottom 186 px empty | Detail/live mockups if PM proposes a change |
+| F3 | Detail reading line cut at 280 px ("usua..") | Copy sign-off of W-14 strings |
+| F4 | Pop-up change line: code "297°, usual 268 to 276, up 21" vs docs "318°, usual 285°, up 33°" | Copy sign-off of W-15 |
+| F5 | Report table shows "Learning 3/5" vs approved "Learning 3 of 5" | Copy sign-off of W-09, W-12 |
+| F6 | Short vs full metric names at 784x294 depend on real font widths | Snapshot sign-off of W-11 (needs simulator) |
+| F7 | Last-flight panel on the counter page is dead code in 3.1.0 | Build (drop it) |
+| F8 | Light theme: yellow text 2.9:1, green 3.5:1 on white | Nothing now; a possible proposal after a field look |
+| F9 | Plane health full page (brief v2) vs today's small-slot counter with result word | Plane health slot list (S-08, W-11) |
+| F10 | Fonts measured only on X20RS 1.6.7 (QA: FONT_STD is 26 px on 26.2.1); slot sizes partly estimates | Slot-size matrix; render-snapshot tolerances |
+| F11 | Pop-up redraw approximates Ethos's dialog | Pop-up snapshot reference (QA to capture) |
