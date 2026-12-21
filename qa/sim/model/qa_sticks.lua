@@ -1,4 +1,5 @@
--- QA: what the firmware sees for the sticks and the first channels, moved from inside Lua too
+-- QA: the sticks and first channels as the firmware sees them, sticks moved from Lua.
+-- Leaves all four sticks at +100 so the host can read the channel outputs next.
 local function v(cat, m)
   local ok, s = pcall(system.getSource, { category = cat, member = m })
   if not ok or not s then return "nil" end
@@ -6,11 +7,11 @@ local function v(cat, m)
   return ok2 and tostring(x) or "err"
 end
 local function dump(tag)
-  print(string.format("QA %s analog0=%s analog1=%s analog2=%s ch1=%s ch2=%s ch3=%s", tag, v(CATEGORY_ANALOG, 0),
-    v(CATEGORY_ANALOG, 1), v(CATEGORY_ANALOG, 2), v(CATEGORY_CHANNEL, 0), v(CATEGORY_CHANNEL, 1), v(CATEGORY_CHANNEL, 2)))
+  print(string.format("QA %s analog0=%s analog1=%s analog2=%s analog3=%s ch1=%s ch2=%s ch3=%s ch4=%s", tag,
+    v(CATEGORY_ANALOG, 0), v(CATEGORY_ANALOG, 1), v(CATEGORY_ANALOG, 2), v(CATEGORY_ANALOG, 3),
+    v(CATEGORY_CHANNEL, 0), v(CATEGORY_CHANNEL, 1), v(CATEGORY_CHANNEL, 2), v(CATEGORY_CHANNEL, 3)))
 end
 dump("centred")
-print("QA setAnalog", pcall(simulator.setAnalog, 0, 100), pcall(simulator.setAnalog, 2, 100))
-pcall(simulator.sleep, 1000)
-dump("after Lua setAnalog +100")
-pcall(simulator.setAnalog, 0, 0); pcall(simulator.setAnalog, 2, 0)
+for i = 0, 3 do simulator.setAnalog(i, 100) end
+simulator.sleep(1)          -- seconds
+dump("sticks +100")

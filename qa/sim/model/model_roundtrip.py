@@ -227,7 +227,9 @@ for l in (lg.get("lines") or lg.get("log") or []):
     l = l if isinstance(l, str) else json.dumps(l)
     if "QA " in l or "rror" in l:
         note("  log:", l[:250])
-outputs("after Lua move")
+got_lua = outputs("after Lua +100")
+for i in range(4):
+    cmd("setAnalog", i, 0)
 note("trims:", json.dumps(cmd("getTrims"))[:200])
 models = cmd("listFiles", "/models")
 note("models folder:", json.dumps(models)[:300])
