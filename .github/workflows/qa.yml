@@ -76,6 +76,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: qa/sim/run_sim.sh ../ethos-tools ${{ matrix.radio }} Wingman
+      - name: Screenshots as notes (for the QA session, which can't download artifacts)
+        if: always() && matrix.radio == 'X20RS'
+        run: |
+          pip install pillow > /dev/null
+          python3 qa/sim/shots_to_notes.py qa-sim-out/X20RS/03-wingman-full_screen_borderless.png
+      - name: Screenshot 2 as notes
+        if: always() && matrix.radio == 'X20RS'
+        run: python3 qa/sim/shots_to_notes.py qa-sim-out/X20RS/04-wingman-full_screen.png
+      - name: Screenshot 3 as notes
+        if: always() && matrix.radio == 'X20RS'
+        run: python3 qa/sim/shots_to_notes.py qa-sim-out/X20RS/05-wingman-2x1.png
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4

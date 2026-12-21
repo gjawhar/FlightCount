@@ -59,6 +59,45 @@ $RUN listFiles /scripts/FlightCountData --port $PORT > "$OUT/datafiles.json" 2>&
 note "data folder: $(tr -d '\n' < "$OUT/datafiles.json" | head -c 300)"
 $RUN getModelJson "$OUT/model.json" --port $PORT > /dev/null 2>&1
 $RUN screenshot "$OUT/02-after-probe.png" --port $PORT > /dev/null 2>&1
+
+step "place the widget on a screen of each layout (through the model JSON)"
+n=3
+for LAYOUT in full_screen_borderless full_screen 2x1; do
+  python3 - "$OUT/model.json" "$OUT/model-$LAYOUT.json" "$LAYOUT" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1]))
+m = m.get("model", m) if isinstance(m, dict) else m
+lay = sys.argv[3]
+slots = 2 if lay == "2x1" else 1
+m["name"] = "QA PLANE"
+m["screens"] = [{"key": lay, "widgets": [{"key": "flcnt20"} for _ in range(slots)]}]
+json.dump(m, open(sys.argv[2], "w"))
+PY
+  $RUN applyModelJson "$OUT/model-$LAYOUT.json" --port $PORT > "$OUT/apply-$LAYOUT.json" 2>&1
+  note "apply $LAYOUT: $(tr -d '\n' < "$OUT/apply-$LAYOUT.json" | head -c 200)"
+  $RUN wait 6000 --port $PORT > /dev/null 2>&1
+  $RUN resetBacklightTimer --port $PORT > /dev/null 2>&1
+  $RUN screenshot "$OUT/0$n-wingman-$LAYOUT.png" --port $PORT > /dev/null 2>&1
+  n=$((n+1))
+done
+
+step "probe again with the widget placed"
+$RUN startMacro /macros/qa_probe.lua 120000 --port $PORT > "$OUT/macro2.json" 2>&1
+$RUN getLog --port $PORT > "$OUT/log2.json" 2>&1
+python3 - "$OUT/log2.json" "$OUT/summary.txt" <<'PY'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1])); lines = d.get("lines") or d.get("log") or []
+except Exception as e:
+    lines = ["could not parse getLog: %s" % e]
+qa = [l if isinstance(l, str) else json.dumps(l) for l in lines]
+qa = [l for l in qa if "QA core" in l or "QA model" in l or "QA datafiles" in l or "rror" in l or "Wingman" in l]
+with open(sys.argv[2], "a") as f:
+    for l in qa[:12]:
+        print("::notice title=probe 2::" + l[:300]); f.write(l + "\n")
+PY
+$RUN readFile /scripts/FlightCountData/diag.csv --port $PORT > "$OUT/diag.json" 2>&1
+note "diag.csv: $(tr -d '\n' < "$OUT/diag.json" | head -c 600)"
 $RUN quit --port $PORT > /dev/null 2>&1
 wait $SIM 2>/dev/null
 ls -la "$OUT"

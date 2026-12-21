@@ -1,0 +1,25 @@
+"""Puts small copies of the simulator screenshots into the job's annotations.
+
+The QA cloud session can read check-run annotations but not artifact downloads,
+so each screenshot is shrunk, base64-encoded and split across notices titled
+"shot <name> <i>/<n>". qa/sim/notes_to_shots.py puts them back together.
+    python3 qa/sim/shots_to_notes.py qa-sim-out/X20RS/04-wingman-full_screen.png ...
+"""
+import base64, io, os, sys
+
+from PIL import Image
+
+CHUNK = 7000
+for path in sys.argv[1:]:
+    if not os.path.exists(path):
+        print("::notice title=shot missing::" + path)
+        continue
+    im = Image.open(path).convert("RGB")
+    im = im.resize((im.width // 2, im.height // 2))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=70)
+    data = base64.b64encode(buf.getvalue()).decode()
+    parts = [data[i:i + CHUNK] for i in range(0, len(data), CHUNK)]
+    name = os.path.basename(path).rsplit(".", 1)[0]
+    for i, p in enumerate(parts, 1):
+        print("::notice title=shot %s %d/%d::%s" % (name, i, len(parts), p))
