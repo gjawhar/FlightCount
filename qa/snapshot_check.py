@@ -20,9 +20,9 @@ def main():
     ap.add_argument("--update", action="store_true")
     a = ap.parse_args()
     ref = os.path.join(ROOT, "qa", "snapshots", a.set)
-    got = sorted(f for f in os.listdir(OUT) if f.endswith(".svg"))
+    got = sorted(f for f in os.listdir(OUT) if f.endswith(".svg")) if os.path.isdir(OUT) else []
     if not got:
-        print("no renders in harness/out: run python3 harness/render.py first")
+        print("no renders in harness/out: run python3 harness/render.py && python3 qa/render_extra.py first")
         sys.exit(1)
     if a.update:
         if os.path.isdir(ref):

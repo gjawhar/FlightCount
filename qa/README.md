@@ -36,6 +36,13 @@ tests the whole team's work together. Merged 2026-12-21: PM (4d4fc6), design (76
 the only conflict was .gitignore. Roles keep working on their own branches; QA merges again after each push and tells the
 owning role about any conflict. Nothing goes to main.
 
+## Reading simulator runs from the cloud
+
+Cloud sessions can't download Actions artifacts (the proxy blocks the storage host), so the simulator job also writes its
+summary and small copies of its screenshots into the job's annotations. `python3 qa/sim/notes_to_shots.py <commit sha>`
+prints the summary and rebuilds the screenshots into qa-sim-shots/. Gihad and anyone in a browser can use the run's
+artifacts directly.
+
 ## Signing off a PR
 
 1. Read the PR's links: use cases approved by Gihad, mockup approved by Gihad, words signed off by copywriting.

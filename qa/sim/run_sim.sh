@@ -11,6 +11,8 @@ OUT="qa-sim-out/$RADIO"; ST="qa-sim-radio/$RADIO"
 rm -rf "$OUT" "$ST"; mkdir -p "$OUT" "$ST/scripts" "$ST/macros"
 cp -r "$APP" "$ST/scripts/"
 cp qa/sim/macros/*.lua "$ST/macros/"
+mkdir -p "$ST/documents"
+[ -f copy/tools/firmware_checks.lua ] && cp copy/tools/firmware_checks.lua "$ST/macros/"
 PORT=8765
 step() { echo "== $*"; }
 note() { echo "$*"; echo "$*" >> "$OUT/summary.txt"; }
@@ -108,6 +110,11 @@ except Exception as e:
     t = "model-after.json: %s" % e
 open(sys.argv[2], "a").write(t + "\n"); print(t)
 PY
+
+step "measure fonts and copy's widths on real firmware"
+$RUN startMacro /macros/qa_measure.lua 120000 --port $PORT > "$OUT/measure.json" 2>&1
+cp "$ST/documents/qa_measure.csv" "$OUT/" 2>/dev/null && note "measure: $(tr '\n' ';' < "$OUT/qa_measure.csv")" || note "measure: no csv ($(head -c 200 "$OUT/measure.json"))"
+cp "$ST/documents/qa_firmware_shot.png" "$OUT/09-firmware-shot.png" 2>/dev/null || note "no firmware-side screenshot"
 
 step "probe again with the widget placed"
 $RUN startMacro /macros/qa_probe.lua 120000 --port $PORT > "$OUT/macro2.json" 2>&1

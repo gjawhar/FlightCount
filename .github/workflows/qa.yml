@@ -32,8 +32,8 @@ jobs:
         run: python3 tools/tests/test_build.py
       - name: Template app assembles
         run: python3 tools/build.py template
-      - name: Every string fits its width (copy)
-        run: python3 copy/tools/copy_width.py --file copy/width-checks.csv
+      - name: Every string fits its width (copy), and copy's own planted over-width row fails
+        run: python3 copy/tools/copy_width.py --file copy/width-checks.csv && python3 copy/tools/copy_width.py --selftest
       - name: Counter harness (storage glitches, renames, clones, model switches)
         run: python3 harness/run.py
       - name: Whole-widget smoke run (budgets, registration loads nothing)
@@ -87,7 +87,7 @@ jobs:
         if: always() && matrix.radio == 'X20RS'
         run: |
           pip install pillow > /dev/null
-          python3 qa/sim/shots_to_notes.py $(ls qa-sim-out/X20RS/*.png | sort | head -9 | grep -v 01-start)
+          python3 qa/sim/shots_to_notes.py $(ls qa-sim-out/X20RS/*.png | sort | grep -v 01-start | grep -v 02-after | tail -9)
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
