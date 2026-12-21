@@ -2,7 +2,7 @@
 
 Wingman now watches your gas plane on every flight, with no switch to turn it on, and can compare one plane or prop with another.
 
-- **Always on.** The "Wingman assistant" switch is gone. Spoken limits, the live screen and change tracking work on every model that has sensors picked. If you had the assistant off on a model, it is on after the update. Spoken limits start once that model has a cylinder temperature or receiver voltage sensor picked.
+- **Always on.** The "Wingman assistant" switch is gone. Spoken limits, the live screen and change tracking work on every model that has sensors picked. If you had the assistant off on a model, it is on after the update. Wingman fills in sensors by name on its own, so spoken limits can start without you picking anything, as soon as a cylinder temperature or receiver voltage sensor is found or picked.
 - **The report is the home screen.** The last flight's report is always the home screen. Before Wingman's first flight on a model it says "No report yet".
 - **Mini counter.** The report's Today / Lifetime tile now shows the counter's status on its bottom line ("Trigger SF↓", "Counting 3 s", "Flight logged", "Counted"). The month, year and 12-month chart are no longer part of Wingman. For those, put Flight Count on the model instead. Smaller widget slots show the flight's result and Today / Lifetime.
 - **Live screen and report on one switch.** With the live screen switch on, you see the live screen before the flight and the report after it, until the next engine start. Tap anywhere except a button to flip between the two.

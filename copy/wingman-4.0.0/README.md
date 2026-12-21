@@ -8,10 +8,10 @@ Wingman: your gas plane's health. A FrSky Ethos widget that watches your engine 
 
 **Plane setups and Compare planes.** Record each plane's engine, propeller and a setup note. Then compare any two setups: two planes, or one plane on its old and new prop.
 
-Wingman 4 replaces Wingman 3 in place, using the same widget and the same folders, so your counts, history and settings carry over. The "Wingman assistant" switch is gone, so plane health is on for every model after the update.
+Wingman 4 replaces Wingman 3 in place, using the same widget and the same folders, so your counts, history and settings carry over. The "Wingman assistant" switch is gone, so plane health is on for every model after the update. Wingman fills in sensors by name on its own, so spoken limits can start as soon as a cylinder temperature or receiver voltage sensor is found or picked.
 
 <!-- copy: fill at release: radio + Ethos versions actually tested. QA so far: FrSky Suite X20RS simulator, Ethos 26.2.1; Gihad's X20RS runs 1.6.6. -->
-Tested on {radio} running Ethos {versions}, and in the FrSky Suite X20RS simulator on Ethos 26.2.1.
+Tested on {radio} running Ethos {versions}, and in the FrSky Suite X20RS and X20S simulators on Ethos 26.2.1.
 
 ## Screenshots
 
@@ -73,7 +73,7 @@ Changing any of these starts a new setup. Every flight records the setup it flew
 
 ## Compare planes
 
-In the widget settings, **Compare planes** opens a full screen with two setups side by side. Each side can be any plane, or an earlier setup of the same plane, such as the old prop against the new one, even long after the swap. Each reading shows the median of up to that setup's last 10 flights, and the **Difference** column shows right vs left. Each side shows its engine and prop ("DA-120, 26x10"), its note, and its flights and dates ("7 flights, Sep 3 to 9"). Tap or press Return to go back.
+In the widget settings, **Compare planes** opens a full screen with two setups side by side. Each side can be any plane, or an earlier setup of the same plane, such as the old prop against the new one, even long after the swap. Each reading shows the median of up to that setup's last 10 flights, and the **Difference** column shows right vs left. Each side shows its engine and prop ("DA-120, 26x10"), its note, and its flights and dates ("7 flights, Sep 3 to 9"). Turn the wheel, or tap the left or right half of the right-hand setup box, to step to the previous or next setup. Return, Enter, Exit, or a tap anywhere else goes back. As everywhere on Ethos, the wheel reaches the widget only after you've touched it once.
 
 ## How a flight is counted
 
@@ -84,7 +84,7 @@ In the widget settings, **Compare planes** opens a full screen with two setups s
 
 ## Settings
 
-Open the screen setup, tap the Wingman widget, then its settings. All settings belong to the **model**.
+Open the screen setup, tap the Wingman widget, then its settings. All settings belong to the **model**. The counter rows come first, then the **Wingman**, **Plane** and **Compare** sections.
 
 | Row on the radio | What it does |
 |---|---|
@@ -99,8 +99,8 @@ Open the screen setup, tap the Wingman widget, then its settings. All settings b
 | Live screen switch | Shows the live screen, or the report after a flight |
 | Temperature limit | Cylinder limit, °F or °C |
 | Voltage limit | Receiver voltage limit |
-| Sensors | Pick each sensor, or press **Find sensors** |
-| Plane | Engine, propeller and setup note, see above |
+| Sensors | Pick each sensor, or press **Find sensors**. Rows left "Not set" are filled in by name automatically. Changing a sensor restarts that metric's history |
+| Engine, Engine name, Propeller diameter, Propeller pitch, Setup note (optional) | Under **Plane**, see above. Engine name is greyed unless Engine is "Other" |
 | Compare this plane with another | The **Compare planes** button opens the compare screen |
 
 Undo and Erase happen when you leave Settings. Neither deletes anything from the log: both are recorded as correction lines.
