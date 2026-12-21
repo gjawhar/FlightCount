@@ -127,10 +127,11 @@ return function(M)
   M.widget = {}
   local W = M.widget
 
-  -- No core.init here: it binds the model and reads its whole log, ~94k instructions on
-  -- a 1,000-flight log, and Ethos 26.2 aborted an over-budget create without pcall
-  -- catching it (Nice Flight; BEST_PRACTICES: create under 3k whatever the data). The
-  -- first wakeup does it (counterTick); until then paint shows "Loading...".
+  -- No core.init here: it binds the model and starts the log read (4.0.0 read the whole
+  -- log, ~94k instructions at 1,000 flights), and Ethos 26.2 aborted an over-budget
+  -- create without pcall catching it (Nice Flight; BEST_PRACTICES: create under 3k
+  -- whatever the data). The first wakeup binds; the log is then read one 2 KB step a
+  -- wakeup (cnt_core stepLoad); until it is read paint shows "Loading...".
   function W.create(widget)
     widget.pending, widget.createdAt = {}, os.clock()
     return widget

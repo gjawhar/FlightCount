@@ -109,6 +109,7 @@ local function boot()
   local core = loadCore()
   core.init()
   core.service()
+  core.service()   -- 4.0.1: the log is read from the wakeup after the one that bound the model
   return core
 end
 
@@ -236,6 +237,9 @@ glitch["M1.csv"] = { mode = "short", left = 1 }
 core = loadCore(); core.init()
 check("short read at boot: error, not a partial count", not core.view(clock).ready)
 tick(1); core.service()
+local mid = core.view(clock).lifetime
+check("short read: never a partial count meanwhile", mid == nil or mid == 8, mid)
+core.service()   -- 4.0.1: a short stepped read restarts once, next wakeup
 check("short read: retry gets all 8", core.view(clock).lifetime == 8, core.view(clock).lifetime)
 
 -- 9 append failure queues the flight and writes it later
@@ -289,9 +293,11 @@ check("original after clone: still M1 with 4", core.S.key == "M1" and core.view(
 reset(); core = boot(); inst = armed(core); flight(core, inst)
 MODEL.name, MODEL.path = "Jet", "jet.bin"; putModelFile(MODEL.path)
 core.checkModel(); tick(1); core.checkModel(); tick(1); core.checkModel(); tick(1); core.checkModel()
+core.service()   -- 4.0.1: the new model's log is read in steps from the next wakeup's service
 check("model switch: new key after settle", core.S.key == "M2" and core.view(clock).lifetime == 0, core.S.key)
 MODEL.name, MODEL.path = "Extra 330SC", "extra 330sc.bin"
 for _ = 1, 4 do core.checkModel(); tick(1) end
+core.service()
 check("model switch back: M1 with its flight", core.S.key == "M1" and core.view(clock).lifetime == 1)
 
 -- 15 v1 pre-fill (read only) and claimed once per name

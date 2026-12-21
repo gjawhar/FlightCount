@@ -26,14 +26,18 @@ Measured limits differ: 20k (Rotorflight), about 26k (an X20 on 1.6), 33-40k (pa
 | event | 100 | 3,000 | 3,000 | wheel, keys, taps, cold caches |
 | settings page build | 2,471 (Wingman on) | none | 8,000 | assistant on, five sensors set |
 
-The 121k wakeup is the one known gap: the history load at power-up must become
-resumable slices (BEST_PRACTICES 4e) before Ethos 26.2 caps wakeup as it caps create.
+The 121k wakeup was Wingman 3.1.0's known gap: the history load at power-up must be
+resumable slices (BEST_PRACTICES 4e). Flight Count does this from 4.0.1; Wingman's rebuild must too.
 
 ### Accepted exceptions
 
 | App, version | Callback | Figure | Why accepted | Ends when |
 | --- | --- | --- | --- | --- |
-| Flight Count 4.0.0 (lift and shift) | first wakeup, and the wakeup that re-reads the log after a row from the other app | 117,573 at 1,000 flights (24,851 at 200) | Wingman 3.1.0's field-proven cost (121k); wakeup measured effectively uncapped on 26.1.2 (1.3M fine); a tail-only read would still need a full parse after an erase or undo | the rewrite slices the log read for both apps (BEST_PRACTICES 4e); QA watches for a wakeup abort in the 26.2 simulator |
+| none | | | | |
+
+Closed: Flight Count 4.0.0's first-load and re-read wakeups (117,573 at 1,000 flights).
+Flight Count 4.0.1 reads the log one 2 KB step a wakeup (BEST_PRACTICES 4e): heaviest wakeup
+8,267 at 1,000 flights, 17 wakeups to finish (`harness/fc_budget.py`).
 
 Not accepted: create reading the log (94k at 1,000 flights in the first Flight Count
 build). BEST_PRACTICES 4 already requires create under 3k whatever the log size.
