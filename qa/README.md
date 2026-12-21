@@ -52,6 +52,9 @@ CI uses the generated datasets in `qa/datasets/` (made-up values, deterministic)
 ## Known gaps (tracked)
 
 - Unknown global tables used as `sytem.x` are not caught by globals.py; LuaLS with Ethos definitions (build proposal 9c) would.
+  flyingeek/ethos-lua-definitions lacks the Enter key constant Wingman uses, so LuaLS needs a small local
+  definitions patch (an allowlist file) before it can gate CI.
+- The harness runs Lua 5.4 through `lupa.lua54` (plain `import lupa` is 5.5, newer than the radio); CI asserts it.
 - 3.1.0 reads the whole counter log in create: ~97k instructions under lupa on the 1000-flight `big_log` dataset
   (budget 3k). Fine for today's logs (a few hundred flights), but the rewrite must load in wakeup slices.
   `verify.py --load-budget 3000` will enforce it on the rewrite.

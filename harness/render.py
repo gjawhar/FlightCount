@@ -6,7 +6,10 @@
 import os
 import sys
 
-import lupa
+try:
+    import lupa.lua54 as lupa   # the radio runs Lua 5.4; plain `import lupa` is 5.5
+except ImportError:
+    import lupa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "harness", "out")

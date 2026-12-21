@@ -9,7 +9,10 @@ Runs on a scratch copy, so the generated data stays pristine.
 """
 import argparse, hashlib, json, os, shutil, sys, tempfile
 
-import lupa
+try:
+    import lupa.lua54 as lupa   # the radio runs Lua 5.4; plain `import lupa` is 5.5
+except ImportError:
+    import lupa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "qa", "datasets", "out")

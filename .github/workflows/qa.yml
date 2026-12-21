@@ -25,6 +25,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install lupa
+      - name: Harness runs Lua 5.4, like the radio
+        run: python3 -c "import lupa.lua54 as l; v = l.LuaRuntime().eval('_VERSION'); print(v); assert v == 'Lua 5.4'"
       - name: Static check (late locals, unknown globals)
         run: python3 harness/globals.py
       - name: Counter harness (storage glitches, renames, clones, model switches)
