@@ -5,4 +5,6 @@ harness/logs/
 qa/datasets/out/
 qa-sim-out/
 qa-sim-radio/
+dist/
+.tools/
 __pycache__/

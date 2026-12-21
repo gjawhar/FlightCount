@@ -63,3 +63,12 @@ ended < 10 s before the trigger, `runupRoll`), ftRpm under 10 s = "Not enough
 data". The seconds behind those words are only in `S.lastSummary` (not in the
 CSV), so older rows' detail pages show the general rule. Paint at 800x480:
 ~5k app instructions under the smoke harness.
+
+## Family rewrite: build playbook (prep, 2026-12-21)
+
+The rewrite into separately installed apps (Flight Count, Plane health / Wingman) is
+planned, not started. Build role's playbook is in `build/` (principles, module
+standard, code-review checklist, budgets, data formats, dev setup, proposed
+BEST_PRACTICES additions). Set up tools with `bash tools/setup_dev.sh`; the
+scaffolding (`template/`, `tools/build.py`, `tools/lua_lint.py`) carries no app
+behaviour and `Wingman/` is unchanged. Use `lupa.lua54` (plain `lupa` is Lua 5.5).
