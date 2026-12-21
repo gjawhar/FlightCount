@@ -17,5 +17,5 @@ Newest first. Only Gihad's decisions (or explicit approvals). Pending recommenda
 | 2026-12-19 | RPM rule changes on hold | Gihad |
 | 2026-12-13 | Two screens, not three; report as home | Gihad |
 
-## Pending (recommendations in brief v2, https://claude.ai/artifact/YQnLWD1J4sVDhi7aU6wgdM)
-1. Plane health's name (rec. keep Wingman) · 2. its key (rec. flcnt20) · 3. counter and tile inside Plane health (rec. yes) · 4. Flight Count key/folder/name (rec. new key, scripts/FlightCount4/, "Flight Count") · 5. both apps on one model (rec. one app per model supported, no double rows) · 6. engine profile in the rewrite (rec. yes) · 7. family/repo names (rec. no pilot-facing family name; repo FlightCount on a long-lived branch) · 8. counter-only models stay on Wingman · 9. keep assistant switch · 10. both 4.0.0, per-app tags.
+## Pending
+All open questions for Gihad live in one queue: ../open-questions.md (brief decisions are item A1).
