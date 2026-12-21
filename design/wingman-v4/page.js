@@ -35,7 +35,7 @@
     });
 
   var s3 = section("first", "3. Before the first flight (new)",
-    "3.1.0 shows the counter page until there is a flight to report. Wingman always shows the report layout: dashes in every row, the limits it watches, and the mini counter. New words (\"No flights yet\", \"Not flown yet\", \"Learning 0/5\") are placeholders for copywriting.");
+    "3.1.0 shows the counter page until there is a flight to report. Wingman always shows the report layout: dashes in every row, the limits it watches, and the mini counter. New words (\"No report yet\", \"Not flown yet\", \"Learning 0/5\") are placeholders for copywriting.");
   both(s3, "Standard 784x294", 784, 294, function (d, w, h) { S.report(d, w, h, X.NONE, X.V0); });
   both(s3, "Full screen 800x480", 800, 480, function (d, w, h) { S.report(d, w, h, X.NONE, X.V0); });
 

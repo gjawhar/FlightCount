@@ -13,7 +13,7 @@
     noswitch: tw(F.noswitch, "No trigger", "warn"), error: tw(cl(F.error, { today: "--", lifetime: "--" }), "Can't read log", "bad")
   };
   var REP = F.report;
-  var NONE = cl(REP, { number: null, result: "No flights yet", landed: "Not flown yet", dur: "Learning 0/5",
+  var NONE = cl(REP, { number: null, result: "No report yet", landed: "Not flown yet", dur: "Learning 0/5",
     rows: REP.rows.map(function (r) { return { key: r.key, label: r.label, value: "--", usual: "--", word: "--", colour: "grey" }; }) });
   var V0 = tw(cl(F.day1, { today: 0, lifetime: 0, before: 0 }), "Trigger SF\u2193", "sub");
   function flagged(rep) { return rep.rows.filter(function (r) { return r.colour === "red" || r.colour === "yellow"; })
