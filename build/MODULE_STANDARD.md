@@ -5,17 +5,18 @@ and `tools/lua_lint.py` enforce the parts marked **[checked]**; review covers th
 
 ## 1. Files and names
 
-| Layer | Repo folder | Radio name prefix | Who may use it |
-| --- | --- | --- | --- |
-| Library (file I/O, data folder, csv, diag, clock, sources, loader, shell) | `shared/lib/` | `lib_` | every app |
-| Counter (identity, log, counting, counter page, counter settings) | `shared/counter/` | `cnt_` | every app |
-| UI (draw, chart, form helpers) | `shared/ui/` | `ui_` | every app |
-| App files | `apps/<app>/` | the app's own (`fc_`, `wm_`, ...) | that app only |
+| Layer | Radio name prefix |
+| --- | --- |
+| Library (file I/O, data folder, csv, diag, clock, sources, loader, shell) | `lib_` |
+| Counter (identity, log, counting, counter page, counter settings) | `cnt_` |
+| UI (draw, chart, form helpers) | `ui_` |
+| App files (callbacks, app-only pages) | the app's own (`fc_`, `wm_`, ...) |
 
-Each repo holds one app, so "every app" above means this repo's app; the layers are a
-way to keep files small and testable, not code shared with the other repo. Flight Count
-keeps today's `shared/` and `apps/flightcount/` folders (renaming them is churn with no
-pilot benefit); a new repo may use the same layout or `lib/ counter/ ui/` at the top.
+Each repo holds one app, and all of its modules live in one folder, `src/`, next to
+`src/app.json` **[checked]**. The layers are a way to keep files small and testable,
+not code shared with the other repo (Gihad, 2026-12-21: two repos, no shared code).
+`tools/build.py` takes no app name (it reads `src/app.json`); a name, if given, must
+match its id **[checked]**, so `tools/` is identical in every app repo.
 
 - Radio folders are flat; every radio file name is unique across the app **[checked]**.
 - `main.lua` and `app.lua` are written by the build, never listed **[checked]**.

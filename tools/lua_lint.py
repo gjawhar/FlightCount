@@ -246,7 +246,7 @@ def lint(paths, quiet=False):
 
 
 if __name__ == "__main__":
-    probs = lint(sys.argv[1:] or [os.path.join(ROOT, "Wingman")])
+    probs = lint(sys.argv[1:] or [os.path.join(ROOT, "src")])
     for p in probs:
         print("  " + p)
     print("lua_lint:", "OK" if not probs else "%d problem(s)" % len(probs))

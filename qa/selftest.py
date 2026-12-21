@@ -17,32 +17,32 @@ PY = sys.executable
 FC = ["tools/build.py", "flightcount", "&&"]   # the checks run against the built folder
 PLANTS = [
     ("an unreadable log shown as zero flights (the 1.x bug)",
-     "shared/counter/cnt_core.lua",
+     "src/cnt_core.lua",
      "  if not content then\n    S.loaded, S.loadError = false, err\n    return false\n  end\n  S.needNl",
      "  if not content then content = \"\" end\n  S.needNl",
      FC + ["harness/fc_run.py"]),
     ("two widgets log one activation twice",
-     "shared/counter/cnt_core.lua", "local DEDUPE_SEC   = 5", "local DEDUPE_SEC   = 0",
+     "src/cnt_core.lua", "local DEDUPE_SEC   = 5", "local DEDUPE_SEC   = 0",
      FC + ["harness/fc_run.py"]),
     ("one count per power cycle forgotten",
-     "shared/counter/cnt_core.lua", "  S.countedThisPower[S.key] = true\n  if S.log then", "  S.countedThisPower[S.key] = nil\n  if S.log then",
+     "src/cnt_core.lua", "  S.countedThisPower[S.key] = true\n  if S.log then", "  S.countedThisPower[S.key] = nil\n  if S.log then",
      FC + ["harness/fc_run.py"]),
     ("a new model filed before Wingman 3.1.0 can (one model, two logs)",
-     "shared/counter/cnt_core.lua", "local NEW_WAIT_SEC = 3", "local NEW_WAIT_SEC = 0",
+     "src/cnt_core.lua", "local NEW_WAIT_SEC = 3", "local NEW_WAIT_SEC = 0",
      FC + ["harness/fc_run.py"]),
     ("modules loaded at power-up (the 3.0.0 RAM kill)",
      "template/main.lua.in", "local function init()\n  system.registerWidget({",
      "local function init()\n  loadModules()\n  system.registerWidget({",
      ["tools/build.py", "flightcount"]),
     ("a paint over the instruction budget",
-     "apps/flightcount/fc_widget.lua", "    local t0 = os.clock()\n    perf.markAt = t0\n    local w, h",
+     "src/fc_widget.lua", "    local t0 = os.clock()\n    perf.markAt = t0\n    local w, h",
      "    for _ = 1, 20000 do end\n    local t0 = os.clock()\n    perf.markAt = t0\n    local w, h",
      FC + ["harness/fc_budget.py"]),
     ("a screen that changed without a sign-off",
-     "shared/counter/cnt_screen.lua", 'draw.tile(8, 8, 124, h - 16, "Today"', 'draw.tile(8, 8, 124, h - 16, "Tday"',
+     "src/cnt_screen.lua", 'draw.tile(8, 8, 124, h - 16, "Today"', 'draw.tile(8, 8, 124, h - 16, "Tday"',
      FC + ["harness/fc_render.py", "&&", "qa/snapshot_check.py", "--set", "flightcount-4.0.0", "--out", "harness/out-fc"]),
     ("a typo in a global table",
-     "shared/counter/cnt_core.lua", "local core = {}\n", "local core = {}\nlocal _typo = sytem.getVersion\n",
+     "src/cnt_core.lua", "local core = {}\n", "local core = {}\nlocal _typo = sytem.getVersion\n",
      ["tools/build.py", "flightcount"]),
     ("lua_lint no longer reports syntax errors",
      "tools/lua_lint.py",
@@ -87,7 +87,7 @@ def main():
     bad = 0
     for name, rel, find, repl, cmd in PLANTS:
         tmp = tempfile.mkdtemp(prefix="selftest-")
-        for d in ("shared", "apps", "harness", "qa", "tools", "template", "copy", "design", ".tools"):
+        for d in ("src", "harness", "qa", "tools", "template", "copy", "design", ".tools"):
             if os.path.isdir(os.path.join(ROOT, d)):
                 shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d),
                                 ignore=shutil.ignore_patterns("out", "logs", "__pycache__", "luals"))

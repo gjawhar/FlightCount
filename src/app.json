@@ -11,8 +11,8 @@
   "introduction": "Counts flights from a switch you choose and keeps a per-model flight log: today, this month, this year, lifetime and a 12-month chart. Shares its counts with Wingman.",
   "releasable": true,
   "modules": {
-    "core": ["shared/counter/cnt_core.lua", "shared/ui/ui_draw.lua", "shared/counter/cnt_screen.lua",
-             "shared/counter/cnt_config.lua", "apps/flightcount/fc_widget.lua"],
+    "core": ["src/cnt_core.lua", "src/ui_draw.lua", "src/cnt_screen.lua",
+             "src/cnt_config.lua", "src/fc_widget.lua"],
     "lazy": []
   }
 }
