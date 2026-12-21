@@ -5,6 +5,7 @@ Newest first. One row per piece of evidence: field notes, Gihad's or friends' re
 | Date | Source | What it says | Affects | Action |
 |---|---|---|---|---|
 | 2026-12-21 | Gihad (project chat) | Live or low-idle switch: live view before the flight, comparison chart after it | W-03, W-23 | Draft W-23; asked which chart |
+| 2026-12-21 | Gihad's radio logs (Skywing 111 flights, Slick 24) | First second of each full-throttle run reads 200-350 RPM low; dropping 1 s keeps 20/20 Skywing and 19/20 Slick recent flights; 2-3 s loses flights and is noisier | W-07 | Drop first 1 s; FT row relearns once |
 | 2026-12-21 17:04-17:32 | Gihad (mockup review) | Detail page redraw approved; engine from a fixed DA/DLE/GP list + Other; prop diameter and pitch; compare any plane with any other regardless of engine, on demand from settings; median first, no side-by-side ranges, no spread; prop swap compared against itself; "it should not restart the learning"; compare old baseline vs new baseline | W-14, W-20, W-24 | W-14 Change; W-20 rewritten; W-24 new (brief rev 82) |
 | 2026-12-21 16:59 | Gihad (mockup review) | "I don't want the range chart. I just want to keep the report table." Rejected the range chart and the detail-page option | W-23 | W-23 agreed: report table after the flight, no new chart |
 | 2026-12-21 | QA, Ethos 26.2.1 simulator (drill 2) | Turning "Wingman assistant" on makes the settings page jump back to the top where the sensor rows appear; at 800x480 full metric names fit | W-17, W-11.3 | Edge case in W-17; roadmap candidate; F6 closed |
