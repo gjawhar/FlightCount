@@ -4,6 +4,9 @@ Newest first. Only Gihad's decisions (or explicit approvals). Pending recommenda
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-21 12:49 | Wingman is the full-featured app: plane health always on (no switch), mini flight counter built in, not the full counter. Flight Count reverts to the standalone counter; both share FlightCountData if installed together | Gihad, project chat |
+| 2026-12-21 13:33 | Tapping Wingman's mini counter does nothing | Gihad, project chat |
+| 2026-12-21 12:51 | The "old Flight Count" is Flight Counter 2 | Gihad, project chat |
 | 2026-12-21 | Prep work tonight approved (playbooks, templates); brief v2 use cases and decisions still under review | Gihad, project chat ("Ok") |
 | 2026-12-21 | Gas family only; glider/DLG apps out, maybe their own family later | Gihad |
 | 2026-12-21 | Apps install separately, built from one codebase of shared blocks | Gihad |

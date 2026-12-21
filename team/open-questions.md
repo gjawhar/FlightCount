@@ -6,7 +6,7 @@ Owner of the queue: product management. Ordered so the fewest answers unblock th
 
 | # | Question | Owner | Recommendation | Blocks | Merges |
 |---|---|---|---|---|---|
-| A1 | Approve the use cases (S-01..S-28, W-01..W-20) and the brief's 10 decisions | PM | Approve as recommended in the brief | Design gate 1, everything after | Brief decisions 1-10; design F9 (Plane health keeps the small-slot counter: yes, as part of decision 3) |
+| A1 | Approve brief v3 (Wingman always on with a mini counter; Flight Count = Flight Counter 2 again) and its remaining 7 decisions | PM | Approve as recommended in the brief | Design gate 1, everything after | Brief decisions 1-8; design F9 (closed by W-21); tile tap: decided 2026-12-21, does nothing; smaller slots show the result word plus Today / Lifetime (W-21); mockups https://claude.ai/artifact/YYW23nMrNnyywxZdQzyoFG |
 | A2 | Where 3.1.0's code and the older docs or screenshots disagree, the code is the reference | PM, design, copy | Yes: today's code is "today's behaviour" | Mockups and wording inventory | Design F1 (handoff PNGs older than 3.1.0), F4 and copy Q2 (pop-up line reads "297°, usual 268 to 276, up 21"), copy Q3 ("Up 21", no unit), F5 ("Learning 3/5" in the table, closed by copy), copy Q1 (widget list shows "Wingman"). The brief's quotes already follow the code |
 | A3 | Approve build's 15 BEST_PRACTICES.md additions | Build | Approve all; they are written from today's incidents | Build on the template; the existing BEST_PRACTICES.md edit | Build proposal 3b, 4c-4f, 9b-9e, 10b, 12a-12e |
 | A5 | Fast lane for Keep work: a Keep use case that changes no screen skips your mockup approval; design signs off the render against the 3.1.0 snapshot instead | PM (from drill 1) | Yes: most of the rewrite is Keep, and your approval is the longest wait in the drill | Lead time on every Keep screen; first case: design's "counter page, idle: same as 3.1.0" (diff 0.02-0.05%, anti-aliasing only) | Drill 1 finding |
@@ -16,6 +16,7 @@ Owner of the queue: product management. Ordered so the fewest answers unblock th
 
 | # | Question | Owner | Recommendation | Blocks |
 |---|---|---|---|---|
+| B0 | New Wingman v4 words: before the first flight "No flights yet", "Not flown yet", "Learning 0/5"; tile "Trigger SF↓", "Counting 3 s", "Flight logged", "Counted", "No trigger", "Can't read log" | Copy | Copy proposes final wording with width checks; approve with the mockups | Wingman v4 mockup sign-off |
 | B1 | Short status forms on the report's count tile ("Counted", "Can't read log", "Set ignition", ...); the status line keeps full wording | Copy | Yes (today it cuts to "Counted this pow..") | Count tile mockup |
 | B2 | "Flights before Flight Count" as the row name in Flight Count only | Copy | Yes (the old name points at a retired product) | Flight Count settings mockup |
 | B3 | "Up 1,250" with a thousands comma | Copy | Yes (values already show "10,250") | Report wording |
