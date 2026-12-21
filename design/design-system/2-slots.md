@@ -29,9 +29,11 @@ Which layout a widget draws is chosen by its slot size alone, never by radio nam
 | Radio / Ethos | Font heights | Status |
 | --- | --- | --- |
 | X20RS, Ethos 1.6.7 | XS 15, S 18, STD 25, L 27, XL 37, XXL 49 | measured (FCFonts probe) |
-| X20RS, Ethos 26.2.1 | STD 26 (QA, simulator); others not yet read | full set requested from QA |
+| X20RS, Ethos 26.2.1 | XS 15, XS_BOLD 16, S 18, S_BOLD 18, STD 26, BOLD 25, L 27, L_BOLD 27, XL 37, XXL 49 | measured by QA in the simulator (qa/sim/results/X20RS-26.2.1-measure.csv) |
 | X20 Pro, Ethos 26.x | assumed as 26.2.1 X20RS | to measure (simulator, `lcd.getTextSize`) |
 | X14 | taller than the simulator's (BEST_PRACTICES) | to measure |
 | X18 | not measured | to measure |
+
+**Ethos 26.2.1 notes (QA, simulator):** only STD differs from 1.6.7 (26 vs 25 px). FONT_XL_BOLD and FONT_XXL_BOLD do not exist on 26.2.1, which is why 3.1.0 draws XL/XXL "bold" twice, 1 px apart. Real widths: STD "Flights" 68 px, "0000" 56 px; XL "Flights" 93 px, "0000" 80 px. The render harness width estimate gives STD "Flights" about 87 px, so harness and mockup layouts overstate text width by roughly a quarter; short-vs-full name choices at 784x294 (finding F6) wait on simulator renders of the report.
 
 Every mockup is checked at 784x294 and 800x480 in both themes. A screen meant for smaller slots is also checked at 784x132, 388x132 and the small estimate.
