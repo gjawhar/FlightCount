@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="388" height="152" viewBox="0 0 388 152" font-family="Roboto,Helvetica,Arial,sans-serif"><rect width="388" height="152" fill="#2c2c2c"/>
+<rect x="0" y="0" width="388" height="152" fill="#1b1f26"/>
+<rect x="13" y="6" width="122" height="1" fill="#2b323e"/>
+<rect x="13" y="95" width="122" height="1" fill="#2b323e"/>
+<rect x="11" y="7" width="126" height="1" fill="#2b323e"/>
+<rect x="11" y="94" width="126" height="1" fill="#2b323e"/>
+<rect x="10" y="8" width="128" height="1" fill="#2b323e"/>
+<rect x="10" y="93" width="128" height="1" fill="#2b323e"/>
+<rect x="9" y="9" width="130" height="2" fill="#2b323e"/>
+<rect x="9" y="91" width="130" height="2" fill="#2b323e"/>
+<rect x="8" y="11" width="132" height="80" fill="#2b323e"/>
+<text x="18" y="23" font-size="12" fill="#8f98a8" font-weight="400">TODAY</text>
+<text x="19" y="72" font-size="40" fill="#f2f4f8" font-weight="400">0</text>
+<text x="18" y="72" font-size="40" fill="#f2f4f8" font-weight="400">0</text>
+<text x="152" y="18" font-size="14" fill="#8f98a8" font-weight="700">Extra 330SC</text>
+<text x="152" y="37" font-size="12" fill="#8f98a8" font-weight="400">LIFETIME, 250 EARLIER</text>
+<text x="152" y="63" font-size="22" fill="#f2f4f8" font-weight="700">250</text>
+<text x="152" y="92" font-size="14" fill="#8f98a8" font-weight="400">Sep 0    Since 9/26 0</text>
+<rect x="18" y="121" width="342" height="1" fill="#34506b"/>
+<rect x="18" y="142" width="342" height="1" fill="#34506b"/>
+<rect x="15" y="122" width="348" height="1" fill="#34506b"/>
+<rect x="15" y="141" width="348" height="1" fill="#34506b"/>
+<rect x="14" y="123" width="350" height="1" fill="#34506b"/>
+<rect x="14" y="140" width="350" height="1" fill="#34506b"/>
+<rect x="13" y="124" width="352" height="1" fill="#34506b"/>
+<rect x="13" y="139" width="352" height="1" fill="#34506b"/>
+<rect x="12" y="125" width="354" height="1" fill="#34506b"/>
+<rect x="12" y="138" width="354" height="1" fill="#34506b"/>
+<rect x="11" y="126" width="356" height="3" fill="#34506b"/>
+<rect x="11" y="135" width="356" height="3" fill="#34506b"/>
+<rect x="10" y="129" width="358" height="6" fill="#34506b"/>
+<text x="21" y="136" font-size="13" fill="#e8f1ff" font-weight="700">Pre-filled 250 from v1 - check in Settings</text>
+</svg>

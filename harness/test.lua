@@ -203,6 +203,15 @@ local a, b = armed(core), armed(core)
 SW.on = true; poll(core, a, CFG, clock); poll(core, b, CFG, clock)
 tick(1); SW.on = false; poll(core, a, CFG, clock); poll(core, b, CFG, clock)
 check("two widgets, one activation: one flight", core.view(clock).lifetime == 1)
+-- (QA 2026-12-21, S-05.3) a second count within 5 s of the first is the same flight:
+-- the guard for two widgets or two apps answering one activation. Before this check
+-- nothing failed when DEDUPE_SEC was set to 0 (qa/selftest.py found it).
+SW.on = true; poll(core, a, CFG, clock)
+tick(2); SW.on = false; poll(core, a, CFG, clock)
+check("S-05.3 a second count within 5 s is the same flight", core.view(clock).lifetime == 1, core.view(clock).lifetime)
+tick(10); SW.on = true; poll(core, a, CFG, clock)
+tick(1); SW.on = false; poll(core, a, CFG, clock)
+check("S-05.3 a count 5 s or more later is a new flight", core.view(clock).lifetime == 2, core.view(clock).lifetime)
 
 -- 7 THE v1 BUG: log exists but cannot be read at boot
 reset(); core = boot(); inst = armed(core)

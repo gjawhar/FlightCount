@@ -1,0 +1,103 @@
+"""Self-tests: proves each check can fail.
+
+    python3 qa/selftest.py            # every planted bug must turn its check red
+    python3 qa/selftest.py --list
+
+Each entry plants one bug that a check exists to catch (in a scratch copy of the
+repo, never in the working tree) and runs that check. The check must FAIL. A
+planted bug that leaves its check green means the check guards nothing: the
+self-test fails and CI goes red. Add an entry here with every new check.
+"""
+import os, shutil, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PY = sys.executable
+
+# (name, file, find, replace, command)  -- find must occur exactly once
+PLANTS = [
+    ("an unreadable log shown as zero flights (the 1.x bug)",
+     "Wingman/core.lua",
+     "  if not content then\n    S.loaded, S.loadError = false, err\n    return false\n  end\n  S.needNl",
+     "  if not content then content = \"\" end\n  S.needNl",
+     ["harness/run.py"]),
+    ("two widgets log one activation twice",
+     "Wingman/core.lua", "local DEDUPE_SEC   = 5", "local DEDUPE_SEC   = 0",
+     ["harness/run.py"]),
+    ("one count per power cycle forgotten",
+     "Wingman/core.lua", "  S.countedThisPower[S.key] = true\n", "  S.countedThisPower[S.key] = nil\n",
+     ["harness/run.py"]),
+    ("modules loaded at power-up (the 3.0.0 RAM kill)",
+     "Wingman/main.lua", "local function init()\n  system.registerWidget({",
+     "local function init()\n  loadModules()\n  system.registerWidget({",
+     ["harness/wm_smoke.py"]),
+    ("a paint over the instruction budget",
+     "Wingman/main.lua", "  local t0 = os.clock()\n  perf.markAt = t0",
+     "  for _ = 1, 20000 do end\n  local t0 = os.clock()\n  perf.markAt = t0",
+     ["harness/wm_smoke.py"]),
+    ("a change-tracking step that never flags a hot cylinder",
+     "Wingman/wm_history.lua",
+     'key = "t2max",  label = "Cylinder 2 max temp", yellow = 15,   red = 25,',
+     'key = "t2max",  label = "Cylinder 2 max temp", yellow = 150,  red = 250,',
+     ["harness/wm_replay.py"]),
+    ("a screen that changed without a sign-off",
+     "Wingman/screen.lua", 'draw.tile(8, 8, 124, h - 16, "Today"', 'draw.tile(8, 8, 124, h - 16, "Tday"',
+     ["harness/render.py", "&&", "qa/snapshot_check.py"]),
+    ("a typo in a global name",
+     "Wingman/core.lua", "local core = {}\n", "local core = {}\nlocal _typo = pcal(print)\n",
+     ["harness/globals.py"]),
+    ("a dataset whose counts 3.1.0 would show differently",
+     "qa/datasets/gen.py", "    m.flight(NOW - 3600)                    # two today\n",
+     "    m.flight(NOW - 3600)                    # two today\n    m.rows.append(\"%d,%s,f,1,\" % (NOW - 900, date(NOW - 900)))\n",
+     ["qa/datasets/gen.py", "&&", "qa/datasets/verify.py"]),
+]
+
+
+def run_cmd(cwd, cmd):
+    """Runs 'a.py && b.py' style chains; returns the exit code of the first failure."""
+    parts, cur = [], []
+    for c in cmd:
+        if c == "&&":
+            parts.append(cur); cur = []
+        else:
+            cur.append(c)
+    parts.append(cur)
+    for p in parts:
+        r = subprocess.run([PY] + p, cwd=cwd, capture_output=True, text=True, env=dict(os.environ, TZ="UTC"))
+        if r.returncode != 0:
+            return r.returncode, (r.stdout + r.stderr)[-400:]
+    return 0, ""
+
+
+def main():
+    if "--list" in sys.argv:
+        for p in PLANTS:
+            print("-", p[0], "->", " ".join(p[4]))
+        return
+    bad = 0
+    for name, rel, find, repl, cmd in PLANTS:
+        tmp = tempfile.mkdtemp(prefix="selftest-")
+        for d in ("Wingman", "harness", "qa", "tools"):
+            shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d),
+                            ignore=shutil.ignore_patterns("out", "logs", "__pycache__"))
+        path = os.path.join(tmp, rel)
+        text = open(path, encoding="utf-8").read()
+        n = text.count(find)
+        if n != 1:
+            print("BROKEN  %s: the planting point occurs %d times in %s (update qa/selftest.py)" % (name, n, rel))
+            bad += 1
+            shutil.rmtree(tmp)
+            continue
+        open(path, "w", encoding="utf-8").write(text.replace(find, repl))
+        code, tail = run_cmd(tmp, cmd)
+        if code != 0:
+            print("red     %s  (%s caught it)" % (name, cmd[-1]))
+        else:
+            print("GREEN   %s: %s did NOT catch it" % (name, " ".join(cmd)))
+            bad += 1
+        shutil.rmtree(tmp)
+    print("\n%d planted bugs, %d caught, %d missed" % (len(PLANTS), len(PLANTS) - bad, bad))
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

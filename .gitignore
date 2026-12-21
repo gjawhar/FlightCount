@@ -2,3 +2,7 @@ harness/out/
 .DS_Store
 *.luac
 harness/logs/
+qa/datasets/out/
+qa-sim-out/
+qa-sim-radio/
+__pycache__/

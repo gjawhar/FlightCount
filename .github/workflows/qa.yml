@@ -1,0 +1,84 @@
+# QA checks on every push to any branch except main (main is never touched by QA).
+# Owner: the QA role. Playbook: qa/README.md.
+name: QA
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Harness, smoke, render, datasets, self-tests
+    runs-on: ubuntu-latest
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # make_zip builds from git
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install lupa
+      - name: Static check (late locals, unknown globals)
+        run: python3 harness/globals.py
+      - name: Counter harness (storage glitches, renames, clones, model switches)
+        run: python3 harness/run.py
+      - name: Whole-widget smoke run (budgets, registration loads nothing)
+        run: python3 harness/wm_smoke.py
+      - name: Assistant replay (synthetic flights)
+        run: python3 harness/wm_replay.py
+      - name: Render every screen
+        run: python3 harness/render.py
+      - name: Screens match the approved snapshots
+        run: python3 qa/snapshot_check.py
+      - name: Worst-case datasets load correctly in 3.1.0
+        run: python3 qa/datasets/gen.py && python3 qa/datasets/verify.py
+      - name: Release ZIP passes FrSky Suite's installer rules
+        run: |
+          mkdir -p ~/Downloads
+          python3 tools/make_zip.py HEAD "$(grep -o 'VERSION = "[^"]*"' Wingman/core.lua | cut -d'"' -f2)"
+      - name: Self-tests (every planted bug must turn its check red)
+        run: python3 qa/selftest.py
+      - name: Keep the renders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renders
+          path: harness/out/
+
+  simulator:
+    name: Ethos firmware simulator (experimental)
+    runs-on: ubuntu-latest
+    continue-on-error: true     # until it has run green a few times
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        radio: [X20RS, X20S]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Get FrSky ethos-tools
+        run: git clone --depth 1 https://github.com/FrSkyRC/ethos-tools.git ../ethos-tools && git -C ../ethos-tools log -1 --format='ethos-tools %h %cs'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ethos-tools
+          key: ethos-sim-${{ matrix.radio }}-v1
+      - name: Boot the simulator, run the probe, take screenshots
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: qa/sim/run_sim.sh ../ethos-tools ${{ matrix.radio }} Wingman
+      - name: Keep screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-${{ matrix.radio }}
+          path: qa-sim-out/

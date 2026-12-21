@@ -1,0 +1,49 @@
+use_case,title,app,harness_today,render,simulator_macro,field,status_3.1.0_baseline,status_4.0.0
+S-01,Count a flight from a trigger switch,Shared,"test.lua 2,4",countdown bar,count_flights,yes,covered,not started
+S-02,Count each activation once,Shared,test.lua 2,-,count_flights,-,covered,not started
+S-03,One count per power cycle,Shared,test.lua 5,-,count_flights,yes,covered,not started
+S-04,No phantom flight at power-up,Shared,test.lua 3,-,count_flights,yes,covered,not started
+S-05,Several widgets on one model count once,Shared,test.lua 6 (S-05.3 added 2026-12-21),-,count_flights,-,covered,not started
+S-06,See my flight counts,Shared,"test.lua 1,18; datasets",every slot,slots_and_themes,yes,covered,not started
+S-07,Read the counter's status line,Shared,"test.lua 2,7,9",every state,count_flights,-,covered,not started
+S-08,Fit every slot size,Shared,wm_smoke budgets; datasets big_log,every slot,"slots_and_themes,worst_case",small slot,covered,not started
+S-09,Follow the radio's theme,Shared,-,day+night,slots_and_themes,yes,render/field only,not started
+S-10,"Use the wheel, keys and touch",Shared,wm_smoke,-,every macro,gloves,covered,not started
+S-11,Set the counter up per model,Shared,wm_smoke settings,settings,settings_page,yes,covered,not started
+S-12,Add flights from before,Shared,test.lua 17,-,settings_page,-,covered,not started
+S-13,Undo an accidental count,Shared,test.lua 17,-,settings_page,-,covered,not started
+S-14,Start a model over,Shared,test.lua 17; datasets many_models,-,settings_page,-,covered,not started
+S-15,Keep counts through a rename,Shared,"test.lua 11,12",-,models,-,covered,not started
+S-16,Start a clone at zero,Shared,test.lua 13,-,models,Ethos 1.6 clone,covered,not started
+S-17,Switch models without restarting,Shared,test.lua 14; wm_smoke,-,models,yes,covered,not started
+S-18,Never show zeros over a bad read,Shared,"test.lua 7,8,10",error state,storage_faults,-,covered,not started
+S-19,Keep a flight that couldn't be written,Shared,test.lua 9,-,storage_faults,-,covered,not started
+S-20,Keep my data safe and readable,Shared,"datasets broken_rows,foreign_folder",-,upgrade_310,-,covered,not started
+S-21,Load safely on any radio,Shared,wm_smoke registration+create; datasets load cost,-,"install_and_boot,worst_case",crowded radio,covered,not started
+S-22,Upgrade from Wingman 3.1.0 or Flight Counter 2,Shared,"datasets shaped_like_gihad,v1_and_fc2 (upgrade test: rewrite)",-,upgrade_310,real data on Mac,covered,not started
+S-23,Pre-fill from Flight Counter 1.x,Shared,"test.lua 15,16; datasets v1_and_fc2",-,-,-,covered,not started
+S-24,"Install Flight Count, or move a model to it",Shared,upgrade test (rewrite),Flight Count screens,"install_and_boot,upgrade_310",yes,n/a (new in 4.0.0),not started
+S-25,Both apps on one model,Shared,two_apps check (rewrite),-,both_apps,-,n/a (new in 4.0.0),not started
+S-26,Know which app I'm running,Shared,wm_smoke (rewrite: per app),settings,install_and_boot,-,n/a (new in 4.0.0),not started
+S-27,Tell which app wrote a trouble row,Shared,diag check (rewrite),-,install_and_boot,-,n/a (new in 4.0.0),not started
+S-28,Find or create the shared data folder,Shared,"datasets fresh,foreign_folder; install order (rewrite)",-,install_order,install order,n/a (new in 4.0.0),not started
+W-01,Turn the assistant on,Plane health,wm_smoke,-,settings_page,-,covered,not started
+W-02,Hear a limit in flight,Plane health,wm_replay limits,-,gas_flight (log only),speech,covered,not started
+W-03,Check the engine before takeoff,Plane health,wm_smoke live view,live screen,gas_flight,yes,covered,not started
+W-04,Know where a flight starts and ends,Plane health,wm_replay,-,gas_flight,yes,covered,not started
+W-05,Measure the flight,Plane health,wm_replay; Skywing replay (Mac),-,gas_flight,-,covered,not started
+W-06,Compare my ground run-up,Plane health,wm_replay,run-up detail,gas_flight,yes,covered,not started
+W-07,Compare my full-throttle RPM,Plane health,wm_replay,-,gas_flight,-,covered,not started
+W-08,See only real changes,Plane health,wm_replay; datasets wm_seasons,-,gas_flight,-,covered,not started
+W-09,Learn a new plane or sensor,Plane health,wm_replay; datasets wm_seasons,-,gas_flight,-,covered,not started
+W-10,See the last flight's report as home,Plane health,wm_smoke,report,gas_flight,yes,covered,not started
+W-11,Read the report at any layout,Plane health,wm_smoke 800x480,both layouts,slots_and_themes,full screen,covered,not started
+W-12,Read every row the same way,Plane health,wm_smoke,report,gas_flight,-,covered,not started
+W-13,Get to my flight counts,Plane health,wm_smoke count tile,count page,gas_flight,yes,covered,not started
+W-14,Look into one metric,Plane health,wm_smoke detail budget,detail pages,gas_flight,-,covered,not started
+W-15,Be told about changes after landing,Plane health,wm_smoke pop-up,pop-up,gas_flight,vibration,covered,not started
+W-16,Decide what a change means,Plane health,wm_smoke,-,gas_flight,yes,covered,not started
+W-17,Set the assistant up,Plane health,wm_smoke settings,settings,"settings_page,worst_case",-,covered,not started
+W-18,Read Wingman's status line,Plane health,wm_smoke,every state,gas_flight,-,covered,not started
+W-19,Keep the assistant's history,Plane health,"datasets wm_seasons,shaped_like_gihad",-,upgrade_310,real data on Mac,covered,not started
+W-20,Record each plane's engine,Plane health,engine profile check (rewrite),settings,"settings_page,upgrade_310",yes,n/a (new in 4.0.0),not started
