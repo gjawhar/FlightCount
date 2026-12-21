@@ -33,7 +33,7 @@ resumable slices (BEST_PRACTICES 4e). Flight Count does this from 4.0.1; Wingman
 
 | App, version | Callback | Figure | Why accepted | Ends when |
 | --- | --- | --- | --- | --- |
-| none | | | | |
+| Flight Count 4.0.1 | the whole-file fallback read (cnt_core loadLogWhole): only after two stepped reads of the same log failed, e.g. a firmware that drops open file handles between wakeups | ~117k at 1,000 flights (4.0.0's read), once, with a `load_whole` diag row | rare by construction (never seen in the simulator or harness outside a planted fault); without it such a firmware would never show counts; Gihad's X20RS on Ethos 1.6.6 ran a 200k wakeup without an abort (probe P6, 2026-12-21) | the fallback is made stepped too, or no `load_whole` row appears in field diag logs through one season |
 
 Closed: Flight Count 4.0.0's first-load and re-read wakeups (117,573 at 1,000 flights).
 Flight Count 4.0.1 reads the log one 2 KB step a wakeup (BEST_PRACTICES 4e): heaviest wakeup

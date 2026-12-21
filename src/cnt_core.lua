@@ -918,6 +918,9 @@ end
 -- ---------------------------------------------------------------- totals
 
 function core.ready() return S.loaded and S.log ~= nil end
+-- true while the log is being read in steps (a re-read keeps ready() true meanwhile):
+-- settings changes wait for it, so they act on the log as the card holds it
+function core.busy() return S.job ~= nil end
 function core.error() return (not S.loaded) and S.loadError or nil end
 
 function core.lifetime()

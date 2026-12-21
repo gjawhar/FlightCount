@@ -365,6 +365,90 @@ a = start(fc()); tickAll({ a }, 4)
 check("lost handle: counts shown from the whole-file read", life(a) == 300, life(a))
 check("lost handle: diag says so", (FS[DATA .. "diag.csv"] or ""):find(",load_whole,", 1, true) ~= nil)
 
+-- QA's 4.0.1 list (loading window)
+local function widgetApp()
+  storage = { read = function() return nil end, write = function() end }
+  local M = { app = { id = "flightcount", name = "Flight Count", version = "4.0.1" } }
+  for _, f in ipairs({ "cnt_core.lua", "ui_draw.lua", "cnt_screen.lua", "cnt_config.lua", "fc_widget.lua" }) do
+    assert(realLoadfileForWingman(DIST_DIR .. "/" .. f))()(M)
+  end
+  return M
+end
+local function rows(kind)
+  local n = 0
+  for _ in (FS[DATA .. "M1.csv"] or ""):gmatch("\n%d+,[^,]*," .. kind .. ",") do n = n + 1 end
+  return n
+end
+
+-- 15 Undo and Erase picked in settings before the log is read apply once, after the read
+for _, what in ipairs({ "undo", "erase" }) do
+  reset()
+  start(fc())
+  bigLog(300)
+  local M = widgetApp()
+  local widget = {}
+  M.widget.create(widget)
+  M.widget.wakeup(widget)            -- binds, first 2 KB step
+  check(what .. " while loading: the log is still being read", M.core.busy())
+  widget.pending[what] = true
+  M.widget.write(widget)
+  check(what .. " while loading: kept, nothing written yet", widget.applyLater == true and rows(what == "undo" and "u" or "e") == 0)
+  for _ = 1, 10 do tick(1); M.widget.wakeup(widget) end
+  if what == "undo" then
+    check("undo while loading: applied once after the read", rows("u") == 1 and M.core.view(clock).lifetime == 299,
+      rows("u") .. " u rows, shows " .. tostring(M.core.view(clock).lifetime))
+  else
+    check("erase while loading: applied once after the read", rows("e") == 1 and M.core.view(clock).lifetime == 0,
+      rows("e") .. " e rows, shows " .. tostring(M.core.view(clock).lifetime))
+  end
+end
+
+-- 16 two Flight Count widgets on one screen poll the same model's counter through the
+-- loading window: one activation, one row (S-05)
+reset()
+start(fc())
+bigLog(300)
+a = fc(); a.init(); a.service()
+setSwitch(a); SW.on = false; a.poll(clock); a.poll(clock)
+SW.on = true; a.poll(clock); a.poll(clock)
+tick(1); a.service(); a.poll(clock); a.poll(clock)
+SW.on = false; a.poll(clock); a.poll(clock)
+tickAll({ a }, 4); a.poll(clock)
+check("two widgets while loading: one row (S-05)", fRows("M1") == 301 and life(a) == 301, fRows("M1"))
+
+-- 17 a countdown (delay > 0) that ends while the log is read, and one that starts during the
+-- read and ends after it: each counted once, at the time it came due (S-02)
+for _, case in ipairs({ { n = 1000, delay = 2, label = "ends during the read" }, { n = 300, delay = 6, label = "ends after the read" } }) do
+  reset()
+  start(fc())
+  bigLog(case.n)
+  a = fc(); a.init(); a.service()
+  local cc = a.cfg(); cc.switch, cc.delay, cc.onePerCycle = switch, case.delay, false
+  SW.on = false; a.poll(clock)
+  SW.on = true; a.poll(clock)
+  local due = clock + case.delay
+  for _ = 1, case.delay + 1 do tick(1); a.service(); a.poll(clock) end
+  if case.n == 1000 then check("countdown " .. case.label .. ": the read was still running when it came due", a.S.job ~= nil and fRows("M1") == case.n) end
+  SW.on = false; a.poll(clock)
+  tickAll({ a }, 25)
+  check("countdown " .. case.label .. ": counted once", fRows("M1") == case.n + 1 and life(a) == case.n + 1, fRows("M1") .. " rows")
+  check("countdown " .. case.label .. ": at the time it came due", (FS[DATA .. "M1.csv"] or ""):find("\n" .. due .. ",", 1, true) ~= nil)
+end
+
+-- 18 a model switch while the log is read: nothing lands on the old model, the new model
+-- loads cleanly
+reset()
+start(fc())
+bigLog(1000)
+a = fc(); a.init(); a.service()
+setSwitch(a); SW.on = false; a.poll(clock); SW.on = true; a.poll(clock); SW.on = false; a.poll(clock)
+newModel("Jet", "jet.bin")
+for _ = 1, 6 do tick(1); a.checkModel(); a.service(); a.poll(clock) end
+tickAll({ a }, 3)
+check("switch while loading: no row on the old model", fRows("M1") == 1000, fRows("M1"))
+check("switch while loading: the new model is bound and read", a.S.key == "M2" and life(a) == 0 and not a.S.job,
+  tostring(a.S.key) .. " " .. tostring(life(a)))
+
 print(string.format("\n%d checks, %d failed", checks, failures))
 if failures > 0 then error(failures .. " TEST(S) FAILED") end
 print("ALL TESTS PASSED")

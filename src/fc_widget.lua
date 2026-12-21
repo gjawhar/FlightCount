@@ -144,7 +144,7 @@ return function(M)
     if perf.lastWake and t0 >= perf.lastWake and t0 - perf.lastWake > perf.gapMax then perf.gapMax = t0 - perf.lastWake end
     perf.lastWake = t0
     local ok, err = pcall(counterTick)
-    if ok and widget.applyLater and core.ready() then
+    if ok and widget.applyLater and core.ready() and not core.busy() then
       widget.applyLater = nil
       ok, err = pcall(config.apply, widget)
       pcall(core.view, os.time())        -- paint reads the cached view: rebuild it now
@@ -214,6 +214,6 @@ return function(M)
     storage.write("cfgAt", cfg.at)
     -- undo, erase and flights before act on the log: before it is read they wait for
     -- the first wakeup that has it (W.wakeup), so nothing picked is dropped
-    if core.ready() then config.apply(widget) else widget.applyLater = true end
+    if core.ready() and not core.busy() then config.apply(widget) else widget.applyLater = true end
   end
 end
