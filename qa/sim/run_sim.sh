@@ -5,13 +5,31 @@
 # Needs Node 18+. Downloads the simulator from FrSky's release page on first use
 # (cached in ~/.cache/ethos-tools). Works in GitHub Actions and on a Mac.
 set -u
-ET="${1:?ethos-tools dir}"; RADIO="${2:-X20RS}"; APP="${3:-Wingman}"
+ET="${1:?ethos-tools dir}"; RADIO="${2:-X20RS}"; APP="${3:-Wingman}"; SEED="${4:-}"
+# SEED: a generated dataset (qa/datasets/out/<name>) whose model M1 is re-filed to the
+# simulator's first model (model00.bin), so the assistant has a flight history to report.
 RUN="node $ET/simulation/run_wasm.js"
 OUT="qa-sim-out/$RADIO"; ST="qa-sim-radio/$RADIO"
 rm -rf "$OUT" "$ST"; mkdir -p "$OUT" "$ST/scripts" "$ST/macros"
 cp -r "$APP" "$ST/scripts/"
 cp qa/sim/macros/*.lua "$ST/macros/"
 mkdir -p "$ST/documents"
+if [ -n "$SEED" ] && [ -d "$SEED/scripts/FlightCountData" ]; then
+  cp -r "$SEED/scripts/FlightCountData" "$ST/scripts/"
+  python3 - "$ST/scripts/FlightCountData/models.csv" <<'PY'
+import sys
+p = sys.argv[1]; lines = open(p).read().splitlines()
+out = []
+for l in lines:
+    f = l.split(",")
+    if f[0] == "M1":
+        f[1], f[2] = "model00.bin", "0|0"
+        l = ",".join(f)
+    out.append(l)
+open(p, "w").write("\n".join(out) + "\n")
+PY
+  echo "seeded from $SEED"
+fi
 [ -f copy/tools/firmware_checks.lua ] && cp copy/tools/firmware_checks.lua "$ST/macros/"
 PORT=8765
 step() { echo "== $*"; }
@@ -115,6 +133,25 @@ step "measure fonts and copy's widths on real firmware"
 $RUN startMacro /macros/qa_measure.lua 120000 --port $PORT > "$OUT/measure.json" 2>&1
 cp "$ST/documents/qa_measure.csv" "$OUT/" 2>/dev/null && note "measure: $(tr '\n' ';' < "$OUT/qa_measure.csv")" || note "measure: no csv ($(head -c 200 "$OUT/measure.json"))"
 cp "$ST/documents/qa_firmware_shot.png" "$OUT/09-firmware-shot.png" 2>/dev/null || note "no firmware-side screenshot"
+
+step "OCR test: assistant on through the settings form, Report home"
+# back to one full-page widget so the long press lands on it
+python3 - "$OUT/model.json" "$OUT/model-full.json" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1])); m = m.get("model", m)
+m["name"] = "QA PLANE"
+m["screens"] = [{"key": "full_screen", "widgets": [{"key": "flcnt20", "title": False}]}]
+json.dump(m, open(sys.argv[2], "w"))
+PY
+$RUN applyModelJson "$OUT/model-full.json" --port $PORT > /dev/null 2>&1
+$RUN wait 4000 --port $PORT > /dev/null 2>&1
+dismiss
+if [ -d "$ET/simulation/tests" ]; then
+  cp qa/sim/tests/test_*.py "$ET/simulation/tests/"
+  ( cd "$ET/simulation" && timeout 600 python3 tests/run_tests.py --port $PORT --out "$OLDPWD/$OUT/ocr" wingman_assistant ) > "$OUT/ocr.txt" 2>&1
+  note "ocr test exit $?: $(grep -E 'QA OCR|FAIL|PASS|Error|error' "$OUT/ocr.txt" | tr '\n' ' ' | head -c 2500)"
+  find "$OUT/ocr" -name '*.png' -exec cp {} "$OUT/" \; 2>/dev/null
+fi
 
 step "probe again with the widget placed"
 $RUN startMacro /macros/qa_probe.lua 120000 --port $PORT > "$OUT/macro2.json" 2>&1

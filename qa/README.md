@@ -29,12 +29,42 @@ lua_lint (it only saw calls, so a typo like `sytem.x` passed). Simulator: Node 1
 [FrSkyRC/ethos-tools](https://github.com/FrSkyRC/ethos-tools) (the cloud container can't download the simulator;
 GitHub Actions and Gihad's Mac can, see MAC_SETUP.md).
 
-## Integration branch
+## Integration branch and routine
 
-`claude/project-thread-3fdygo` (QA's branch) is the team's integration branch: QA merges every role's branch into it so CI
-tests the whole team's work together. Merged 2026-12-21: PM (4d4fc6), design (76nqbz), copy (kxg4s6), build (267wo9);
-the only conflict was .gitignore. Roles keep working on their own branches; QA merges again after each push and tells the
-owning role about any conflict. Nothing goes to main.
+`claude/project-thread-3fdygo` (QA's branch) is the team's integration branch. Every role keeps working on its own
+`claude/*` branch (each thread can push only its own); QA merges them here so CI tests the whole team's work together.
+Nothing goes to main: Gihad merges to main himself, from a PR, after the gates.
+
+| Branch | Role |
+| --- | --- |
+| claude/project-thread-4d4fc6 | Product management |
+| claude/project-thread-76nqbz | Design |
+| claude/project-thread-kxg4s6 | Copywriting |
+| claude/project-thread-267wo9 | Build |
+| claude/project-thread-3fdygo | QA, and the integration branch |
+
+**Who and when.** QA merges. A role tells QA "pushed <commit>" when it finishes a piece of work (a "done" message to
+the coordinator counts); QA merges that branch within the hour, and also sweeps all four before any sign-off or rehearsal:
+
+```
+for b in 4d4fc6 76nqbz kxg4s6 267wo9; do
+  git fetch origin claude/project-thread-$b && git merge --no-edit origin/claude/project-thread-$b
+done
+bash tools/setup_dev.sh && python3 qa/selftest.py   # then push; CI runs everything
+```
+
+**A merge conflicts.** Folders have owners: product/ team/ (PM), design/ (design), copy/ (copywriting), build/ tools/
+template/ (build), qa/ harness/ .github/ (QA). QA resolves a conflict only in its own folders or a shared file such as
+.gitignore (keep both sides). A conflict inside another role's folder: QA keeps the integration branch's version,
+finishes the merge, and messages the owner with the file and both versions; the owner fixes it on their branch and QA
+merges again. Moved or deleted files follow the owner of the destination folder (example 2026-12-21: design retired
+its render copy into qa/snapshots; QA kept the snapshots and design's pointer README).
+
+**A merge turns CI red.** QA reads the failing step and its self-test. If the cause is in a role's folder, QA reverts
+that merge on the integration branch (`git revert -m 1 <merge>`), pushes so the branch is green again, and messages the
+owner with the failing step and output; the owner fixes it on their branch. If the cause is a QA check that is wrong
+(a planted bug's anchor moved, a snapshot that design signed off), QA fixes the check in the same push. The
+integration branch is never left red overnight.
 
 ## Reading simulator runs from the cloud
 

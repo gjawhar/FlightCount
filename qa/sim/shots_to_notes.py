@@ -6,15 +6,19 @@ so each screenshot is shrunk, base64-encoded and split across notices titled
 "shot <name> <i>/<n>". qa/sim/notes_to_shots.py puts them back together.
     python3 qa/sim/shots_to_notes.py qa-sim-out/X20RS/04-wingman-full_screen.png ...
 """
-import base64, io, os, sys
+import base64, glob, io, os, sys
 
 from PIL import Image
 
 CHUNK = 4000          # GitHub cuts an annotation message at 4096 characters
 for path in sys.argv[1:]:              # GitHub keeps 10 annotations per step: two shots per call
-    if not os.path.exists(path):
-        print("::notice title=shot missing::" + path)
-        continue
+    if not os.path.exists(path):              # the OCR framework prefixes its names: match by stem
+        stem = os.path.basename(path).rsplit(".", 1)[0]
+        hits = sorted(glob.glob("**/*%s*.png" % stem, recursive=True))
+        if not hits:
+            print("::notice title=shot missing::" + path)
+            continue
+        path = hits[-1]
     im = Image.open(path).convert("RGB")
     im = im.resize((im.width // 2, im.height // 2))
     buf = io.BytesIO()

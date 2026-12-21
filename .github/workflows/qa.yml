@@ -79,21 +79,28 @@ jobs:
         with:
           path: ~/.cache/ethos-tools
           key: ethos-sim-${{ matrix.radio }}-v1
-      - name: Boot the simulator, run the probe, take screenshots
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: OCR test dependencies (FrSky's test framework)
+        run: pip install -q -r ../ethos-tools/simulation/tests/requirements.txt pillow
+      - name: Boot the simulator, run the probe and the OCR test, take screenshots
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: qa/sim/run_sim.sh ../ethos-tools ${{ matrix.radio }} Wingman
+          TZ: UTC
+        run: |
+          python3 qa/datasets/gen.py
+          qa/sim/run_sim.sh ../ethos-tools ${{ matrix.radio }} Wingman qa/datasets/out/shaped_like_gihad
       - name: Screenshots as notes, 1 (the cloud QA session can't download artifacts)
         if: always() && matrix.radio == 'X20RS'
         run: |
-          pip install pillow > /dev/null
-          cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 03b-home-dismissed.png 05-wingman-full_screen_borderless.png
+          cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-02-long-press.png ocr-03-settings.png
       - name: Screenshots as notes, 2
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 06-wingman-full_screen.png 07-wingman-2x1.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-05-assistant-on.png ocr-06-report-home.png
       - name: Screenshots as notes, 3
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 09-firmware-shot.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-01-home.png 05-wingman-full_screen_borderless.png
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
