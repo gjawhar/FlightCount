@@ -48,6 +48,7 @@ class Sim:
         self.root = os.path.abspath("qa-sim-radio/model-%s-%s" % (RADIO, tag))
         shutil.rmtree(self.root, ignore_errors=True)
         os.makedirs(os.path.join(self.root, "models"))
+        os.makedirs(os.path.join(self.root, "macros"))
         for name, src in (seed_models or {}).items():
             shutil.copy(src, os.path.join(self.root, "models", name))
         self.log = open(os.path.join(OUT, "sim-%s.log" % tag), "w")
@@ -215,8 +216,18 @@ for label, val, want in [("CH1 centre = subtrim", ch(0, 0), 5.0), ("CH2 centre =
     note("  %-4s %-26s want %s, radio sends %s" % ("ok" if ok else "DIFF", label, want, val))
     if not ok:
         FAILS.append("outputs")
+note("controls:", json.dumps(cmd("getControls"))[:400])
 for i in range(4):
     cmd("setAnalog", i, 0)
+# the same seen from Lua: the sticks and channels as the firmware reports them
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qa_sticks.lua"), os.path.join(s.root, "macros", "qa_sticks.lua"))
+note("macro:", json.dumps(cmd("startMacro", "/macros/qa_sticks.lua", 60000, timeout=90))[:300])
+lg = cmd("getLog")
+for l in (lg.get("lines") or lg.get("log") or []):
+    l = l if isinstance(l, str) else json.dumps(l)
+    if "QA " in l or "rror" in l:
+        note("  log:", l[:250])
+outputs("after Lua move")
 note("trims:", json.dumps(cmd("getTrims"))[:200])
 models = cmd("listFiles", "/models")
 note("models folder:", json.dumps(models)[:300])
