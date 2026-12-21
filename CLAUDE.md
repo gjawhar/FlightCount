@@ -11,23 +11,24 @@ The contract between them is `FLIGHTCOUNTDATA_SPEC.md` (owned by build, byte-ide
 which run Wingman 3.1.0 exactly as released (`qa/fixtures/Wingman-3.1.0/`, never shipped,
 never edited). Wingman's repo keeps the same spec and tests.
 
-**Read [`BEST_PRACTICES.md`](https://github.com/gjawhar/DLGThrowTrainer/blob/main/BEST_PRACTICES.md) first.**
+**Read [`BEST_PRACTICES.md`](BEST_PRACTICES.md) first** (repo root; identical copy in the Wingman repo; approved additions 2026-12-21).
 Several rules cost failed field tests; don't "correct" them back to standard Lua idioms.
 In particular: create loads modules only (under 3k instructions whatever the log size);
 configure and write never read the log; paint never computes.
 
 ## Layout
 
-- `apps/flightcount/` app.json, `fc_widget.lua` (callbacks), RELEASE_NOTES.md
-- `shared/counter/cnt_core.lua` storage, model identity, counting, cross-app rules
+- `src/` the whole app, one folder (radio file names kept from 4.0.0):
+  app.json, `fc_widget.lua` (callbacks), RELEASE_NOTES.md;
+  `cnt_core.lua` storage, model identity, counting, cross-app rules
   (log sync, dedupe against Wingman's row, models.csv merge, record recovery,
-  new-model wait); `cnt_screen.lua`, `cnt_config.lua`, `shared/ui/ui_draw.lua`
+  new-model wait); `cnt_screen.lua`, `cnt_config.lua`, `ui_draw.lua`
 - `template/main.lua.in` the stamped main.lua (lazy loader, pcall'd callbacks)
 
 ## Workflow
 
 - `bash tools/setup_dev.sh` once per machine. Use `lupa.lua54` (plain `lupa` is Lua 5.5).
-- `python3 tools/build.py flightcount` first: every check below tests `dist/FlightCount4`.
+- `python3 tools/build.py` first (reads `src/app.json`; `flightcount` as a name still works): every check below tests `dist/FlightCount4`.
 - `python3 harness/fc_run.py`: core tests + `harness/fc_family.lua` (Flight Count and
   Wingman 3.1.0 on one card).
 - `python3 harness/fc_budget.py`: instruction counts on a 1,000-flight log.
@@ -35,4 +36,4 @@ configure and write never read the log; paint never computes.
 - `python3 qa/datasets/gen.py && python3 qa/datasets/verify.py`: upgrade test.
 - `python3 qa/selftest.py`: every planted bug must turn a check red.
 - Firmware: `qa/sim/run_sim_fc.sh` (CI job "Flight Count on the Ethos firmware simulator").
-- Release: `python3 tools/build.py flightcount --release flightcount-v<version>`; see build/RELEASE.md.
+- Release: `python3 tools/build.py --release flightcount-v<version>`; see build/RELEASE.md.

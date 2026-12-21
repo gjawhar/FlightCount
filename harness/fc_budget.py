@@ -3,12 +3,11 @@
     python3 tools/build.py flightcount && python3 harness/fc_budget.py [--flights N]
 
 Counts every Lua VM instruction (debug.sethook, count 1) of: the first create (module
-load only), a paint before the first wakeup, the first wakeup (binds the model and reads
-the whole log, as Flight Counter 2 and Wingman 3.1.0 do in create), a steady wakeup, the wakeup that re-reads the log after another app's
-row, and paint in every slot size (full frame, and a lite slide frame at full page).
-Prints a table; exits 1 when a figure passes build's limits (BUDGETS.md: create 3k, wakeup 10k steady,
-paint 12k; the first wakeup and the re-read wakeup parse the whole log as 3.1.0 does, an
-accepted exception recorded in build/BUDGETS.md).
+load only), a paint before the first wakeup, the wakeups that read the log (4.0.1: one
+2 KB step a wakeup, BEST_PRACTICES 4e), a steady wakeup, the wakeups that re-read the log
+after another app's row, and paint in every slot size (full frame, and a lite slide frame
+at full page). Prints a table; exits 1 when a figure passes build's limits (BUDGETS.md:
+create 3k, every wakeup 10k, steady wakeup 5k, paint 10k).
 """
 import os
 import sys
@@ -94,13 +93,24 @@ put("paint before the first wakeup", count(REG.paint, W))
 local cv = m.M.core.cachedView(clock)
 put("  ...an error after it (1 = yes)", (m.lastError or cv.error) and 1 or 0)
 put("  ...log read before the first wakeup (1 = yes)", cv.ready and 1 or 0)
-put("first wakeup (binds, reads the whole log)", count(REG.wakeup, W))
+local function untilReady(label)
+  local most, n = 0, 0
+  repeat
+    n = n + 1
+    most = math.max(most, count(REG.wakeup, W))
+    clock = clock + (n % 20 == 0 and 1 or 0); tclock = tclock + 0.05
+  until (m.M.core.ready() and not m.M.core.S.job) or n > 2000
+  put(label .. ": heaviest wakeup", most)
+  put(label .. ": wakeups to finish", n)
+end
+untilReady("first load")
 local steady = 0
 for i = 1, 6 do clock = clock + 1; tclock = tclock + 1; steady = math.max(steady, count(REG.wakeup, W)) end
 put("steady wakeup (max of 6)", steady)
 FS["SCRIPTS:/FlightCountData/M1.csv"] = FS["SCRIPTS:/FlightCountData/M1.csv"] .. string.format("%d,%s,f,1,\n", clock, os.date("%Y-%m-%d", clock))
 clock = clock + 1; tclock = tclock + 1
-put("wakeup re-reading the log after another app's row", count(REG.wakeup, W))
+put("re-read wakeup: counts shown meanwhile (1 = yes)", m.M.core.ready() and 0 or 1)
+untilReady("re-read after another app's row")
 for _, sz in ipairs({ { 800, 480 }, { 784, 314 }, { 784, 294 }, { 784, 152 }, { 784, 132 }, { 388, 152 }, { 388, 132 }, { 256, 95 }, { 190, 56 } }) do
   CW, CH = sz[1], sz[2]
   W.wantPaint = true; tclock = tclock + 1
@@ -120,16 +130,17 @@ if not os.path.isdir(DIST):
 os.chdir(DIST)
 lua = lupa.LuaRuntime(unpack_returned_tuples=True)
 res = lua.execute(LUA, N)
-limits = {"steady": 10000, "re-reading": 10000 * 20, "paint": 12000}
 bad = []
-print("Flight Count %s on a %d-flight log (VM instructions)" % ("4.0.0", N))
+print("Flight Count on a %d-flight log (VM instructions)" % N)
 for i in range(1, len(res) + 1):
     name, n = res[i][1], res[i][2]
     print("  %-50s %8d" % (name, n))
-    if name.startswith("steady") and n > 10000: bad.append(name)
-    if name.startswith("paint") and n > 12000: bad.append(name)
+    if name.startswith("steady") and n > 5000: bad.append(name)
+    if "heaviest wakeup" in name and n > 10000: bad.append(name)
+    if name.startswith("re-read wakeup: counts") and n != 0: bad.append(name)
+    if name.startswith("paint") and n > 10000: bad.append(name)
     if name.startswith("create") and n > 3000: bad.append(name)
     if name.startswith("  ...") and n != 0: bad.append(name.strip(". "))
 if bad:
     print("over budget: " + ", ".join(bad)); sys.exit(1)
-print("within build's limits (create 3k, wakeup 10k steady, paint 12k)")
+print("within BEST_PRACTICES 4f limits (create 3k, every wakeup 10k, steady 5k, paint 10k)")

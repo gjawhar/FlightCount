@@ -1,14 +1,14 @@
 # Code review SOP and checklist (build role)
 
-Status: proposal, 2026-12-21. Build signs off code review on every PR and every change
-under `shared/`. QA signs off separately (tests, simulator, acceptance criteria).
+Status: proposal, 2026-12-21. Build signs off code review on every PR that
+changes `src/`, `template/` or `tools/`. QA signs off separately (tests, simulator, acceptance criteria).
 
 ## SOP
 
 1. **Before review starts** the PR must show, in its description:
    - the use case ids it implements (product management) and the approved mockup link (design);
    - the copywriting sign-off for any new or changed words;
-   - `python3 tools/build.py <app>` OK for every app it touches (all apps if `shared/` changed);
+   - `python3 tools/build.py` OK (and `python3 tools/build.py template` if `template/` or `tools/` changed);
    - harness, smoke and render runs green, with the budget table from the smoke output.
    Missing any of these: build replies "not ready for review" with the list and stops.
 2. **Read the diff against the standard.** Go through the checklist below. Every finding
@@ -19,7 +19,7 @@ under `shared/`. QA signs off separately (tests, simulator, acceptance criteria)
 4. **Decide.** Approve when no blocker is open. A disagreement the author and build can't
    settle goes to Gihad with both views and build's recommendation, in plain language.
 5. **After merge,** if the review found a new kind of bug, add a checklist line here and,
-   if it is an Ethos lesson, a proposed BEST_PRACTICES rule.
+   if it is an Ethos lesson, a new BEST_PRACTICES rule (both repos, two PRs).
 
 Turnaround: review the same session the PR is marked ready. Keep PRs small: one use case
 or one refactor step per PR. A refactor PR changes no behaviour and says so.
@@ -37,7 +37,7 @@ or one refactor step per PR. A refactor PR changes no behaviour and says so.
 - [ ] No globals, no `require`; dependencies read from `M` and listed earlier in app.json.
 - [ ] Locals declared above first use.
 - [ ] Pure logic stays pure; Ethos calls only in modules allowed to make them.
-- [ ] Shared code only if a second app uses it; app code does not leak into `shared/`.
+- [ ] Every module is in `src/`; no code copied in from the other app's repo without a spec reason.
 - [ ] Rare pages are lazy modules.
 
 ### Callbacks and budgets (principle 5; BEST_PRACTICES 4, 4b)
@@ -73,12 +73,12 @@ or one refactor step per PR. A refactor PR changes no behaviour and says so.
 - [ ] No source enumeration while building the form; risky rows under their own pcall.
 - [ ] Destructive actions applied on close; last rows focusable; edits take effect at once.
 
-### Tests (BEST_PRACTICES 9; proposed 9c-9e)
+### Tests (BEST_PRACTICES 9, 9b-9e)
 - [ ] New behaviour has harness checks, edge cases included, using radio-like mocks.
 - [ ] New checks have a self-test that goes red on the planted bug.
 - [ ] lua_lint and LuaLS: no errors; LuaLS warnings not above the baseline in BUDGETS.md.
 - [ ] Render snapshots updated and looked at for layout changes.
 
-### Release (BEST_PRACTICES 10; proposed 10b)
+### Release (BEST_PRACTICES 10, 10b)
 - [ ] app.json version, release notes heading and tag agree (build `--release` checks).
 - [ ] CLAUDE.md and FEEDBACK.md updated with what changed and what is unverified on hardware.

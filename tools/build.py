@@ -1,6 +1,7 @@
 """Assembles one family app's radio folder and release ZIP (build role).
 
-    python3 tools/build.py <app>                # apps/<app>/app.json -> dist/<Folder>/ + checks
+    python3 tools/build.py [<app>]              # src/app.json -> dist/<Folder>/ + checks; the name is
+                                                # optional (one app per repo) and must match its id
     python3 tools/build.py <app> --zip          # also dist/<App>-v<version>.zip
     python3 tools/build.py <app> --release TAG  # release checks: TAG = <tagPrefix><version>,
                                                 # release notes heading names the version, ZIP built
@@ -10,8 +11,9 @@ Steps (refuses to finish if any fails; see build/README.md):
   1. Read and check app.json (id, name, key <= 7 characters, folder, version, modules).
   2. Assemble dist/<Folder>/: main.lua stamped from template/main.lua.in, app.lua
      (id, name, version, commit, module lists), and a copy of each listed module.
-     Nothing unlisted goes in. Radio file names must be unique and carry their
-     layer's prefix (lib_, cnt_, ui_ for shared/; the app's own prefix for its files).
+     Nothing unlisted goes in. Every module lives in the app's own folder (src/, or
+     template/app/), and radio file names must be unique and start with a layer prefix
+     (lib_, cnt_, ui_) or the app's own prefix.
   3. Static checks on the folder: compiles with real Lua 5.4 (lupa), tools/lua_lint.py.
   4. Load check under lupa: main.lua's registration loads no module and opens no file;
      the first create loads every core module and no lazy one.
@@ -43,7 +45,7 @@ KEY_RX = re.compile(r"^[a-zA-Z0-9]{1,7}$")          # Ethos: max 7 characters (B
 FOLDER_RX = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
 ID_RX = re.compile(r"^[a-z][a-z0-9]{1,31}$")
 VERSION_RX = re.compile(r"^\d+\.\d+\.\d+$")
-SHARED_PREFIX = {"shared/lib/": "lib_", "shared/counter/": "cnt_", "shared/ui/": "ui_"}
+LAYER_PREFIXES = ("lib_", "cnt_", "ui_")   # radio file names kept from 4.0.0; one repo per app, no shared code
 RESERVED = {"main.lua", "app.lua"}
 CREATE_LIMIT = 3000   # VM instructions for create, module load included (BUDGETS.md)
 
@@ -55,7 +57,7 @@ class BuildError(Exception):
 def app_json_path(app):
     if app == "template":
         return os.path.join(ROOT, "template", "app", "app.json")
-    return os.path.join(ROOT, "apps", app, "app.json")
+    return os.path.join(ROOT, "src", "app.json")
 
 
 def load_app(app):
@@ -79,6 +81,8 @@ def load_app(app):
     if not isinstance(mods.get("core"), list) or not mods["core"]: bad.append("modules.core must list at least one file")
     if bad:
         raise BuildError("app.json: " + "; ".join(bad))
+    if app != "template" and a["id"] != app:
+        raise BuildError("src/app.json is '%s', not '%s' (this repo holds one app)" % (a["id"], app))
     a["_dir"] = os.path.dirname(p)
     return a
 
@@ -102,13 +106,11 @@ def module_files(a):
             if name in seen:
                 bad.append("radio file name used twice: %s (%s, %s)" % (name, seen[name], rel))
             seen[name] = rel
-            for d, p in SHARED_PREFIX.items():
-                if rel.startswith(d) and not name.startswith(p):
-                    bad.append("%s must start with %s" % (rel, p))
-            if rel.startswith(app_rel) and prefix and not name.startswith(prefix):
-                bad.append("%s must start with the app prefix %s" % (rel, prefix))
-            if not (rel.startswith("shared/") or rel.startswith(app_rel)):
-                bad.append("%s is neither shared nor this app's" % rel)
+            allowed = LAYER_PREFIXES + ((prefix,) if prefix else ())
+            if rel.startswith(app_rel) and prefix and not name.startswith(allowed):
+                bad.append("%s must start with %s" % (rel, " or ".join(allowed)))
+            if not rel.startswith(app_rel):
+                bad.append("%s is outside the app's folder %s" % (rel, app_rel))
             out.append((src, name, lazy))
     if bad:
         raise BuildError("modules: " + "; ".join(bad))
@@ -332,11 +334,19 @@ def create_instructions(dest, a, files):
 
 
 def main(argv):
-    if not argv or argv[0] in ("-h", "--help"):
+    if argv and argv[0] in ("-h", "--help"):
         print(__doc__)
         return 2
-    app = argv[0]
     tag = argv[argv.index("--release") + 1] if "--release" in argv else None
+    pos = [x for i, x in enumerate(argv) if not x.startswith("--") and not (i and argv[i - 1] == "--release")]
+    app = pos[0] if pos else None
+    if app is None:   # one app per repo: the name is optional and read from src/app.json
+        try:
+            with open(app_json_path(None), encoding="utf-8") as f:
+                app = json.load(f)["id"]
+        except (OSError, ValueError, KeyError) as e:
+            print("build: REFUSED: no app named and src/app.json unreadable (%s)" % e)
+            return 1
     try:
         dest, zpath, problems = build(app, want_zip="--zip" in argv, tag=tag)
     except BuildError as e:

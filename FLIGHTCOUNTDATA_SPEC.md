@@ -182,7 +182,7 @@ Until the kit lands, Flight Count's cross-app checks are `harness/fc_family.lua`
 A change is a new spec version (1.1 for an added file or trailing column, 2.0 for a
 changed meaning): written here first, approved by Gihad when it
 changes what a pilot sees, implemented in both repos, and proven by the compatibility
-test with old data in the new app and new data in the old app (proposed rule 9e).
+test with old data in the new app and new data in the old app (BEST_PRACTICES 9e).
 It lands as two PRs, one per repo, with the same spec file and `KIT_VERSION`; neither
 merges until both are green. Build signs off the spec, QA the kit.
 

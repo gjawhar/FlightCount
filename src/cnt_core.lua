@@ -31,6 +31,8 @@ local V1_DIRS      = { "SCRIPTS:/FlightCount/Files/", "/scripts/FlightCount/File
 local DATA_DIRS    = { "SCRIPTS:/FlightCountData/", "/scripts/FlightCountData/" }
 local MODEL_DIRS   = { "/models/", "RADIO:/models/", "SD:/models/", "/", "RADIO:/", "SD:/" }
 local SETTLE_SEC   = 3     -- a changed model file name gets this long to settle
+local CHUNK        = 2048  -- bytes read per wakeup while a log loads (BEST_PRACTICES 4e)
+local JOB_FAILS    = 2     -- failed stepped loads before the whole-file read is used
 
 local S = {
   dir = nil,            -- resolved data folder
@@ -56,6 +58,8 @@ local S = {
   viewCache = nil, viewDay = nil, viewVersion = nil,
   needNl = {},          -- path -> true while its last line lacks a newline
   size = {},            -- path -> the log's size as this app last read or wrote it (syncLog)
+  job = nil,            -- the log being read in steps (startLoad / stepLoad), or nil
+  jobFails = 0,         -- stepped loads that failed since the last good one
 }
 core.S = S
 
@@ -394,7 +398,8 @@ end
 -- ---------------------------------------------------------------- log
 
 local function emptyLog()
-  return { before = 0, beforeV1 = false, ts = {}, date = {}, startDate = nil, lastTs = nil }
+  return { before = 0, beforeV1 = false, ts = {}, date = {}, startDate = nil, lastTs = nil,
+           byDay = {}, byMonth = {} }
 end
 
 -- Rows after the latest erase count. Flights are kept as a list of
@@ -402,44 +407,76 @@ end
 -- Flights are two parallel arrays (ts[], date[]), not a table per flight: a
 -- multi-year log of 2000 flights is then ~60 KB in memory instead of ~200 KB.
 -- Lines are parsed one at a time, never materialised as a table of rows.
+-- Per-day and per-month counts are kept as flights come and go, so building the view
+-- costs the same at 10 flights or 2,000 (4.0.1; it was one pass over every flight).
 local function addFlight(L, ts, date)
   local n = #L.ts + 1
-  L.ts[n], L.date[n] = math.floor(tonumber(ts) or 0), date or ""   -- os.date refuses a float
+  date = date or ""
+  local t = math.floor(tonumber(ts) or 0)                     -- os.date refuses a float
+  L.ts[n], L.date[n] = t, date
+  if t > 0 and t > (L.maxTs or 0) then L.maxTs = t end         -- the loader's lastTs (stepLoad)
+  local mk = string.sub(date, 1, 7)
+  L.byDay[date] = (L.byDay[date] or 0) + 1
+  L.byMonth[mk] = (L.byMonth[mk] or 0) + 1
 end
 local function removeFlight(L)
   local n = #L.ts
-  if n > 0 then L.ts[n], L.date[n] = nil, nil end
+  if n > 0 then
+    local date = L.date[n]
+    if L.ts[n] == L.maxTs then L.maxDirty = true end            -- the loader rescans (stepLoad)
+    local mk = string.sub(date, 1, 7)
+    L.byDay[date] = (L.byDay[date] or 1) - 1
+    L.byMonth[mk] = (L.byMonth[mk] or 1) - 1
+    if L.byDay[date] <= 0 then L.byDay[date] = nil end
+    if L.byMonth[mk] <= 0 then L.byMonth[mk] = nil end
+    L.ts[n], L.date[n] = nil, nil
+  end
 end
 core.addFlight, core.removeFlight = addFlight, removeFlight
 
-local function parseLog(content)
-  local L = emptyLog()
-  for line in (content or ""):gmatch("[^\r\n]+") do
-    if line ~= "" and string.sub(line, 1, 1) ~= "#" then
+-- One log line into L; returns L (an erase starts a new one). parseLog and the
+-- stepped load (stepLoad) both go through here, so they read a log the same way.
+local function parseLine(L, line)
+  if line ~= "" and string.sub(line, 1, 1) ~= "#" then
+    -- one match for the usual 5-field row; anything else is split field by field
+    local ts, date, kind, n, extra = string.match(line, "^([^,]*),([^,]*),([^,]*),([^,]*),([^,]*)")
+    if ts then
+      ts, n = tonumber(ts), tonumber(n) or 0
+    else
       local r = splitLine(line)
-      local ts, date, kind, n, extra = tonumber(r[1]), r[2], r[3], tonumber(r[4]) or 0, r[5] or ""
-      if kind == "e" then
-        L = emptyLog()
-        L.startDate = date
-      elseif kind == "id" then
-        L.startDate = L.startDate or date
-      elseif kind == "b" then
-        L.before = math.max(0, math.floor(n))
-        L.beforeV1 = (extra == "v1")
-      elseif kind == "f" then
-        addFlight(L, ts, date)
-        L.startDate = L.startDate or date
-      elseif kind == "u" then
-        removeFlight(L)
-      end
+      ts, date, kind, n, extra = tonumber(r[1]), r[2], r[3], tonumber(r[4]) or 0, r[5] or ""
+    end
+    if kind == "e" then
+      L = emptyLog()
+      L.startDate = date
+    elseif kind == "id" then
+      L.startDate = L.startDate or date
+    elseif kind == "b" then
+      L.before = math.max(0, math.floor(n))
+      L.beforeV1 = (extra == "v1")
+    elseif kind == "f" then
+      addFlight(L, ts, date)
+      L.startDate = L.startDate or date
+    elseif kind == "u" then
+      removeFlight(L)
     end
   end
+  return L
+end
+
+local function setLastTs(L)
   L.lastTs = nil
   for i = 1, #L.ts do
     local t = L.ts[i]
     if t > 0 and (not L.lastTs or t > L.lastTs) then L.lastTs = t end
   end
   return L
+end
+
+local function parseLog(content)
+  local L = emptyLog()
+  for line in (content or ""):gmatch("[^\r\n]+") do L = parseLine(L, line) end
+  return setLastTs(L)
 end
 
 local function queue(key, fields)
@@ -474,7 +511,34 @@ local function writeRow(key, kind, n, extra, t)
   return true
 end
 
-local function loadLog()
+-- A parsed log becomes the bound model's: rows still waiting to be written belong
+-- to it too.
+local function adoptLog(L, size, needNl)
+  local p = logPath(S.key)
+  S.needNl[p] = needNl or nil
+  S.size[p] = size
+  for i = 1, #S.pending do
+    local q = S.pending[i]
+    if q.key == S.key then
+      local f = q.fields
+      if f[3] == "f" then
+        addFlight(L, tonumber(f[1]), f[2])
+        local t = tonumber(f[1]) or 0
+        if t > (L.lastTs or 0) then L.lastTs = t end
+      elseif f[3] == "u" then removeFlight(L) end
+    end
+  end
+  L.startDate = L.startDate or (S.rec and S.rec.created) or today()
+  S.log = L
+  S.loaded, S.loadError = true, nil
+  S.version = S.version + 1
+  if S.retryLoad then S.retryLoad = nil diag("load_retry_ok", S.key) end
+  return true
+end
+
+-- The whole log in one go (3.1.0's way): the fallback when stepped reads keep failing,
+-- and the catch-up when a flight is counted while a stepped read is running.
+local function loadLogWhole()
   if not S.key then return false end
   local content, err = readFile(logPath(S.key))
   if err == "missing" then content, err = "", nil end
@@ -482,43 +546,140 @@ local function loadLog()
     S.loaded, S.loadError = false, err
     return false
   end
-  S.needNl[logPath(S.key)] = (content ~= "" and string.sub(content, -1) ~= "\n") or nil
-  S.size[logPath(S.key)] = #content
-  S.log = parseLog(content)
-  -- Rows still waiting to be written belong to this model too.
-  for i = 1, #S.pending do
-    local p = S.pending[i]
-    if p.key == S.key then
-      local f = p.fields
-      if f[3] == "f" then
-        addFlight(S.log, tonumber(f[1]), f[2])
-        local t = tonumber(f[1]) or 0
-        if t > (S.log.lastTs or 0) then S.log.lastTs = t end
-      elseif f[3] == "u" then removeFlight(S.log) end
-    end
+  return adoptLog(parseLog(content), #content, content ~= "" and string.sub(content, -1) ~= "\n")
+end
+
+local function closeJob()
+  local J = S.job
+  S.job = nil
+  if J and J.f then pcall(function() J.f:close() end) end
+end
+
+-- Starts reading the bound model's log in steps: one CHUNK a wakeup (stepLoad), so
+-- no single wakeup parses a whole log (BEST_PRACTICES 4e; 3.1.0 took ~117k
+-- instructions at 1,000 flights). While a first load runs the screen shows the
+-- not-loaded state; while a re-read runs (the other app wrote) the old counts stay.
+local function startLoad(restarted)
+  closeJob()
+  if not S.key then return false end
+  local p = logPath(S.key)
+  local present, st = exists(p)
+  if not present then return adoptLog(emptyLog(), 0, false) end
+  local f = io.open(p, "r")
+  if not f then
+    if not S.loaded then S.loadError = "open failed" end
+    return false
   end
-  S.log.startDate = S.log.startDate or (S.rec and S.rec.created) or today()
-  S.loaded, S.loadError = true, nil
-  S.version = S.version + 1
+  S.job = { key = S.key, path = p, f = f, buf = "", L = emptyLog(), read = 0, lastByte = nil,
+            size = st and type(st.size) == "number" and st.size or nil, restarted = restarted }
   return true
 end
+
+local function failJob(reason)
+  closeJob()
+  S.jobFails = S.jobFails + 1
+  diag("load_step_fail", tostring(S.key) .. " " .. tostring(reason))
+  if S.jobFails >= JOB_FAILS then
+    -- a firmware that drops open handles between wakeups: read it whole, as 3.1.0 did
+    S.jobFails = 0
+    if loadLogWhole() then diag("load_whole", S.key) return true end
+    return false
+  end
+  if not S.loaded then S.loadError = "read failed" end
+  return false
+end
+
+local function finishJob(J)
+  closeJob()
+  S.jobFails = 0
+  return adoptLog(J.L, J.read, J.lastByte ~= nil and J.lastByte ~= "\n")
+end
+
+-- End of file: the last line, a size check, then the latest flight time in slices.
+local function eofJob(J)
+  if J.buf ~= "" then J.L = parseLine(J.L, J.buf) J.buf = "" end
+  pcall(function() J.f:close() end)
+  J.f = nil
+  local _, st = exists(J.path)
+  local size = st and type(st.size) == "number" and st.size or J.size
+  if size and size > J.read then
+    -- the file grew while it was read (the other app wrote) or the read came up short
+    if not J.restarted then return startLoad(true) end
+    closeJob()
+    if not S.loaded then S.loadError = "short read " .. J.read .. "/" .. size end
+    return false
+  end
+  if not J.L.maxDirty then
+    J.L.lastTs = J.L.maxTs
+    return finishJob(J)
+  end
+  if #J.L.ts <= 100 then setLastTs(J.L) return finishJob(J) end   -- small: rescan now
+  J.phase, J.i, J.L.lastTs = "max", 1, nil   -- an undo took the latest flight: rescan in slices
+  return false
+end
+
+
+local MAX_SLICE = 400   -- flights scanned per wakeup for the latest flight time
+
+local function stepInner(J)
+  if J.phase == "max" then
+    local L, i, last = J.L, J.i, J.L.lastTs
+    local stop = math.min(#L.ts, i + MAX_SLICE - 1)
+    for k = i, stop do
+      local t = L.ts[k]
+      if t > 0 and (not last or t > last) then last = t end
+    end
+    L.lastTs, J.i = last, stop + 1
+    if J.i > #L.ts then return "done" end
+    return "more"   -- J.phase == "max" only when an undo removed the latest flight
+  end
+  local chunk = J.f:read(CHUNK)
+  if chunk and chunk ~= "" then
+    J.read = J.read + #chunk
+    J.lastByte = string.sub(chunk, -1)
+    local text, from = J.buf .. chunk, 1
+    while true do
+      local a, b = string.find(text, "[\r\n]", from)   -- any \r or \n ends a line, as in parseLog
+      if not a then break end
+      if a > from then J.L = parseLine(J.L, string.sub(text, from, a - 1)) end
+      from = b + 1
+    end
+    J.buf = string.sub(text, from)
+    if #chunk == CHUNK then return "more" end
+  end
+  return "eof"
+end
+
+-- One step of a running load; called every wakeup from core.service.
+local function stepLoad()
+  local J = S.job
+  if not J then return false end
+  if J.key ~= S.key then closeJob() return false end
+  local ok, r = pcall(stepInner, J)
+  if not ok then return failJob(r) end
+  if r == "eof" then return eofJob(J) end
+  if r == "done" then return finishJob(J) end
+  return false
+end
+core.stepLoad = stepLoad
+
+core.loadLogWhole = loadLogWhole
 
 -- Wingman on the same model writes to the same log. Once a second, and just before a
 -- flight is logged, the log's size on the card is compared with what this app last
 -- read or wrote; a difference means rows from the other app, so the log is read again
 -- and both apps show the same counts (S-25, S-26). Without os.stat nothing is compared.
 local function syncLog()
+  if S.job then return false end
   if not (os.stat and S.key and S.loaded and S.dir) then return false end
   local p = logPath(S.key)
   local known = S.size[p]
   if not known then return false end
   local _, st = exists(p)
   if not (st and type(st.size) == "number") or st.size == known then return false end
-  if loadLog() then
-    diag("log_sync", S.key .. " " .. known .. "->" .. st.size)
-    return true
-  end
-  return false
+  if not startLoad() then return false end
+  diag("log_sync", S.key .. " " .. known .. "->" .. st.size)
+  return true
 end
 core.syncLog = syncLog
 
@@ -660,7 +821,7 @@ local function bind()
   end
   S.key, S.rec, S.path, S.name = rec.key, rec, path, name
   S.loaded, S.log, S.newWaitAt = false, nil, nil
-  loadLog()
+  startLoad()
   return true
 end
 
@@ -702,6 +863,7 @@ function core.checkModel()
     if now - S.pathSeenAt < SETTLE_SEC then return end
   end
   S.pathSeenAt = nil
+  closeJob()
   S.key, S.rec, S.path, S.name, S.loaded, S.log = nil, nil, nil, nil, false, nil
   S.retryAt, S.lastLoggedAt, S.just = 0, nil, nil
   S.counter = newCounter()
@@ -724,6 +886,8 @@ end
 
 -- Retries whatever failed (folder, index, log, unsaved rows) once a second.
 function core.service()
+  local stepped = S.job ~= nil
+  if stepped then stepLoad() end      -- one step a wakeup, whatever the log's size
   local now = os.time()
   if now < S.retryAt and now > S.retryAt - RETRY_SEC - 5 then return end   -- a clock set back runs now
   S.retryAt = now + RETRY_SEC
@@ -735,11 +899,14 @@ function core.service()
   if not S.key then
     local ok, err = bind()
     if not ok then S.loadError = err end
+  elseif S.job then
+    -- a load is running: stepLoad above moves it on
   elseif not S.loaded then
-    if loadLog() then diag("load_retry_ok", S.key) end
+    if startLoad() then S.retryLoad = true end
   else
     syncLog()
   end
+  if S.job and not stepped then stepLoad() end   -- a load started above takes its first step now
   if S.bootAt and now < S.bootAt then S.bootAt = now end
   if not S.bootRowDone and now - S.bootAt >= 1 then
     S.bootRowDone = diag("boot", "v" .. core.VERSION .. " " .. tostring(S.key) .. " "
@@ -751,6 +918,9 @@ end
 -- ---------------------------------------------------------------- totals
 
 function core.ready() return S.loaded and S.log ~= nil end
+-- true while the log is being read in steps (a re-read keeps ready() true meanwhile):
+-- settings changes wait for it, so they act on the log as the card holds it
+function core.busy() return S.job ~= nil end
 function core.error() return (not S.loaded) and S.loadError or nil end
 
 function core.lifetime()
@@ -796,17 +966,11 @@ function core.computeView(now)
   v.beforeV1 = L.beforeV1
   v.logged = #L.ts
   v.lifetime = L.before + #L.ts
-  -- One pass over the flight list for every count (the view is built in wakeup,
-  -- see main.lua; before 2026-11-23 it ran 15 passes inside the first paint of
-  -- each second and would have hit the 1.6 paint budget at ~50 logged flights).
-  local byMonth, nToday, nYear = {}, 0, 0
-  local dates = L.date
-  for i = 1, #dates do
-    local x = dates[i]
-    if x == d then nToday = nToday + 1 end
-    if string.sub(x, 1, 4) == yr then nYear = nYear + 1 end
-    local mk = ymOf(x)
-    byMonth[mk] = (byMonth[mk] or 0) + 1
+  -- Counts come from the per-day and per-month tables addFlight keeps (4.0.1), never
+  -- from a pass over the flight list; the view is built in wakeup, never in paint.
+  local byMonth, nToday, nYear = L.byMonth, L.byDay[d] or 0, 0
+  for mk, n in pairs(byMonth) do
+    if string.sub(mk, 1, 4) == yr then nYear = nYear + n end
   end
   v.today, v.month, v.year = nToday, byMonth[ym] or 0, nYear
   v.lastTs = L.lastTs
@@ -899,8 +1063,13 @@ function core.counter() return S.counter end
 local function logFlight(now)
   if not S.key then return false end
   if S.lastLoggedAt and math.abs(now - S.lastLoggedAt) < DEDUPE_SEC then return true end
+  -- While the log is being read (a first load, or a re-read after the other app wrote)
+  -- the flight waits: the switch stays armed and it is counted on the first wakeup with
+  -- the whole log, so it is neither lost nor counted twice (4.0.1; under a second at
+  -- 1,000 flights). Without a log at all (read error) it is written as before.
+  if S.job then return false, "wait" end
+  if syncLog() then return false, "wait" end
   -- the same activation counted by the other app (Wingman on this model): adopt its row
-  syncLog()
   local lt = S.log and S.log.lastTs
   if lt and math.abs(now - lt) < DEDUPE_SEC then
     S.lastLoggedAt = now
@@ -932,6 +1101,12 @@ function core.poll(now)
   if not cfg.switch then c.state = "noswitch" return c end
   local ok, active = pcall(cfg.switch.state, cfg.switch)
   active = ok and active == true
+  if c.dueAt then
+    -- a flight that came due while the log was being read: counted once it is read,
+    -- even if the switch went off meanwhile, at the time it came due
+    if not S.key then c.dueAt = nil
+    elseif logFlight(c.dueAt) then c.dueAt = nil end
+  end
   local done = cfg.onePerCycle and S.key and S.countedThisPower[S.key]
   if not active then
     c.seenOff, c.startAt, c.latched = true, nil, false
@@ -942,7 +1117,12 @@ function core.poll(now)
       c.startAt = c.startAt or now
       if now < c.startAt then c.startAt = now end          -- clock set back mid-delay: restart it
       if now - c.startAt >= (cfg.delay or 0) then
-        if logFlight(now) then c.latched, c.startAt = true, nil end
+        local ok, why = logFlight(now)
+        if ok then
+          c.latched, c.startAt = true, nil
+        elseif why == "wait" then
+          c.dueAt, c.latched, c.startAt = c.dueAt or now, true, nil
+        end
       end
     end
   end

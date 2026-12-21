@@ -35,13 +35,13 @@ jobs:
       - name: Upgrade test (data contract) - every worst-case dataset shows Wingman 3.1.0's counts
         run: python3 qa/datasets/gen.py && python3 qa/datasets/verify.py
       - name: Flight Count builds (app.json, lint, Lua 5.4 load check, create budget, Suite ZIP)
-        run: python3 tools/build.py flightcount --release flightcount-v$(python3 -c "import json;print(json.load(open('apps/flightcount/app.json'))['version'])")
+        run: python3 tools/build.py flightcount --release flightcount-v$(python3 -c "import json;print(json.load(open('src/app.json'))['version'])")
       - name: Flight Count runs the 3.1.0 counter harness and the two-apps-on-one-card tests
         run: python3 harness/fc_run.py
       - name: Flight Count's instruction budgets on a 1,000-flight log
         run: python3 harness/fc_budget.py
-      - name: Log read per wakeup at 220 and 1,000 flights (rule 4e, report only until 4.0.1)
-        run: python3 qa/fc_4e_check.py
+      - name: Log read per wakeup at 220 and 1,000 flights (rule 4e, blocking from 4.0.1)
+        run: python3 qa/fc_4e_check.py --strict
       - name: Flight Count's screens match the approved snapshots (byte for byte with 3.1.0's counter)
         run: python3 harness/fc_render.py && python3 qa/snapshot_check.py --set flightcount-4.0.0 --out harness/out-fc
       - name: Self-tests (every planted bug must turn its check red)
@@ -86,12 +86,19 @@ jobs:
         run: |
           python3 qa/datasets/gen.py
           qa/sim/run_sim_fc.sh ../ethos-tools ${{ matrix.radio }}
-      - name: Flight Count worst case on real firmware (1,000-flight log, first wakeup ~118k instructions)
+      - name: Flight Count worst case on real firmware (1,000-flight log alone; no Max instructions line allowed)
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TZ: UTC
           FC_TAG: big
           FC_ALONE: 1   # Wingman 3.1.0 itself hits 26.2.1's create limit at this size (QA finding 2026-12-21)
+        run: qa/sim/run_sim_fc.sh ../ethos-tools ${{ matrix.radio }} qa/datasets/out/big_log
+      - name: Flight Count beside Wingman 3.1.0 on a 1,000-flight log (Wingman's known create abort tolerated)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TZ: UTC
+          FC_TAG: bigmixed
+          FC_WM_KNOWN: 1
         run: qa/sim/run_sim_fc.sh ../ethos-tools ${{ matrix.radio }} qa/datasets/out/big_log
       - name: Screenshots as notes, 1
         if: always() && matrix.radio == 'X20RS'
