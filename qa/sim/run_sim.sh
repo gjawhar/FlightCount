@@ -149,16 +149,18 @@ dismiss
 if [ -d "$ET/simulation/tests" ]; then
   cp qa/sim/tests/test_*.py "$ET/simulation/tests/"
   ( cd "$ET/simulation" && timeout 600 python3 tests/run_tests.py --port $PORT --out "$OLDPWD/$OUT/ocr" wingman_assistant ) > "$OUT/ocr.txt" 2>&1
-  note "ocr test exit $?: $(grep -E 'QA OCR|FAIL|PASS|Error|error' "$OUT/ocr.txt" | tr '\n' ' ' | head -c 2500)"
+  note "ocr test exit $?: $(grep -E 'QA OCR short|QA OCR settings reached|FAIL|PASS|Error|error' "$OUT/ocr.txt" | tr '\n' ' ' | head -c 2500)"
   find "$OUT/ocr" -name '*.png' -exec cp {} "$OUT/" \; 2>/dev/null
 fi
 
 step "fixture build: assistant on by default (QA only, never shipped)"
 # Widget storage can't be set from JSON, so until the OCR path through the settings form
 # works, a QA-only copy flips one default: storage "wmOn" counts as on unless stored off.
-# Everything else is the app under test, byte for byte (the diff is printed below).
-if [ "$APP" = "Wingman" ] && grep -q 'storage.read("wmOn") == true' "$ST/scripts/Wingman/wm_host.lua"; then
-  sed -i 's/storage.read("wmOn") == true/storage.read("wmOn") ~= false/' "$ST/scripts/Wingman/wm_host.lua"
+# A fresh widget has nothing stored (no "wmAt"), so it runs on defaultCfg(): the fixture
+# starts that with the assistant on. Everything else is the app under test, byte for byte
+# (the diff is printed below).
+if [ "$APP" = "Wingman" ] && grep -q 'return { on = false, kill = nil' "$ST/scripts/Wingman/wm_host.lua"; then
+  sed -i 's/return { on = false, kill = nil/return { on = true, kill = nil/' "$ST/scripts/Wingman/wm_host.lua"
   note "fixture diff: $(diff "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua" | tr '\n' ' ' | head -c 300)"
   $RUN reload all --port $PORT > /dev/null 2>&1
   $RUN wait 3000 --port $PORT > /dev/null 2>&1

@@ -19,6 +19,7 @@ class WingmanAssistant(EthosBaseTest):
     def said(self, where):
         texts = [t.text for t in self.read_screen()]
         print("QA OCR %s: %s" % (where, " | ".join(texts)[:600]))
+        print("QA OCR short %s: %s" % (where, " | ".join(t for t in texts if len(t) > 3 and not t.isdigit())[:160]))
         return texts
 
     def home(self):
@@ -38,7 +39,8 @@ class WingmanAssistant(EthosBaseTest):
     def try_words(self, where):
         texts = self.said(where)
         for word in OPEN_WORDS:
-            if any(word.lower() in t.lower() for t in texts):
+            if any(word.lower() in t.lower() and not t.lower().startswith("configure screens")
+                   for t in texts):
                 self.touch_text(word)
                 self.wait(1.5)
                 return self.said(where + " -> " + word)
@@ -56,6 +58,8 @@ class WingmanAssistant(EthosBaseTest):
             ("screens tab then widget", lambda: (self.touch(w * 362 // 800, h * 444 // 480),
                                                  self.wait(1.5), self.said("screens tab (again)"),
                                                  self.touch(w // 2, h // 2))),
+            ("screens tab then long touch widget", lambda: (self.touch(w * 362 // 800, h * 444 // 480),
+                                                            self.wait(1.5), self.touch(w // 2, h // 2, ms=1200))),
         ]
         for i, (name, act) in enumerate(attempts, 1):
             act()
