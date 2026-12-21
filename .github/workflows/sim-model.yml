@@ -1,0 +1,55 @@
+name: Simulator model round trip
+# Made-up models only. Runs when its own files change (QA, 2026-12-21).
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["qa/sim/model/**", ".github/workflows/sim-model.yml", "qa/sim/files_to_notes.py"]
+  workflow_dispatch:
+jobs:
+  model:
+    name: Model settings round trip (X20RS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Get FrSky ethos-tools
+        run: git clone --depth 1 https://github.com/FrSkyRC/ethos-tools.git ../ethos-tools
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ethos-tools
+          key: ethos-sim-X20RS-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: OCR test dependencies
+        run: pip install -q -r ../ethos-tools/simulation/tests/requirements.txt pillow
+      - name: Edit, save, restart, export and reload a model
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 qa/sim/model/model_roundtrip.py ../ethos-tools X20RS
+      - name: Summary as notes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          t = open("qa-sim-out/model-X20RS/summary.txt").read().replace("\n", " || ")
+          for i in range(0, min(len(t), 30000), 3000):
+              print("::notice title=model %d::%s" % (i // 3000 + 1, t[i:i + 3000]))
+          PY
+      - name: Files as notes (model file and JSON)
+        if: always()
+        run: cd qa-sim-out/model-X20RS && python3 ../../qa/sim/files_to_notes.py QA-ROUNDTRIP.bin model-after-restart.json
+      - name: Screenshots as notes, 1
+        if: always()
+        run: cd qa-sim-out/model-X20RS && python3 ../../qa/sim/shots_to_notes.py page-outputs.png page-logic-switches.png
+      - name: Screenshots as notes, 2
+        if: always()
+        run: cd qa-sim-out/model-X20RS && python3 ../../qa/sim/shots_to_notes.py page-vars.png page-trims.png
+      - name: Keep everything
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-model-roundtrip
+          path: qa-sim-out/model-X20RS
