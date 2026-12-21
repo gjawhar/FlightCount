@@ -1,0 +1,8 @@
+<!-- @dsCard group="Screens: Plane health (today's Wingman)" height=934 width=1680 page subtitle="Post-flight pop-up: a standard Ethos dialog over whatever is on screen" -->
+<div id="root" class="eds-page"></div>
+<script>
+(function(){var E=window.EthosDS,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+E.compare(r,"Pop-up over the report (standard)",784,294,{},function(d,w,h){S.report(d,w,h,F.report,F.idle);S.popup(d,w,h,F.popup)},"Ethos draws the dialog itself; this shows the words, order and buttons from the 3.1.0 code, not Ethos's exact dialog look. The box is taller than a 294 px slot because Ethos opens it over the whole screen.");
+E.compare(r,"Pop-up over the report (full screen)",800,480,{},function(d,w,h){S.report(d,w,h,F.report,F.idle);S.popup(d,w,h,F.popup)},null);
+})();
+</script>

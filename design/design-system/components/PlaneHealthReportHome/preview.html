@@ -1,0 +1,13 @@
+<!-- @dsCard group="Screens: Plane health (today's Wingman)" height=3126 width=1680 page subtitle="The last flight's report is home: standard panel layout and full-screen band layout" -->
+<div id="root" class="eds-page"></div>
+<script>
+(function(){var E=window.EthosDS,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+E.compare(r,"Report home, standard layout",784,294,{"dark": "/_blob/b486af8bb48d77e8bc662a33f0aa053f", "light": "/_blob/0e1e79a313dc9ed2263e2990227e827a"},function(d,w,h){S.report(d,w,h,F.report,F.idle)},null);
+E.compare(r,"Report home, full-screen layout",800,480,{"dark": "/_blob/c85db7d0f5b24224eb929661db77e3c6", "light": "/_blob/d3a8bffe878d68da0fc0bd7a0e065aa3"},function(d,w,h){S.report(d,w,h,F.report,F.idle)},"A slot 400 px or taller moves the flight facts into a band across the top; the table takes the full width in FONT_L.");
+E.compare(r,"Wheel on a row (standard)",784,294,{"dark": "/_blob/3197feab5f6a4987d9e0eff388206e51"},function(d,w,h){S.report(d,w,h,F.report,F.idle,{sel:5})},"The row highlight shows only while the widget has focus.");
+E.compare(r,"Wheel on a row (full screen)",800,480,{"dark": "/_blob/30bfa27e315ea666ad9c84af5bf11eb1"},function(d,w,h){S.report(d,w,h,F.report,F.idle,{sel:4})},null);
+E.compare(r,"Wheel on the count tile (standard)",784,294,{"dark": "/_blob/447b20482326a830c66bfbcb22c245e3"},function(d,w,h){S.report(d,w,h,F.report,F.idle,{sel:11})},null);
+E.compare(r,"Wheel on the count tile (full screen)",800,480,{"dark": "/_blob/13d86ac0b87bce9b115dd94488d26600"},function(d,w,h){S.report(d,w,h,F.report,F.idle,{sel:11})},null);
+E.compare(r,"New plane, still learning",784,294,{"dark": "/_blob/9746e1a293c00555040fc7f06f2bac41"},function(d,w,h){S.report(d,w,h,F.learning,F.idle)},null);
+})();
+</script>

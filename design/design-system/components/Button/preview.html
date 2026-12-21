@@ -1,0 +1,9 @@
+<!-- @dsCard group="Components" height=110 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Detail page buttons",260,40,function(d){C.button(d,{x:4,y:6,w:120,h:28},"Next change",true);C.button(d,{x:136,y:6,w:104,h:28},"Back",false)});
+add("Wheel moved to Back",260,40,function(d){C.button(d,{x:4,y:6,w:120,h:28},"Next change",false);C.button(d,{x:136,y:6,w:104,h:28},"Back",true)});
+})();
+</script>

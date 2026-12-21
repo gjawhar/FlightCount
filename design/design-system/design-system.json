@@ -1,0 +1,281 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-21T05:30:00Z"
+ },
+ "title": "Ethos family design system v1",
+ "namespace": "EthosDS",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Reference-3.1.0"
+ ],
+ "assetGroups": {
+  "Reference-3.1.0": {
+   "name": "Reference-3.1.0",
+   "tile": "l",
+   "order": [
+    "fc_fs_counting.svg",
+    "fc_fs_day1.svg",
+    "fc_fs_error.svg",
+    "fc_fs_idle.svg",
+    "fc_fs_idle_day.svg",
+    "fc_std_counting.svg",
+    "fc_std_day1.svg",
+    "fc_std_error.svg",
+    "fc_std_idle.svg",
+    "fc_std_idle_day.svg",
+    "fc_std_just.svg",
+    "fs_detail_runup.svg",
+    "fs_live.svg",
+    "full_wingman_counts.svg",
+    "full_wingman_day.svg",
+    "full_wingman_detail_runup.svg",
+    "full_wingman_focus.svg",
+    "full_wingman_focus_counts.svg",
+    "full_wingman_learning.svg",
+    "full_wingman_night.svg",
+    "fullscreen_wingman_counts.svg",
+    "fullscreen_wingman_day.svg",
+    "fullscreen_wingman_focus.svg",
+    "fullscreen_wingman_focus_counts.svg",
+    "fullscreen_wingman_night.svg",
+    "half_counting.svg",
+    "half_error.svg",
+    "half_idle_night.svg",
+    "half_noswitch.svg",
+    "small_idle_night.svg",
+    "std_detail_t2.svg",
+    "std_live.svg",
+    "std_live_day.svg",
+    "tiny_idle_night.svg",
+    "wide_idle_night.svg"
+   ],
+   "files": {
+    "fc_fs_counting.svg": {
+     "name": "fc_fs_counting.svg",
+     "blob": "41fe5c961664d3bc919ffdadf2dd18d8",
+     "size": 8367,
+     "type": "image/svg+xml"
+    },
+    "fc_fs_day1.svg": {
+     "name": "fc_fs_day1.svg",
+     "blob": "9d79f5f617f598bedc4bde89ca58bb92",
+     "size": 5182,
+     "type": "image/svg+xml"
+    },
+    "fc_fs_error.svg": {
+     "name": "fc_fs_error.svg",
+     "blob": "87adbc343b6eb15f56dd0893d836aea2",
+     "size": 3462,
+     "type": "image/svg+xml"
+    },
+    "fc_fs_idle.svg": {
+     "name": "fc_fs_idle.svg",
+     "blob": "7ed651356bc835cd5563e428d7a2b1e3",
+     "size": 7765,
+     "type": "image/svg+xml"
+    },
+    "fc_fs_idle_day.svg": {
+     "name": "fc_fs_idle_day.svg",
+     "blob": "074fbd354e41a96efe1caf2ce9f130d7",
+     "size": 7765,
+     "type": "image/svg+xml"
+    },
+    "fc_std_counting.svg": {
+     "name": "fc_std_counting.svg",
+     "blob": "b992233a0ea1d735aa782bf0f7b0a4b9",
+     "size": 8357,
+     "type": "image/svg+xml"
+    },
+    "fc_std_day1.svg": {
+     "name": "fc_std_day1.svg",
+     "blob": "cc8934484580b71357230b43c6f629d1",
+     "size": 5180,
+     "type": "image/svg+xml"
+    },
+    "fc_std_error.svg": {
+     "name": "fc_std_error.svg",
+     "blob": "29485412828ad5da3c715261733197ff",
+     "size": 3460,
+     "type": "image/svg+xml"
+    },
+    "fc_std_idle.svg": {
+     "name": "fc_std_idle.svg",
+     "blob": "b15789b6cccfe4d6fe367f3b38906259",
+     "size": 7755,
+     "type": "image/svg+xml"
+    },
+    "fc_std_idle_day.svg": {
+     "name": "fc_std_idle_day.svg",
+     "blob": "6b72a62498fba36eacdb5593ffd4463b",
+     "size": 7755,
+     "type": "image/svg+xml"
+    },
+    "fc_std_just.svg": {
+     "name": "fc_std_just.svg",
+     "blob": "f10d82d00b3bee61f6ec2cfd7b27dd40",
+     "size": 8661,
+     "type": "image/svg+xml"
+    },
+    "fs_detail_runup.svg": {
+     "name": "fs_detail_runup.svg",
+     "blob": "5f12d8bea2070a62bfe2c8b2bcc6f33e",
+     "size": 1936,
+     "type": "image/svg+xml"
+    },
+    "fs_live.svg": {
+     "name": "fs_live.svg",
+     "blob": "c9f3705dd702abdc60476f40630facf3",
+     "size": 3919,
+     "type": "image/svg+xml"
+    },
+    "full_wingman_counts.svg": {
+     "name": "full_wingman_counts.svg",
+     "blob": "9f1a9b893e87a994108a09075053283e",
+     "size": 8416,
+     "type": "image/svg+xml"
+    },
+    "full_wingman_day.svg": {
+     "name": "full_wingman_day.svg",
+     "blob": "0e1e79a313dc9ed2263e2990227e827a",
+     "size": 6448,
+     "type": "image/svg+xml"
+    },
+    "full_wingman_detail_runup.svg": {
+     "name": "full_wingman_detail_runup.svg",
+     "blob": "c1d895a4ff7ba784409840928c694560",
+     "size": 1936,
+     "type": "image/svg+xml"
+    },
+    "full_wingman_focus.svg": {
+     "name": "full_wingman_focus.svg",
+     "blob": "3197feab5f6a4987d9e0eff388206e51",
+     "size": 6759,
+     "type": "image/svg+xml"
+    },
+    "full_wingman_focus_counts.svg": {
+     "name": "full_wingman_focus_counts.svg",
+     "blob": "447b20482326a830c66bfbcb22c245e3",
+     "size": 6876,
+     "type": "image/svg+xml"
+    },
+    "full_wingman_learning.svg": {
+     "name": "full_wingman_learning.svg",
+     "blob": "9746e1a293c00555040fc7f06f2bac41",
+     "size": 6449,
+     "type": "image/svg+xml"
+    },
+    "full_wingman_night.svg": {
+     "name": "full_wingman_night.svg",
+     "blob": "b486af8bb48d77e8bc662a33f0aa053f",
+     "size": 6448,
+     "type": "image/svg+xml"
+    },
+    "fullscreen_wingman_counts.svg": {
+     "name": "fullscreen_wingman_counts.svg",
+     "blob": "931b6ccb95f90893acbfebd99c587f3e",
+     "size": 8426,
+     "type": "image/svg+xml"
+    },
+    "fullscreen_wingman_day.svg": {
+     "name": "fullscreen_wingman_day.svg",
+     "blob": "d3a8bffe878d68da0fc0bd7a0e065aa3",
+     "size": 6411,
+     "type": "image/svg+xml"
+    },
+    "fullscreen_wingman_focus.svg": {
+     "name": "fullscreen_wingman_focus.svg",
+     "blob": "30bfa27e315ea666ad9c84af5bf11eb1",
+     "size": 6714,
+     "type": "image/svg+xml"
+    },
+    "fullscreen_wingman_focus_counts.svg": {
+     "name": "fullscreen_wingman_focus_counts.svg",
+     "blob": "13d86ac0b87bce9b115dd94488d26600",
+     "size": 6839,
+     "type": "image/svg+xml"
+    },
+    "fullscreen_wingman_night.svg": {
+     "name": "fullscreen_wingman_night.svg",
+     "blob": "c85db7d0f5b24224eb929661db77e3c6",
+     "size": 6411,
+     "type": "image/svg+xml"
+    },
+    "half_counting.svg": {
+     "name": "half_counting.svg",
+     "blob": "95c41f808718cd8d816c74b18602bd52",
+     "size": 2071,
+     "type": "image/svg+xml"
+    },
+    "half_error.svg": {
+     "name": "half_error.svg",
+     "blob": "32c5c7cd94e9ef765b27e27fdc23e6b2",
+     "size": 1382,
+     "type": "image/svg+xml"
+    },
+    "half_idle_night.svg": {
+     "name": "half_idle_night.svg",
+     "blob": "e70dfd6a7002715df0ba5da42f0a05b0",
+     "size": 2896,
+     "type": "image/svg+xml"
+    },
+    "half_noswitch.svg": {
+     "name": "half_noswitch.svg",
+     "blob": "2990f93dd30a006f12b3c7b19a1707e5",
+     "size": 1461,
+     "type": "image/svg+xml"
+    },
+    "small_idle_night.svg": {
+     "name": "small_idle_night.svg",
+     "blob": "ff3f0ccf453c7eb589d01eda8643dce6",
+     "size": 706,
+     "type": "image/svg+xml"
+    },
+    "std_detail_t2.svg": {
+     "name": "std_detail_t2.svg",
+     "blob": "b06b7704739c7f694fe8e8fc371a769f",
+     "size": 2204,
+     "type": "image/svg+xml"
+    },
+    "std_live.svg": {
+     "name": "std_live.svg",
+     "blob": "838b35ff1f188d810eecfa7c402bac6d",
+     "size": 3919,
+     "type": "image/svg+xml"
+    },
+    "std_live_day.svg": {
+     "name": "std_live_day.svg",
+     "blob": "f187ae559b28ea04e2471442626da793",
+     "size": 3919,
+     "type": "image/svg+xml"
+    },
+    "tiny_idle_night.svg": {
+     "name": "tiny_idle_night.svg",
+     "blob": "04109d322c1c46caacea60662bc76bda",
+     "size": 641,
+     "type": "image/svg+xml"
+    },
+    "wide_idle_night.svg": {
+     "name": "wide_idle_night.svg",
+     "blob": "7eaf9eaa8a458d0bd187908fe7310a1f",
+     "size": 4984,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Gihad Jawhar",
+  "at": "2026-12-21T05:30:00Z",
+  "via": "Claude Code (design thread)",
+  "note": "Design system v1 extracted from Wingman 3.1.0; screens redrawn at 784x294 and 800x480; playbook and findings"
+ }
+}

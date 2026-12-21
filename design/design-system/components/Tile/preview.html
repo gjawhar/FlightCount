@@ -1,0 +1,11 @@
+<!-- @dsCard group="Components" height=220 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Today (hero, accent above 0)",128,128,function(d){C.tile(d,0,0,128,128,"Today",3,{sizes:["xxl","xl","lb"],color:d.p.acc,bold:true})});
+add("Lifetime with note",156,128,function(d){C.tile(d,0,0,156,128,"Lifetime",254,{sizes:["lb","b","std"],note:"incl. 250 earlier"})});
+add("Month",128,104,function(d){C.tile(d,0,0,128,104,"Sep",12,{sizes:["lb","b","std"]})});
+add("Unreadable (dashes)",156,104,function(d){C.tile(d,0,0,156,104,"Year",null,{sizes:["lb","b","std"]})});
+})();
+</script>

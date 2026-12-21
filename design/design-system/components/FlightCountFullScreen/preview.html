@@ -1,0 +1,10 @@
+<!-- @dsCard group="Screens: Flight Count" height=2220 width=1680 page subtitle="Counter page at 800x480 (Ethos full-screen layout)" -->
+<div id="root" class="eds-page"></div>
+<script>
+(function(){var E=window.EthosDS,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+E.compare(r,"Counter page, idle",800,480,{"dark": "/_blob/7ed651356bc835cd5563e428d7a2b1e3", "light": "/_blob/074fbd354e41a96efe1caf2ce9f130d7"},function(d,w,h){S.counter(d,w,h,F.idle)},"At 800x480 the tile rows and the chart stretch to the taller slot; nothing else moves.");
+E.compare(r,"Counting (5 s delay, 3 s left)",800,480,{"dark": "/_blob/41fe5c961664d3bc919ffdadf2dd18d8"},function(d,w,h){S.counter(d,w,h,F.counting)},null);
+E.compare(r,"Flight log unreadable",800,480,{"dark": "/_blob/87adbc343b6eb15f56dd0893d836aea2"},function(d,w,h){S.counter(d,w,h,F.error)},null);
+E.compare(r,"Install day, 150 earlier flights",800,480,{"dark": "/_blob/9d79f5f617f598bedc4bde89ca58bb92"},function(d,w,h){S.counter(d,w,h,F.day1)},null);
+})();
+</script>

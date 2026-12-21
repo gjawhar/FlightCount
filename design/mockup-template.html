@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Ethos family mockup template. Copy this file, rename it after the use case (for example W-02-mockup.html),
+     and edit draw(). Open it in a browser next to design-system/components/bundle.js.
+     The left picture is the 3.1.0 reference (if any), the right one is your mockup, at both sizes and both themes. -->
+<html data-theme="dark"><head><meta charset="utf-8"><title>Mockup: USE-CASE-ID</title>
+<link rel="stylesheet" href="design-system/components/bundle.css">
+<style>body{margin:20px;background:#14171c;font-family:Roboto,Helvetica,Arial,sans-serif;color:#f2f4f8}
+html[data-theme=light] body{background:#f4f5f7;color:#141820} button{margin:0 8px 16px 0}</style>
+<script src="design-system/components/bundle.js"></script></head>
+<body>
+<h1>Mockup: USE-CASE-ID, one line on what changes</h1>
+<button id="theme">Switch theme</button>
+<div id="root" class="eds-page"></div>
+<script>
+var E = EthosDS, S = E.screens, F = E.fixtures, C = E.components;
+// 1. Start from the nearest 3.1.0 screen and change only what the use case asks.
+//    Fixtures: F.idle, F.counting, F.just, F.error, F.day1, F.report, F.learning, F.detailT2, F.live, F.popup ...
+function draw(d, w, h) {
+  S.report(d, w, h, F.report, F.idle);      // replace with your screen
+}
+// 2. The 3.1.0 render to compare with (paths under reference-3.1.0/), or {} for a new screen.
+var refStd = { dark: "reference-3.1.0/full_wingman_night.svg", light: "reference-3.1.0/full_wingman_day.svg" };
+var refFull = { dark: "reference-3.1.0/fullscreen_wingman_night.svg", light: "reference-3.1.0/fullscreen_wingman_day.svg" };
+var r = document.getElementById("root");
+E.compare(r, "Standard layout", 784, 294, refStd, draw, "What changed and why (use case id).");
+E.compare(r, "Full-screen layout", 800, 480, refFull, draw, null);
+document.getElementById("theme").onclick = function () {
+  var h = document.documentElement; h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark");
+};
+</script></body></html>

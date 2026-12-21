@@ -1,0 +1,12 @@
+<!-- @dsCard group="Components" height=190 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Cylinder",369,130,function(d){C.liveTile(d,0,0,369,130,"Cylinder 1","221\u00b0","Alarm limit 375\u00b0")});
+add("Voltage 7.9 (green)",369,130,function(d){C.liveTile(d,0,0,369,130,"Voltage","7.9 V","Alarm limit 7.2 V",d.p.acc)});
+add("Voltage 7.5 (yellow)",369,130,function(d){C.liveTile(d,0,0,369,130,"Voltage","7.5 V","Alarm limit 7.2 V",d.p.warn)});
+add("Voltage 7.3 (red)",369,130,function(d){C.liveTile(d,0,0,369,130,"Voltage","7.3 V","Alarm limit 7.2 V",d.p.bad)});
+add("No data",369,130,function(d){C.liveTile(d,0,0,369,130,"Cylinder 2",null,"Alarm limit 375\u00b0")});
+})();
+</script>

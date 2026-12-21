@@ -1,0 +1,10 @@
+<!-- @dsCard group="Components" height=110 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Counter page header",300,38,function(d){C.reportButton(d,296,4,F.mark,false)});
+add("Widget has focus",300,38,function(d){C.reportButton(d,296,4,F.mark,true)});
+add("All clear",300,38,function(d){C.reportButton(d,296,4,{text:"All clear",colour:"green"},false)});
+})();
+</script>

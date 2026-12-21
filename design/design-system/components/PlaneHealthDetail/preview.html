@@ -1,0 +1,9 @@
+<!-- @dsCard group="Screens: Plane health (today's Wingman)" height=1298 width=1680 page subtitle="Metric detail pages: one metric, timeline, trend strip, buttons" -->
+<div id="root" class="eds-page"></div>
+<script>
+(function(){var E=window.EthosDS,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+E.compare(r,"Cylinder 2 max temp, flagged",784,294,{"dark": "/_blob/b06b7704739c7f694fe8e8fc371a769f"},function(d,w,h){S.detail(d,w,h,F.detailT2)},"The 3.1.0 render had no trace file, so it shows \"No timeline kept\"; the redraw shows the timeline the code draws when a trace exists (made-up trace). Both truncate the reading line at 280 px: see Findings.");
+E.compare(r,"Ground run-up RPM, no run-up value",784,294,{"dark": "/_blob/c1d895a4ff7ba784409840928c694560"},function(d,w,h){S.detail(d,w,h,F.detailRunup)},null);
+E.compare(r,"Run-up detail at full screen",800,480,{"dark": "/_blob/5f12d8bea2070a62bfe2c8b2bcc6f33e"},function(d,w,h){S.detail(d,w,h,F.detailRunup)},"Today the detail page keeps its 784x294 geometry at 800x480, so the lower part of the screen stays empty: see Findings.");
+})();
+</script>
