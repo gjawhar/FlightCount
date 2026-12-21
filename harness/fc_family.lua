@@ -326,6 +326,24 @@ tickAll({ a }, 3)
 check("mid-load: the flight is counted once", fRows("M1") == 301 and life(a) == 301, fRows("M1") .. " rows, shows " .. tostring(life(a)))
 check("mid-load: at the time it came due", (FS[DATA .. "M1.csv"] or ""):find("\n" .. dueAt .. ",", 1, true) ~= nil)
 
+-- 12b PM's list through the loading window: a switch on at power-up does not count (S-04),
+-- one count per power cycle holds (S-03), Undo and Erase are refused until the log is read
+reset()
+start(fc())
+bigLog(300)
+SW.on = true                        -- switch already on at power-up
+a = fc(); a.init(); a.service()
+local c = a.cfg(); c.switch, c.delay, c.onePerCycle = switch, 0, true
+a.poll(clock)
+check("loading: undo refused until the log is read", a.undo() == false)
+check("loading: erase refused until the log is read", a.erase() == false)
+tickAll({ a }, 3)
+check("loading: a switch on at power-up does not count (S-04)", fRows("M1") == 300 and life(a) == 300, fRows("M1"))
+SW.on = false; a.poll(clock); SW.on = true; a.poll(clock); SW.on = false; a.poll(clock)
+SW.on = true; a.poll(clock); SW.on = false; a.poll(clock)
+tickAll({ a }, 2)
+check("loading: one count per power cycle (S-03)", fRows("M1") == 301 and life(a) == 301, fRows("M1"))
+
 -- 13 Wingman counts first and Flight Count's trigger fires while it re-reads: one row
 reset()
 start(fc())

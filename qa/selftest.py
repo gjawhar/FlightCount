@@ -25,7 +25,7 @@ PLANTS = [
      "src/cnt_core.lua", "local CHUNK        = 2048", "local CHUNK        = 1048576",
      FC + ["qa/fc_4e_check.py", "--strict"]),
     ("a flight that comes due mid-load is dropped",
-     "src/cnt_core.lua", "          c.dueAt, c.latched, c.startAt = now, true, nil", "          c.startAt = nil",
+     "src/cnt_core.lua", "          c.dueAt, c.latched, c.startAt = c.dueAt or now, true, nil", "          c.startAt = nil",
      FC + ["harness/fc_run.py"]),
     ("two widgets log one activation twice",
      "src/cnt_core.lua", "local DEDUPE_SEC   = 5", "local DEDUPE_SEC   = 0",

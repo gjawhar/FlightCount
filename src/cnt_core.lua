@@ -1118,7 +1118,7 @@ function core.poll(now)
         if ok then
           c.latched, c.startAt = true, nil
         elseif why == "wait" then
-          c.dueAt, c.latched, c.startAt = now, true, nil
+          c.dueAt, c.latched, c.startAt = c.dueAt or now, true, nil
         end
       end
     end
