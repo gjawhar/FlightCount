@@ -152,7 +152,13 @@ local function appendLine(p, fields)
   if before then
     local _, after = exists(p)
     if after and type(after.size) == "number" then
-      if after.size >= before + #text then S.needNl[p] = nil S.size[p] = after.size return true end
+      if after.size >= before + #text then
+        S.needNl[p] = nil
+        -- only when nobody else wrote since this app last looked: a row the other app
+        -- appended in between must still show as a size change to syncLog
+        if S.size[p] == nil or S.size[p] == before then S.size[p] = after.size end
+        return true
+      end
       if after.size > before then S.needNl[p] = true end     -- part of the row landed
       return false
     end
@@ -339,7 +345,9 @@ local function logPath(key) return S.dir .. key .. ".csv" end
 -- Another family app (Wingman) may have added a model to models.csv since this app
 -- read it. Before a record is added or the index rewritten, the card's copy is read
 -- again and any record this app does not hold yet is kept, so neither app's rewrite
--- drops the other's model (S-25). Records this app already holds win.
+-- drops the other's model (S-25). Records this app already holds win, so a rename
+-- that only Wingman saw is written back under the old name until this app's own bind
+-- or rename check catches up; no count is lost either way.
 local function mergeIndex()
   if not (S.dir and S.index) then return end
   local content = readFile(S.dir .. "models.csv")
@@ -500,7 +508,7 @@ end
 -- read or wrote; a difference means rows from the other app, so the log is read again
 -- and both apps show the same counts (S-25, S-26). Without os.stat nothing is compared.
 local function syncLog()
-  if not (S.key and S.loaded and S.dir) then return false end
+  if not (os.stat and S.key and S.loaded and S.dir) then return false end
   local p = logPath(S.key)
   local known = S.size[p]
   if not known then return false end

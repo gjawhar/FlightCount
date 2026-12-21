@@ -242,7 +242,33 @@ MODEL.name = "Extra Renamed"
 a.checkModel()                     -- Flight Count renames M1: rewrites the index
 check("Flight Count's rewrite keeps Wingman's record", (FS[IDX] or ""):find("skywing.bin", 1, true) ~= nil, FS[IDX])
 
--- 8 diag rows name the app (S-27)
+-- 8 build B1: Wingman appends, then Flight Count appends before its next sync: still seen
+reset()
+a, w = start(fc()), start(wm31())
+activation({ w })                  -- Wingman's flight; Flight Count has not ticked since
+a.setBefore(10)                    -- Flight Count's own row from settings, same second
+tickAll({ a }, 1)
+check("B1: a row from the other app before our own append still syncs", life(a) == 11, life(a))
+
+-- 9 PM: a trigger whose delay ends inside the 3 s new-model wait counts exactly once
+reset()
+a = start(fc())                    -- filed on the Extra (M1)
+WM_INSTALLED = true
+newModel("Quick plane", "quick.bin")
+for _ = 1, 6 do                    -- past the model-switch settle; then the new model waits for Wingman
+  tickAll({ a }, 1)
+  if a.S.key == nil then break end
+end
+check("new-model wait: Flight Count is waiting", a.S.key == nil, a.S.key)
+setSwitch(a); SW.on = false; a.poll(clock)
+SW.on = true; a.poll(clock)        -- delay 0: due now, but there is no record yet
+for _ = 1, 5 do tick(1); a.service(); a.checkModel(); a.poll(clock) end
+SW.on = false; a.poll(clock); tickAll({ a }, 10)
+check("new-model wait: the flight counts once the record exists", a.S.key ~= nil and life(a) == 1 and fRows(a.S.key) == 1,
+  tostring(a.S.key) .. " " .. tostring(a.S.key and life(a)))
+WM_INSTALLED = false
+
+-- 10 diag rows name the app (S-27)
 check("diag.csv rows name the app", (FS[DATA .. "diag.csv"] or ""):find(",Flight Count 4.0.0\n", 1, true) ~= nil)
 
 print(string.format("\n%d checks, %d failed", checks, failures))
