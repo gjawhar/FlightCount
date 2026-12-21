@@ -397,7 +397,17 @@ check("index lost mid-write: the flight is still there", core.view(clock).lifeti
 -- no temp file either: a new index must still not hand out a key whose log exists
 FS[IDX] = nil; FS["SCRIPTS:/FlightCountData/models.tmp"] = nil
 core = boot()
-check("index gone: a fresh key skips the existing M1.csv", core.S.key ~= "M1" and core.S.key ~= nil, core.S.key)
+if core.syncLog then
+  -- family core (Flight Count 4.0.0): the log whose id rows name this model's file is
+  -- this model's, so it gets its record back (PM risk: Wingman 3.1.0 can drop a record)
+  check("index gone: the same model gets its own log back", core.S.key == "M1" and core.view(clock).lifetime == 1, core.S.key)
+  FS[IDX] = nil
+  MODEL.name, MODEL.path = "Other plane", "other plane.bin"; putModelFile(MODEL.path)
+  core = boot()
+  check("index gone: another model never gets the existing M1.csv", core.S.key ~= "M1" and core.S.key ~= nil, core.S.key)
+else
+  check("index gone: a fresh key skips the existing M1.csv", core.S.key ~= "M1" and core.S.key ~= nil, core.S.key)
+end
 
 -- 22 full card: a write that "succeeds" without growing the file is queued, not lost
 reset(); core = boot(); inst = armed(core)

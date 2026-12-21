@@ -8,3 +8,5 @@ qa-sim-radio/
 dist/
 .tools/
 __pycache__/
+harness/out-fc/
+harness/out-ref-*/

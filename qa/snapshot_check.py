@@ -18,7 +18,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", default="wingman-3.1.0")
     ap.add_argument("--update", action="store_true")
+    ap.add_argument("--out", default=None, help="render folder (default harness/out)")
     a = ap.parse_args()
+    global OUT
+    if a.out:
+        OUT = os.path.join(ROOT, a.out)
     ref = os.path.join(ROOT, "qa", "snapshots", a.set)
     got = sorted(f for f in os.listdir(OUT) if f.endswith(".svg")) if os.path.isdir(OUT) else []
     if not got:

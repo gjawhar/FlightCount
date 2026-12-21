@@ -176,6 +176,9 @@ lcd = setmetatable({ RGB = function() return 0 end, getWindowSize = function() r
 form = setmetatable({}, { __index = function() return noop end })
 system = { registerWidget = function(t) registered = t end }
 storage = { read = noop, write = noop }
+-- a loaded model, as on the radio (the counter binds to it in create)
+model = { name = function() return "Load check" end, path = function() return "loadcheck.bin" end,
+          id = function() return { 0 } end }
 FONT_XS = 0
 local chunk = assert(realLoadfile(dir .. "/main.lua"))
 local m = chunk()
