@@ -50,8 +50,8 @@ S19,Shared,Settings,Version button,Label,Wingman {version},Keep,fits,"FORM, FORM
 S20,Shared,Settings,Fault rows,Error,{title} then the message in rows of 28 characters | Wingman settings error | {sensor}: error,Keep,fits,"FORM, FORM: 276 of 770 px",Message split every 28 characters,"config.lua:70,82-89,159",
 S21,Shared,Widget picker,Widget name,Label,Wingman,Question,fits,"FORM, FORM: 96 of 300 px",Ethos,main.lua:385,"README and handoff call it ""Wingman (Flight Counter 3)""; the radio shows ""Wingman"". Rewrite needs a name per app (decision with product management)."
 H01,Wingman,Settings,Row label,Message,Wingman,Keep,fits,"FORM, FORM: 96 of 770 px",Ethos,config.lua:120,Section header
-H02,Wingman,Settings,Row label,Label,Wingman assistant,Keep,fits,"FORM, FORM: 194 of 370 px",Ethos,config.lua:121,
-H03,Wingman,Settings,Row label,Message,"Switch it on for limits, the live screen and change tracking",Keep,fits,"FORM, FORM: 577 of 770 px",Ethos,config.lua:130,Shown while the assistant is off
+H02,Wingman,Settings,Row label,Label,Wingman assistant,Drop (mockup 17:34),fits,"FORM, FORM: 194 of 370 px",Ethos,config.lua:121,Plane health always on
+H03,Wingman,Settings,Row label,Message,"Switch it on for limits, the live screen and change tracking",Drop (mockup 17:34),fits,"FORM, FORM: 577 of 770 px",Ethos,config.lua:130,
 H04,Wingman,Settings,Row label,Label,Ignition switch (ends the flight),Keep,fits,"FORM, FORM: 311 of 370 px",Ethos,config.lua:138,
 H05,Wingman,Settings,Row label,Label,Live screen switch,Keep,fits,"FORM, FORM: 186 of 370 px",Ethos,config.lua:140,
 H06,Wingman,Settings,Row label,Label,Temperature limit,Keep,fits,"FORM, FORM: 179 of 370 px",Ethos,config.lua:144,"Field unit "" °F"" or "" °C"""
@@ -110,3 +110,18 @@ E06,Wingman,Settings,Engine profile (brief v2 W-20),Message,Used to compare plan
 E07,Wingman,Settings,Engine size value,Format,{n} cc,Proposal,fits,"FORM, FORM: 68 of 350 px",Ethos,(new),
 N01,Flight Count,Any,App name strings,Label,Flight Count | Flight Count {version} | Flight Count failed to load: {reason} | Flight Count failed | Flight Count error {where}: {message} | Flight Count settings error,Proposal,fits,"FORM, FORM: 178 of 350 px",As the Wingman strings,(new),Brief v2 S-26; name awaits Gihad.
 N02,Shared,README / Suite,Description lines,Label,"Wingman: your gas plane's health | Flight Count: every flight, counted",Proposal,n/a,,,(new),
+H30,Wingman,Report,"Count tile, bottom line",Status,Trigger {switch} | Counting {n} s | Flight logged | Counted | No trigger | Can't read log | Loading...,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,"Short forms of C11, C08, C12, C10, C07, C05, C06 for the tile only; status page keeps the long forms"
+H31,Wingman,Report,"Count tile, bottom line",Status,{n} not saved | Delete old folder,Proposal (Q5),,,,wingman 4.0.0 mockup,"Not in the mockup; needs PM + Gihad. Until then use the long form, cut with .."
+H32,Wingman,Report,Result before first flight,Status,No flights yet,Proposal,,,,wingman 4.0.0 mockup,One term only; drop 'Not flown yet'. Learning {k} of 5 starts after flight 1
+H33,Wingman,Report,"Small slot, flight label",Format,Flight {n} | Flight --,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,
+H34,Wingman,Report,No sensors,Message,No sensors chosen | Pick them in the widget's settings,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,Small slots: 'Pick them in settings' (proposal)
+H35,Wingman,Report,"Small slot, empty / normal",Message,Readings show after a flight | All clear,Mockup / R02,,,,wingman 4.0.0 mockup,Use approved 'All clear' instead of 'Every reading in its usual range' (over at 230 px)
+H36,Wingman,Report,"Small slot, change line",Format,"{value}, usual {lo} to {hi}",Keep (P02 form),,,,wingman 4.0.0 mockup,Same shape as the pop-up line
+D10,Wingman,Detail page,Trend caption,Label,Last {n} flights,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,Replaces D05 on the new layout (metric is in the heading)
+D11,Wingman,Detail page,Normal reading note,Message,Within the usual range.,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,"Full stop, like D06"
+E10,Wingman,Settings,Section headers,Label,Plane | Compare,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,Ethos form; shown in capitals only if Ethos does it
+E11,Wingman,Settings,Plane rows,Label,Engine | Engine name | Propeller diameter | Propeller pitch | Setup note (optional),Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,Engine list + Other; value unit ' in'
+E12,Wingman,Settings,Compare row + button,Label,Compare this plane with another | Compare planes,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,
+E13,Wingman,Compare,Headings,Label,Median of the last | 10 flights | last {n} flights | Difference | right vs left,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,
+E14,Wingman,Compare,Setup line,Format,{engine} · {prop} | prop not set | No engine set,Mockup 2026-12-21 17:34,,,,wingman 4.0.0 mockup,"Prop as 24x10 (plain x). Middle dot needs firmware glyph check; fallback ', '"
+E15,Wingman,Compare,Empty states,Message,No setup recorded | No other setup yet,Proposal,,,,wingman 4.0.0 mockup,
