@@ -161,7 +161,9 @@ step "fixture build: assistant on by default (QA only, never shipped)"
 # (the diff is printed below).
 if [ "$APP" = "Wingman" ] && grep -q 'return { on = false, kill = nil' "$ST/scripts/Wingman/wm_host.lua"; then
   sed -i 's/return { on = false, kill = nil/return { on = true, kill = nil/' "$ST/scripts/Wingman/wm_host.lua"
-  note "fixture diff: $(diff "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua" | tr '\n' ' ' | head -c 300)"
+  # every sensor "set" (a placeholder the app reads as no value), so the Report shows all rows
+  sed -i 's/sensors\[k\] = { src = nil, on = true, filled = false }/sensors[k] = { src = "QA fixture", on = true, filled = false }/' "$ST/scripts/Wingman/wm_host.lua"
+  note "fixture diff: $(diff "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua" | tr "\n" " " | head -c 700)"
   $RUN reload all --port $PORT > /dev/null 2>&1
   $RUN wait 3000 --port $PORT > /dev/null 2>&1
   dismiss

@@ -19,7 +19,7 @@ class WingmanAssistant(EthosBaseTest):
     def said(self, where):
         texts = [t.text for t in self.read_screen()]
         print("QA OCR %s: %s" % (where, " | ".join(texts)[:600]))
-        print("QA OCR short %s: %s" % (where, " | ".join(t for t in texts if len(t) > 3 and not t.isdigit())[:160]))
+        print("QA OCR short %s: %s" % (where, " | ".join(t for t in texts if len(t) > 3 and not t.isdigit())[:110]))
         return texts
 
     def home(self):
@@ -32,8 +32,9 @@ class WingmanAssistant(EthosBaseTest):
         """The settings form: its own rows shown, the counter page gone ("No trigger switch"
         on the counter page also says "trigger", so that word alone proves nothing)."""
         low = [t.lower() for t in texts]
-        rows = any(t.startswith("trigger delay") or t == "trigger switch" or t.startswith("wingman assistant")
-                   for t in low)
+        marks = ("trigger delay", "one count per power", "flights before flight counter", "wingman assistant",
+                 "same on every widget")
+        rows = any(m in t for t in low for m in marks)
         return rows and not any("flights per month" in t for t in low)
 
     def try_words(self, where):
