@@ -56,11 +56,17 @@ Identity (on Gihad's decision card, recommended): name "Flight Count", folder sc
 2. **Flight Count beside Wingman 3.1.0 on different models of the same radio.** 3.1.0 rewrites models.csv from its in-memory copy when it adds or renames a model, so it can drop a record Flight Count added since 3.1.0 last read the file. One app per model does not prevent this. QA: test it in the harness (Wingman 3.1.0 core and Flight Count 4.0.0 core on one fake file system: Flight Count adds model B, then 3.1.0 adds model C). If B's record is lost, build either makes Flight Count rebind a model whose record vanished to its existing M<n>.csv (by model file, as 2.0.1's restore path does), or the notes add "not yet on a radio that runs Wingman 3.1.0". PM recommends the rebind fix if it is small, since Gihad runs Wingman on his gas planes.
 3. **Totals when the other app writes.** Flight Count reads a model's log at load; rows Wingman adds while Flight Count runs show after the next load. Acceptable with one app per model; say nothing in the notes unless QA finds a visible effect.
 
+### Resolution of risk 2 (release thread, 2026-12-21 15:25 UTC, PM accepted)
+- harness/fc_family.lua shows that Wingman 3.1.0's rewrite from an out-of-date copy does drop Flight Count's record (logged as KNOWN).
+- Fix: Flight Count restores the record when the log's id rows name that model's file, so no counts are lost (the Carf keeps its 2 flights), and Wingman's next new model skips that key.
+- Small change to S-25 (not visible to pilots): when Wingman is installed, Flight Count waits 3 s before filing a brand-new model, so that Wingman 3.1.0 files it first and both apps share one record. PM accepts this as part of the shared-data change Gihad allowed. A flight can't be counted in those 3 s, because a switch already on at power-up doesn't count and the trigger delay still applies. QA should confirm the wait never loses or delays a count.
+- What remains: Flight Count and Wingman 3.1.0 on the same model both count the same activation. Covered by the "use one app per model for now" line in the notes.
+
 ## Exit criteria
 - [ ] Every listed criterion passes, traced in qa/traceability.csv
 - [ ] Render snapshots of every 2.0.1 layout match, except the name/version strings
 - [ ] Upgrade test: a copy of 3.1.0 / 2.0.1 FlightCountData shows the same counts in Flight Count 4.0.0
-- [ ] Risk 2 tested and resolved (fix or note)
+- [x] Risk 2 tested and resolved (fix or note): fixed, see below
 - [ ] Release notes and README from copy's templates, signed by copywriting
 - [ ] PM sign-off on criteria; Gihad's go to publish
 
