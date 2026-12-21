@@ -1,6 +1,7 @@
 """Puts small copies of the simulator screenshots into the job's annotations.
 
-The QA cloud session can read check-run annotations but not artifact downloads,
+Each annotation holds at most 4096 characters and a step at most 10, so call it with
+two screenshots per workflow step. The QA cloud session can read check-run annotations but not artifact downloads,
 so each screenshot is shrunk, base64-encoded and split across notices titled
 "shot <name> <i>/<n>". qa/sim/notes_to_shots.py puts them back together.
     python3 qa/sim/shots_to_notes.py qa-sim-out/X20RS/04-wingman-full_screen.png ...
@@ -9,8 +10,8 @@ import base64, io, os, sys
 
 from PIL import Image
 
-CHUNK = 60000
-for path in sys.argv[1:10]:            # GitHub keeps 10 annotations per step
+CHUNK = 4000          # GitHub cuts an annotation message at 4096 characters
+for path in sys.argv[1:]:              # GitHub keeps 10 annotations per step: two shots per call
     if not os.path.exists(path):
         print("::notice title=shot missing::" + path)
         continue
