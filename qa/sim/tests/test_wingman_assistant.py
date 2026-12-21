@@ -78,25 +78,36 @@ class WingmanAssistant(EthosBaseTest):
         self.screenshot("ocr-03-settings")
         self.fail("settings form not reached by any path")
 
-    def assistant_on(self):
-        """Wingman assistant: ON (slow swipes: a fast scroll is still moving when OCR reads it)"""
+    def find_row(self, label, tries=14):
         w, h = self.display[0] or 800, self.display[1] or 480
-        found = None
-        for i in range(14):
-            found = self.find_text("Wingman assistant", timeout=1, required=False)
+        for _ in range(tries):
+            found = self.find_text(label, timeout=1, required=False)
             if found:
-                break
+                return found
             self.swipe(w // 2, h * 75 // 100, w // 2, h * 45 // 100)
             self.wait(1.2)
+        return None
+
+    def assistant_on(self):
+        """Wingman assistant: ON (slow swipes: a fast scroll is still moving when OCR reads it).
+        Turning it on rebuilds the form, and on 26.2.1 the page jumps back to the top, so the
+        switch is looked for again before its state is read. Never a blind touch."""
+        found = self.find_row("Wingman assistant")
         self.screenshot("ocr-04-assistant-row")
         self.said("assistant row")
         if not found:
             self.fail('No "Wingman assistant" row after 14 swipes')
         try:
             self.set_toggle("Wingman assistant", True)
-        except Exception as e:  # the OFF / ON words not read: touch the switch at the row's height
-            print("QA OCR set_toggle: %s; touching the switch at the row" % e)
-            self.touch(w * 88 // 100, found.center[1], ms=100)
+        except Exception as e:
+            print("QA OCR set_toggle: %s; looking for the row again" % e)
+            self.wait(1)
+            if not self.find_row("Wingman assistant"):
+                self.fail('The "Wingman assistant" row is gone after the touch')
+            state, _ = self.toggle_is_on("Wingman assistant")
+            print("QA OCR assistant switch after the rebuild: %s" % ("ON" if state else "OFF"))
+            if not state:
+                self.set_toggle("Wingman assistant", True)
         self.wait(1.5)
         self.screenshot("ocr-05-assistant-on")
         self.said("assistant on")
