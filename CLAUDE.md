@@ -1,74 +1,38 @@
-# Flight Counter 2 — project context for Claude Code
+# Flight Count — project context for Claude Code
 
-FrSky Ethos widget (folder `FlightCount2/`, widget key `flcnt20`) that counts
-flights from a pilot-chosen switch and keeps an append-only per-model log.
-The README covers behavior, storage layout and install; the code comments in
-`FlightCount2/core.lua` explain the storage and model-identity rules.
+FrSky Ethos widget (radio folder `scripts/FlightCount4/`, widget key `flcnt40`) that counts
+flights from a pilot-chosen switch and keeps an append-only per-model log in
+`scripts/FlightCountData/`. Flight Count 4.0.0 is Flight Counter 2.0.1's behaviour
+(`FLIGHT_COUNTER_SUMMARY.md` is the spec) on the app template.
 
-**Read [`BEST_PRACTICES.md`](https://github.com/gjawhar/DLGThrowTrainer/blob/main/BEST_PRACTICES.md) first** (in the Throw Trainer
-repo, locally `../ThrowTrainer/BEST_PRACTICES.md`). It holds the rules shared by all four
-Ethos apps (file I/O, sources, events, paint instruction budget, settings
-forms, testing, release ZIP). Several cost failed field tests; don't
-"correct" them back to standard Lua idioms.
+**This repo is Flight Count only** (Gihad, 2026-12-21). Wingman lives in
+github.com/gjawhar/Wingman. The two apps share no code; they share the data folder.
+The contract between them is `FLIGHTCOUNTDATA_SPEC.md` (owned by build, byte-identical in both repos) plus the compatibility tests below,
+which run Wingman 3.1.0 exactly as released (`qa/fixtures/Wingman-3.1.0/`, never shipped,
+never edited). Wingman's repo keeps the same spec and tests.
+
+**Read [`BEST_PRACTICES.md`](https://github.com/gjawhar/DLGThrowTrainer/blob/main/BEST_PRACTICES.md) first.**
+Several rules cost failed field tests; don't "correct" them back to standard Lua idioms.
+In particular: create loads modules only (under 3k instructions whatever the log size);
+configure and write never read the log; paint never computes.
+
+## Layout
+
+- `apps/flightcount/` app.json, `fc_widget.lua` (callbacks), RELEASE_NOTES.md
+- `shared/counter/cnt_core.lua` storage, model identity, counting, cross-app rules
+  (log sync, dedupe against Wingman's row, models.csv merge, record recovery,
+  new-model wait); `cnt_screen.lua`, `cnt_config.lua`, `shared/ui/ui_draw.lua`
+- `template/main.lua.in` the stamped main.lua (lazy loader, pcall'd callbacks)
 
 ## Workflow
 
-- `python3 harness/run.py` before every deploy (lupa harness: fake file
-  system, injected storage glitches, renames, clones, model switches).
-- `python3 harness/render.py` after any layout change (real paint code as
-  SVG in `harness/out/`).
-- `probe/` holds the measuring widgets (FCProbe, FCFonts).
-- `python3 tools/make_zip.py` builds the FrSky Suite release ZIP.
-
-## Lua RAM (3.0.1, 2026-12-01)
-
-An X20 Pro on 26.2.0 showed "Lua has used too much RAM, it has been killed"
-the day 3.0.0 went in beside Nice Flight! and Throw Trainer. Ethos runs every
-installed main.lua at power-up on every model, and main.lua loaded all eight
-modules at the top (~500 KB of compiled code under lupa). They now load in the
-first create (or read/configure): `loadModules()` tries `/scripts/Wingman/`,
-`SCRIPTS:/Wingman/`, then the relative path, and accepts only a core.lua with
-`core.APP == "wingman"`. Reading `core`/`wm`/`wms`/`draw` off main.lua's return
-table (harness only) loads them too. wm_smoke checks registration loads
-nothing and create stays under 8k instructions. BEST_PRACTICES.md 4b.
-
-## Settings page: no sensor search in configure (3.0.2, 2026-12-10)
-
-A friend's X20 Pro on Ethos 26 showed "Wingman settings error" right after
-the first sensor row (RPM), with the message cut to
-"RADIO:/scripts/Wingman/config.lua:1". `config.wingman` ran
-`wm.findSensors`, which walks up to 200 telemetry members; the old page cost
-17k instructions under the harness with "---" placeholder Sources in the empty
-slots (the shape 26.x timers already enumerate in), most of a configure
-callback's budget, so the build aborted mid-row. Now the page only calls
-`wm.requestFind()` and the next wakeup searches (and `form.invalidate()`s);
-`sensorsByName` treats a "---" or blank name as a miss; each sensor row builds
-under its own pcall (a refused value slot moves the live value to a row of its
-own); a fault is shown in full on rows of its own and written to diag.csv as
-`cfgerr`. Page rebuild now ~2.5k. Not yet confirmed on the friend's radio:
-if a `cfgerr` row still appears, it names the real cause.
-
-## The Report is home; adaptive layout (3.1.0, 2026-12-14)
-
-Pilot's decision: two screens, not three. With Wingman on and a flight to show,
-`scr.view` returns "report" for home (`widget.homeReport`); the count tile opens
-the "counts" view (the counter page without the last-flight panel); Return on
-the home Report is left to Ethos. `reportLayout` picks the arrangement by slot
-height: under 400 px a 136 px left panel beside the table (STD font, falls back
-to S then XS); 400 px or more (Ethos full-screen layout, 800x480) the panel's
-facts go in a band across the top and the table takes the full width (FONT_L).
-Full metric names when they fit, `shortLabel` names when not. Status words:
-"Short run-up" (1-4 s hold), "No run-up" (none, or the takeoff roll: a hold that
-ended < 10 s before the trigger, `runupRoll`), ftRpm under 10 s = "Not enough
-data". The seconds behind those words are only in `S.lastSummary` (not in the
-CSV), so older rows' detail pages show the general rule. Paint at 800x480:
-~5k app instructions under the smoke harness.
-
-## Family rewrite: build playbook (prep, 2026-12-21)
-
-The rewrite into separately installed apps (Flight Count, Plane health / Wingman) is
-planned, not started. Build role's playbook is in `build/` (principles, module
-standard, code-review checklist, budgets, data formats, dev setup, proposed
-BEST_PRACTICES additions). Set up tools with `bash tools/setup_dev.sh`; the
-scaffolding (`template/`, `tools/build.py`, `tools/lua_lint.py`) carries no app
-behaviour and `Wingman/` is unchanged. Use `lupa.lua54` (plain `lupa` is Lua 5.5).
+- `bash tools/setup_dev.sh` once per machine. Use `lupa.lua54` (plain `lupa` is Lua 5.5).
+- `python3 tools/build.py flightcount` first: every check below tests `dist/FlightCount4`.
+- `python3 harness/fc_run.py`: core tests + `harness/fc_family.lua` (Flight Count and
+  Wingman 3.1.0 on one card).
+- `python3 harness/fc_budget.py`: instruction counts on a 1,000-flight log.
+- `python3 harness/fc_render.py && python3 qa/snapshot_check.py --set flightcount-4.0.0 --out harness/out-fc`
+- `python3 qa/datasets/gen.py && python3 qa/datasets/verify.py`: upgrade test.
+- `python3 qa/selftest.py`: every planted bug must turn a check red.
+- Firmware: `qa/sim/run_sim_fc.sh` (CI job "Flight Count on the Ethos firmware simulator").
+- Release: `python3 tools/build.py flightcount --release flightcount-v<version>`; see build/RELEASE.md.

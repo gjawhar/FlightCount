@@ -14,37 +14,36 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 
 # (name, file, find, replace, command)  -- find must occur exactly once
+FC = ["tools/build.py", "flightcount", "&&"]   # the checks run against the built folder
 PLANTS = [
     ("an unreadable log shown as zero flights (the 1.x bug)",
-     "Wingman/core.lua",
+     "shared/counter/cnt_core.lua",
      "  if not content then\n    S.loaded, S.loadError = false, err\n    return false\n  end\n  S.needNl",
      "  if not content then content = \"\" end\n  S.needNl",
-     ["harness/run.py"]),
+     FC + ["harness/fc_run.py"]),
     ("two widgets log one activation twice",
-     "Wingman/core.lua", "local DEDUPE_SEC   = 5", "local DEDUPE_SEC   = 0",
-     ["harness/run.py"]),
+     "shared/counter/cnt_core.lua", "local DEDUPE_SEC   = 5", "local DEDUPE_SEC   = 0",
+     FC + ["harness/fc_run.py"]),
     ("one count per power cycle forgotten",
-     "Wingman/core.lua", "  S.countedThisPower[S.key] = true\n", "  S.countedThisPower[S.key] = nil\n",
-     ["harness/run.py"]),
+     "shared/counter/cnt_core.lua", "  S.countedThisPower[S.key] = true\n  if S.log then", "  S.countedThisPower[S.key] = nil\n  if S.log then",
+     FC + ["harness/fc_run.py"]),
+    ("a new model filed before Wingman 3.1.0 can (one model, two logs)",
+     "shared/counter/cnt_core.lua", "local NEW_WAIT_SEC = 3", "local NEW_WAIT_SEC = 0",
+     FC + ["harness/fc_run.py"]),
     ("modules loaded at power-up (the 3.0.0 RAM kill)",
-     "Wingman/main.lua", "local function init()\n  system.registerWidget({",
+     "template/main.lua.in", "local function init()\n  system.registerWidget({",
      "local function init()\n  loadModules()\n  system.registerWidget({",
-     ["harness/wm_smoke.py"]),
+     ["tools/build.py", "flightcount"]),
     ("a paint over the instruction budget",
-     "Wingman/main.lua", "  local t0 = os.clock()\n  perf.markAt = t0",
-     "  for _ = 1, 20000 do end\n  local t0 = os.clock()\n  perf.markAt = t0",
-     ["harness/wm_smoke.py"]),
-    ("a change-tracking step that never flags a hot cylinder",
-     "Wingman/wm_history.lua",
-     'key = "t2max",  label = "Cylinder 2 max temp", yellow = 15,   red = 25,',
-     'key = "t2max",  label = "Cylinder 2 max temp", yellow = 150,  red = 250,',
-     ["harness/wm_replay.py"]),
+     "apps/flightcount/fc_widget.lua", "    local t0 = os.clock()\n    perf.markAt = t0\n    local w, h",
+     "    for _ = 1, 20000 do end\n    local t0 = os.clock()\n    perf.markAt = t0\n    local w, h",
+     FC + ["harness/fc_budget.py"]),
     ("a screen that changed without a sign-off",
-     "Wingman/screen.lua", 'draw.tile(8, 8, 124, h - 16, "Today"', 'draw.tile(8, 8, 124, h - 16, "Tday"',
-     ["harness/render.py", "&&", "qa/render_extra.py", "&&", "qa/snapshot_check.py"]),
-    ("a typo in a global table (globals.py missed these)",
-     "Wingman/core.lua", "local core = {}\n", "local core = {}\nlocal _typo = sytem.getVersion\n",
-     ["tools/lua_lint.py", "Wingman"]),
+     "shared/counter/cnt_screen.lua", 'draw.tile(8, 8, 124, h - 16, "Today"', 'draw.tile(8, 8, 124, h - 16, "Tday"',
+     FC + ["harness/fc_render.py", "&&", "qa/snapshot_check.py", "--set", "flightcount-4.0.0", "--out", "harness/out-fc"]),
+    ("a typo in a global table",
+     "shared/counter/cnt_core.lua", "local core = {}\n", "local core = {}\nlocal _typo = sytem.getVersion\n",
+     ["tools/build.py", "flightcount"]),
     ("lua_lint no longer reports syntax errors",
      "tools/lua_lint.py",
      'self.problems.append("%s: syntax error: %s" % (self.path, str(e).splitlines()[0][:200]))',
@@ -76,7 +75,7 @@ def run_cmd(cwd, cmd):
     for p in parts:
         r = subprocess.run([PY] + p, cwd=cwd, capture_output=True, text=True, env=dict(os.environ, TZ="UTC"))
         if r.returncode != 0:
-            return r.returncode, (r.stdout + r.stderr)[-400:]
+            return r.returncode, p[0]
     return 0, ""
 
 
@@ -88,7 +87,7 @@ def main():
     bad = 0
     for name, rel, find, repl, cmd in PLANTS:
         tmp = tempfile.mkdtemp(prefix="selftest-")
-        for d in ("Wingman", "harness", "qa", "tools", "template", "copy", "design", ".tools"):
+        for d in ("shared", "apps", "harness", "qa", "tools", "template", "copy", "design", ".tools"):
             if os.path.isdir(os.path.join(ROOT, d)):
                 shutil.copytree(os.path.join(ROOT, d), os.path.join(tmp, d),
                                 ignore=shutil.ignore_patterns("out", "logs", "__pycache__", "luals"))
@@ -105,7 +104,7 @@ def main():
         open(path, "w", encoding="utf-8").write(text.replace(find, repl))
         code, tail = run_cmd(tmp, cmd)
         if code != 0:
-            print("red     %s  (%s caught it)" % (name, cmd[0]))
+            print("red     %s  (%s caught it)" % (name, tail))
         else:
             print("GREEN   %s: %s did NOT catch it" % (name, " ".join(cmd)))
             bad += 1

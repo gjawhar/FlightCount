@@ -3,7 +3,7 @@
 install day, months later, v1 pre-fill, settings page) to harness/out-fc/.
 
     python3 tools/build.py flightcount && python3 harness/fc_render.py
-    python3 harness/fc_render.py --ref wingman    # same scenes from Wingman/ (3.1.0, assistant off)
+    python3 harness/fc_render.py --ref wingman    # same scenes from Wingman 3.1.0 (qa/fixtures, assistant off)
     python3 harness/fc_render.py --ref fc2 DIR     # same scenes from Flight Counter 2.0.1 sources in DIR
 
 The scenes and the lcd mock are render.lua's own, so the SVGs compare byte for byte
@@ -26,7 +26,7 @@ assert "m.M and m.M.core" in src
 
 args = sys.argv[1:]
 if args[:2] == ["--ref", "wingman"]:
-    app_dir, out = os.path.join(ROOT, "Wingman"), os.path.join(ROOT, "harness", "out-ref-wingman")
+    app_dir, out = os.path.join(ROOT, "qa", "fixtures", "Wingman-3.1.0"), os.path.join(ROOT, "harness", "out-ref-wingman")
 elif args[:2] == ["--ref", "fc2"]:
     app_dir, out = os.path.abspath(args[2]), os.path.join(ROOT, "harness", "out-ref-fc2")
 else:
