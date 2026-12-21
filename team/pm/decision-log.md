@@ -13,6 +13,8 @@ Newest first. Only Gihad's decisions (or explicit approvals). Pending recommenda
 | 2026-12-21 | scripts/FlightCountData belongs to no app: any app finds or creates it and verifies it; none deletes it | Gihad ("Yep" to plan) |
 | 2026-12-21 | Now: Flight Count (adaptive to widget size) and Plane health (working name; today's Wingman assistant kept exactly, full screen) plus a per-plane engine profile | Gihad ("Yep" to plan) |
 | 2026-12-21 | Live monitor belongs with plane health; health covers engine and electronics (voltage sag, link) | Gihad |
+| 2026-12-21 | Code strategy: two repos, no shared code; the FlightCountData spec is the contract, with a compatibility test in both repos | Gihad |
+| 2026-12-21 | W-23: after a flight the live switch shows today's report table (no range chart, no detail page) | Gihad |
 | 2026-12-21 | Next: plane comparison as a feature of Plane health | Gihad |
 | 2026-12-21 | Five role threads, gates, product management role; ask before any new repo; don't touch main; don't change BEST_PRACTICES.md until additions approved | Gihad, kickoff |
 | 2026-12-20 | Wingman works exactly as wanted; no ideas from other widgets | Gihad |

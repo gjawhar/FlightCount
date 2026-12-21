@@ -5,6 +5,7 @@ Newest first. One row per piece of evidence: field notes, Gihad's or friends' re
 | Date | Source | What it says | Affects | Action |
 |---|---|---|---|---|
 | 2026-12-21 | Gihad (project chat) | Live or low-idle switch: live view before the flight, comparison chart after it | W-03, W-23 | Draft W-23; asked which chart |
+| 2026-12-21 16:59 | Gihad (mockup review) | "I don't want the range chart. I just want to keep the report table." Rejected the range chart and the detail-page option | W-23 | W-23 agreed: report table after the flight, no new chart |
 | 2026-12-21 | QA, Ethos 26.2.1 simulator (drill 2) | Turning "Wingman assistant" on makes the settings page jump back to the top where the sensor rows appear; at 800x480 full metric names fit | W-17, W-11.3 | Edge case in W-17; roadmap candidate; F6 closed |
 | 2026-12-21 | Gihad (project chat) | Gas apps only; separate installs; plane health = engine + electronics; comparison of same or same-size engines wanted | Family brief, roadmap | Brief v2; W-20 engine profile; comparison on Next |
 | 2026-12-20 | Gihad | "Wingman works exactly as wanted. Don't propose importing ideas from other widgets." | All use cases | Keep everything; not-doing list |
