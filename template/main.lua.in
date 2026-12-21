@@ -72,8 +72,15 @@ local function loadModules()
   return true
 end
 
+-- A fault is kept for the error line and, once per distinct message, handed to the
+-- app's diag (BEST_PRACTICES 3: log the text, not just the fact).
+local loggedError = nil
 local function failText(where, err)
   lastError = where .. ": " .. tostring(err)
+  if lastError ~= loggedError and M and M.diag then
+    loggedError = lastError
+    pcall(M.diag, "err", string.sub(lastError, 1, 120))
+  end
 end
 
 local function call(name, ...)
@@ -84,16 +91,18 @@ local function call(name, ...)
   return res
 end
 
+-- The widget table is made here and only ever filled by the app: its create hook
+-- fills the table it is given (the return value is ignored), so a create that runs
+-- late, after a failed first load, fills the same table Ethos already holds.
 local function create()
   local widget = {}
-  if loadModules() then
-    local res = call("create", widget)
-    if type(res) == "table" then widget = res end
-  end
+  if loadModules() then call("create", widget) end
   return widget
 end
 
+-- Ethos can call a callback with no widget after "reload scripts" (proposed 3b).
 local function wakeup(widget)
+  if widget == nil then return end
   if not M then
     if loadModules() then call("create", widget) end   -- a failed first load self-heals
     return
@@ -102,6 +111,7 @@ local function wakeup(widget)
 end
 
 local function paint(widget)
+  if widget == nil then return end
   if not M then
     lcd.color(lcd.RGB(255, 93, 93))
     lcd.drawText(4, 4, NAME .. " failed to load:")
@@ -118,22 +128,22 @@ local function paint(widget)
 end
 
 local function event(widget, category, value, x, y)
-  if not M then return false end
+  if widget == nil or not M then return false end
   return call("event", widget, category, value, x, y) == true
 end
 
 local function configure(widget)
-  if not loadModules() then return end
+  if widget == nil or not loadModules() then return end
   call("configure", widget)
 end
 
 local function read(widget)
-  if not loadModules() then return end
+  if widget == nil or not loadModules() then return end
   call("read", widget)
 end
 
 local function write(widget)
-  if not M then return end
+  if widget == nil or not M then return end
   call("write", widget)
 end
 

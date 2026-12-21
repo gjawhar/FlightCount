@@ -27,7 +27,9 @@ https://claude.ai/artifact/6Zd1EPV64A9n5XZHepFNYh
 | `tools/lua_lint.py` | Undefined names, global writes, banned I/O, syntax, with the Ethos definitions |
 | `tools/luals_check.sh` | LuaLS on a folder with the Ethos definitions |
 | `tools/setup_dev.sh` | Installs and checks every tool |
-| `tools/tests/test_build.py` | 23 self-tests: each plants a bug the build must catch |
+| `tools/tests/test_build.py` | 26 self-tests: each plants a bug the build must catch |
+| `probe/FamProbeA`, `probe/FamProbeB` | The radio probe for P1-P4; Gihad's 15-minute steps in `probe/FAMPROBE.md` |
+| `build/reviews/` | Code reviews done with CODE_REVIEW.md (first: template/main.lua.in) |
 
 ## Gate
 
