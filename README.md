@@ -15,8 +15,9 @@ same screens and the same settings. It shares its counts with Wingman.
 > [github.com/gjawhar/Wingman](https://github.com/gjawhar/Wingman). Wingman 3.x
 > releases stay on this repo's [Releases page](https://github.com/gjawhar/FlightCount/releases).
 
-Tested on an X20RS (Ethos 1.6) and in the FrSky Suite X20RS simulator on
-Ethos 1.6.8, 26.1.2 and 26.2.1.
+Flight Count 4.0.0 is tested on the Ethos 26.2.1 simulator (X20RS and X20S).
+Flight Counter 2, whose behaviour it keeps, was tested on an X20RS (Ethos 1.6)
+and in the FrSky Suite X20RS simulator on Ethos 1.6.8 and 26.1.2.
 
 ## Screenshots
 
@@ -223,8 +224,9 @@ Download `FlightCount-v4.0.0.zip` from Releases (not "Source code"). Install it 
 
 ## Requirements
 
-- FrSky Ethos 1.6 or 26. Tested on an X20RS (Ethos 1.6) and the X20RS
-  simulator (1.6.8, 26.1.2 and 26.2.1); other color-screen radios should
+- FrSky Ethos 1.6 or 26. Flight Count 4.0.0 is tested on the 26.2.1 simulator
+  (X20RS and X20S); Flight Counter 2 was tested on an X20RS (Ethos 1.6) and the
+  X20RS simulator (1.6.8, 26.1.2); other color-screen radios should
   work, but slot layouts were measured on the X20RS.
 
 ## Feedback
