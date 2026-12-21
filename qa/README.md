@@ -17,11 +17,11 @@ This file is the day-to-day procedure. It applies to every PR and release of eve
 | Counter harness | `python3 harness/run.py` | Every check passes (84 on 3.1.0) |
 | Whole-widget smoke | `python3 harness/wm_smoke.py` | Every check passes; budgets printed |
 | Assistant replay | `python3 harness/wm_replay.py [harness/logs/skywing]` | Synthetic scenarios pass (logs: Mac only) |
-| Render | `python3 harness/render.py && python3 qa/render_extra.py` | 52 SVGs in harness/out (design's extra shots included) |
+| Render | `python3 harness/render.py && python3 qa/render_extra.py` | 53 SVGs in harness/out (design's extra shots included) |
 | Snapshots | `python3 qa/snapshot_check.py` | Every screen matches qa/snapshots/<set>, the one source of truth for 3.1.0 renders (design's copy retired 2026-12-21) |
 | Worst-case datasets | `python3 qa/datasets/gen.py && python3 qa/datasets/verify.py` | Every model shows its expected counts |
 | Self-tests | `python3 qa/selftest.py` | Every planted bug turns its check red |
-| Firmware simulator | `qa/sim/run_sim.sh <ethos-tools> X20RS` | Boots, probe prints no ERROR, screenshots saved |
+| Firmware simulator | `qa/sim/run_sim.sh <ethos-tools> X20RS Wingman qa/datasets/out/shaped_like_gihad` | Exit 0: core binds, OCR test turns the assistant on by touch, Report drawn, no Lua error in the log |
 | Release ZIP | `python3 tools/make_zip.py HEAD <version>` | "FrSky Suite manifest check: OK" |
 
 Setup anywhere: `bash tools/setup_dev.sh`, and `TZ=UTC` for the datasets. harness/globals.py is retired in favour of
@@ -99,6 +99,20 @@ The FlightCount repo is public. No real flight data, SD logs or diag files from 
 lives on Gihad's Mac: the upgrade test on a copy of his FlightCountData, the Skywing replay from his SD logs.
 CI uses the generated datasets in `qa/datasets/` (made-up values, deterministic).
 
+What one simulator run does (Ethos 26.2.1, X20RS and X20S):
+1. Boot with the dataset seeded, dismiss the first-run dialogs, probe macro (version, fonts, the real core binds).
+2. Three layouts (full screen without title, full screen, 2x1), screenshots; firmware font and width measurements.
+3. **OCR test** `qa/sim/tests/test_wingman_assistant.py` (FrSky's ethos-tools test framework): the real
+   settings form by touch. Path on 26.2.1: the bottom bar's screens tab, "Configure screens", touch the widget,
+   the "Widget" form, slow swipes to "Wingman assistant", switch ON. Long touch and long ENTER on the widget do
+   not open it (long ENTER is the Home menu). Turning the assistant on rebuilds the form and the page jumps to
+   the top, so the test finds the row again before it reads the switch; it never touches blind.
+4. **QA fixture pass** (a QA-only copy, never shipped, its diff printed in the notes): assistant on by default,
+   stored copy ignored, sensors marked set, live switch on. This is how the simulator, which has no telemetry,
+   draws the Report's rows, the row detail and the Live screen. The real switch path is step 3.
+5. The job is red when the OCR test fails, the log has a Lua error, the Report shot is missing or the core
+   doesn't bind.
+
 ## Known gaps (tracked)
 
 - LuaLS itself is not a CI gate yet (lua_lint is); flyingeek/ethos-lua-definitions lacks the Enter key constant
@@ -117,7 +131,8 @@ CI uses the generated datasets in `qa/datasets/` (made-up values, deterministic)
 | `selftest.py` | Planted bugs, one per check |
 | `snapshot_check.py`, `snapshots/` | Approved screens and the diff check |
 | `datasets/gen.py`, `verify.py`, `verify.lua` | Worst-case datasets and their check against the real code |
-| `sim/run_sim.sh`, `sim/macros/` | Firmware simulator run and probe macro |
+| `sim/run_sim.sh`, `sim/macros/`, `sim/tests/` | Firmware simulator run, probe and measure macros, OCR test |
+| `sim/shots_to_notes.py`, `sim/notes_to_shots.py` | Screenshots through GitHub notes, and back |
 | `traceability.csv` | Use case -> tests, status per release |
 | `FIELD_TEST_PLAN.md` | What Gihad does on the radio for each release |
 | `FEEDBACK.md` | The feedback log and its format |
