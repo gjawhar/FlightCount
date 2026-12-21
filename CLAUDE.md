@@ -11,7 +11,7 @@ The contract between them is `FLIGHTCOUNTDATA_SPEC.md` (owned by build, byte-ide
 which run Wingman 3.1.0 exactly as released (`qa/fixtures/Wingman-3.1.0/`, never shipped,
 never edited). Wingman's repo keeps the same spec and tests.
 
-**Read [`BEST_PRACTICES.md`](https://github.com/gjawhar/DLGThrowTrainer/blob/main/BEST_PRACTICES.md) first.**
+**Read [`BEST_PRACTICES.md`](BEST_PRACTICES.md) first** (repo root; identical copy in the Wingman repo; approved additions 2026-12-21).
 Several rules cost failed field tests; don't "correct" them back to standard Lua idioms.
 In particular: create loads modules only (under 3k instructions whatever the log size);
 configure and write never read the log; paint never computes.
