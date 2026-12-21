@@ -374,6 +374,32 @@ do
   freshBoot()
   for _ = 1, 20 do REG.wakeup(W) end
   shot("full_wingman_learning", 784, 294, "Wingman on, new plane still learning")
+  -- drill 2 worst case (PM gate 0): 2 cylinders, red + yellow, Learning 3/5, Not enough data,
+  -- 4-digit lifetime, longest model name, deg F
+  MODEL.name = "CARF EXTRA 330 SC 2"
+  writeLog(monthsOfFlying({ 80, 90, 100, 110, 120, 130, 140, 150, 140, 60, 40, 20 }, 3))
+  FS[DATA .. "models.csv"] = "# idx\nM1,extra 330sc.bin,0|1,CARF EXTRA 330 SC 2,2025-10-02,\n"
+  local wts = {}
+  for t in FS[DATA .. "M1.csv"]:gmatch("(%d+),[^,]*,f,") do wts[#wts + 1] = tonumber(t) end
+  local wl = {}
+  for i = 1, 10 do
+    wl[#wl + 1] = wmRow(wts[#wts - 11 + i], { dur = 420 + i * 7, t1 = 218 + i % 4, t2 = 268 + i % 9, ru = 6220 + (i * 37) % 180,
+      ft = 6740 + (i * 53) % 160, sag = 0.22 + (i % 3) / 100, vfr24 = 94 + i % 4, vfr9 = 90 + i % 5, r24 = 60 + i % 4, r9 = 55 + i % 4 },
+      words())
+  end
+  wl[#wl + 1] = wmRow(wts[#wts], { dur = 452, t1 = 223, t2 = 297, ru = 6310, ft = "", sag = 0.24, vfr24 = 96, vfr9 = 92,
+    r24 = 49, r9 = 57 }, words({ t2max = "yellow:Up 21", spread = "yellow:Up 18", sag = "grey:Learning 3 of 5",
+    ftRpm = "grey:Not enough data", rssi24 = "red:Down 12" }), "t2max:yellow+;spread:yellow+;rssi24:red-")
+  FS[DATA .. "M1_wm.csv"] = table.concat(wl)
+  STORE = { switch = SWITCH, delay = 5, onePerCycle = false, border = false, wmAt = 1, wmOn = true, wmKill = SWITCH }
+  for k, n in pairs({ rpm = "ENGINE RPM", t1 = "LEFT TEMP", t2 = "RIGHT TEMP", volt = "RxBatt", vfr24 = "VFR 2.4G",
+                      vfr9 = "VFR 900M", rssi24 = "RSSI 2.4G", rssi9 = "RSSI 900M" }) do STORE["wmSrc_" .. k] = src(n) end
+  freshBoot()
+  for _ = 1, 20 do REG.wakeup(W) end
+  W.view = "home"
+  DARK, FOCUS = true, false
+  shot("drill2_fs_report_worst_night", 800, 480, "Drill 2: Report home, worst case, 800x480 night")
+  MODEL.name = "Extra 330SC"
   FS[DATA .. "M1_wm.csv"] = nil
   STORE = { switch = SWITCH, delay = 5, onePerCycle = false, border = false }
 end
