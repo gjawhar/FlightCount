@@ -194,14 +194,16 @@ return function(M)
 
   -- Settings are the model's, shared by every Flight Count widget on it (core.cfg).
   -- Each widget still saves a copy through Ethos; the newest copy found at power-up wins.
+  -- Ethos widget storage is positional: read() hands values back in the order write()
+  -- stored them, whatever key is passed. Keep these five reads in W.write's order, one
+  -- statement each (a table constructor does not promise an evaluation order).
   function W.read(widget)
-    core.adoptCfg({
-      switch = storage.read("switch"),
-      delay = storage.read("delay"),
-      onePerCycle = storage.read("onePerCycle"),
-      border = storage.read("border"),
-      at = storage.read("cfgAt"),
-    })
+    local switch = storage.read("switch")
+    local delay = storage.read("delay")
+    local onePerCycle = storage.read("onePerCycle")
+    local border = storage.read("border")
+    local at = storage.read("cfgAt")
+    core.adoptCfg({ switch = switch, delay = delay, onePerCycle = onePerCycle, border = border, at = at })
   end
 
   function W.write(widget)
