@@ -14,6 +14,7 @@ Newest first. Only Gihad's decisions (or explicit approvals). Pending recommenda
 | 2026-12-21 | Now: Flight Count (adaptive to widget size) and Plane health (working name; today's Wingman assistant kept exactly, full screen) plus a per-plane engine profile | Gihad ("Yep" to plan) |
 | 2026-12-21 | Live monitor belongs with plane health; health covers engine and electronics (voltage sag, link) | Gihad |
 | 2026-12-21 | Code strategy: two repos, no shared code; the FlightCountData spec is the contract, with a compatibility test in both repos | Gihad |
+| 2026-12-21 | Detail page redraw approved (W-14); setups = fixed engine list + Other, prop diameter/pitch, note (W-20); a new setup does not restart learning; Compare planes on demand from settings, medians of last 10 flights per setup + difference, no ranges or spread (W-24) | Gihad |
 | 2026-12-21 | W-23: while the live switch is on, a tap anywhere except a button switches between the live screen and the report, both ways; tapping a row doesn't open its detail page then (wheel + Enter still does) | Gihad |
 | 2026-12-21 | W-23: after a flight the live switch shows today's report table (no range chart, no detail page) | Gihad |
 | 2026-12-21 | Next: plane comparison as a feature of Plane health | Gihad |

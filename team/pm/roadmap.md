@@ -16,7 +16,7 @@ Score = (Reach + Fit + Distinctiveness + Confidence) / Effort, each 1-5. Re-scor
 
 | Item | Pilot problem | Evidence | How we'll know it worked | R | F | D | C | E | Score |
 |---|---|---|---|---|---|---|---|---|---|
-| Plane comparison inside Plane health (same engine across planes; same-size engines of other brands) | "Is this engine running like my other GP76?" | Gihad 2026-12-21 (Skywing and Carf share a GP76) | Gihad reads a comparison on the field and acts on it | 2 | 5 | 5 | 3 | 4 | 3.8 |
+| Plane setup (W-20: engine from a fixed list, prop diameter and pitch, setup note) and setup comparison (W-24: median of the last 10 flights per setup, difference column; on demand from settings), agreed 2026-12-21 | "Is this plane running like my other GP76?" / "What did the new prop change?" | Gihad 2026-12-21 (Skywing and Carf share a GP76) | Gihad reads a comparison on the field and acts on it | 2 | 5 | 5 | 3 | 4 | 3.8 |
 | Get found: screenshot-led READMEs, Suite-ready ZIPs, "tested on" line, feedback link | 0-2 stars, little feedback beyond Gihad and one friend | Market report (05) | Downloads and issues per release go up | 4 | 3 | 2 | 3 | 2 | 6.0 |
 
 | Live screen switch shows the report table after a flight (W-23, agreed 2026-12-21; no new chart) | One flick shows what matters before vs after a flight | Gihad 2026-12-21 | Gihad uses it at the field instead of tapping through | 2 | 5 | 4 | 3 | 2 | 7.0 |
