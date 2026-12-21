@@ -12,6 +12,8 @@ Owner: product management role thread. Charter: the right thing gets built, for 
 | roadmap.md | Now / Next / Later with the scoring sheet | Weekly review; after each field test |
 | evidence-log.md | Field notes, reports, issues, downloads | Every piece of feedback, the day it arrives |
 | not-doing.md | What we decided not to build, and why | Before proposing anything |
+| examples/S-28.md | The use-case template filled for a real use case | Writing your first use case |
+| ../open-questions.md | The single queue of questions for Gihad, all roles | Before asking Gihad anything |
 | decision-log.md | Every decision Gihad made, dated, with source | Before asking him anything (he may have decided already) |
 
 Live documents: family brief and use cases https://claude.ai/artifact/YQnLWD1J4sVDhi7aU6wgdM (v2, under review).

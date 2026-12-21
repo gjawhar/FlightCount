@@ -12,6 +12,8 @@ Goal: a need becomes approved, testable use cases fast, without Gihad answering 
 
 A bug in Keep behaviour needs no new use case: point QA at the failing criterion id and skip to build.
 
+Proposed fast lane (open-questions.md A5, waiting for Gihad): a Keep use case that changes no screen skips the mockup approval; design signs off the render against the 3.1.0 snapshot.
+
 ## Steps
 
 1. **Intake (10 min).** Write the need in one line in the pilot's words. Log its source in evidence-log.md. Check decision-log.md and not-doing.md first: if it was already decided, say so with the date and stop.
