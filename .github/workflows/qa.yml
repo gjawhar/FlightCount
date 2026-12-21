@@ -82,7 +82,7 @@ jobs:
         if: always() && matrix.radio == 'X20RS'
         run: |
           pip install pillow > /dev/null
-          python3 qa/sim/shots_to_notes.py $(ls qa-sim-out/X20RS/*.png | sort | head -9)
+          python3 qa/sim/shots_to_notes.py $(ls qa-sim-out/X20RS/*.png | sort | head -9 | grep -v 01-start)
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4

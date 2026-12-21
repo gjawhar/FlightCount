@@ -47,6 +47,10 @@ $RUN press RTN --port $PORT > /dev/null 2>&1
 $RUN reload all --port $PORT > "$OUT/reload.json" 2>&1
 note "reload all: $(tr -d '\n' < "$OUT/reload.json" | head -c 120)"
 shot 03-home
+# "Model data load" (the startup checks) waits for a key on a fresh model
+dismiss() { $RUN press ENTER --port $PORT > /dev/null 2>&1; sleep 1; $RUN press RTN --port $PORT > /dev/null 2>&1; sleep 1; }
+dismiss
+shot 03b-home-dismissed
 
 step "probe macro"
 $RUN startMacro /macros/qa_probe.lua 120000 --port $PORT > "$OUT/macro.json" 2>&1
@@ -79,12 +83,14 @@ m = m.get("model", m) if isinstance(m, dict) else m
 lay = sys.argv[3]
 slots = 2 if lay == "2x1" else 1
 m["name"] = "QA PLANE"
-m["screens"] = [{"key": lay, "widgets": [{"key": "flcnt20"} for _ in range(slots)]}]
+m["screens"] = [{"key": lay, "widgets": [{"key": "flcnt20", "title": False} for _ in range(slots)]}]
 json.dump(m, open(sys.argv[2], "w"))
 PY
   $RUN applyModelJson "$OUT/model-$LAYOUT.json" --port $PORT > "$OUT/apply-$LAYOUT.json" 2>&1
   note "apply $LAYOUT: $(tr -d '\n' < "$OUT/apply-$LAYOUT.json" | head -c 200)"
-  $RUN wait 6000 --port $PORT > /dev/null 2>&1
+  $RUN wait 4000 --port $PORT > /dev/null 2>&1
+  dismiss
+  $RUN wait 3000 --port $PORT > /dev/null 2>&1
   shot "0$n-wingman-$LAYOUT"
   n=$((n+1))
 done
