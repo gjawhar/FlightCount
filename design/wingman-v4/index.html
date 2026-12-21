@@ -17,7 +17,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
 </style></head><body>
 <header><h1>Wingman v4: plane health always on, mini counter built in</h1>
 <p class="lede">Mockups for Gihad's direction of 21 December: Wingman is on from install, plane health is the main job and the flight counter is a small piece of it. Everything not shown here stays as 3.1.0. Drawn with the Ethos design system v1 at the radio's pixel sizes. Font widths are estimates; the simulator confirms them before build.</p></header>
-<nav><a href="#home">1 Home</a><a href="#tile">2 Mini counter</a><a href="#first">3 Before the first flight</a><a href="#nosensors">3b No sensors</a><a href="#small">4 Smaller slots</a><a href="#tap">5 Tap the counter (decided)</a><a href="#same">6 Unchanged</a></nav>
+<nav><a href="#home">1 Home</a><a href="#tile">2 Mini counter</a><a href="#first">3 Before the first flight</a><a href="#nosensors">3b No sensors</a><a href="#small">4 Smaller slots</a><a href="#tap">5 Tap the counter (decided)</a><a href="#same">6 Unchanged</a><a href="#after">7 After the flight (decided)</a><a href="#after-a">7a Option A, all sizes</a><a href="#detail">8 Detail page (approved)</a><a href="#compare">9 Engine, prop, compare</a><a href="#compare-setup">9b Same plane, two setups</a></nav>
 <main id="app"></main>
 <footer>Design gate 1 draft. Mockups are discussed with Gihad before any code changes.</footer>
 <script>/* @ds-bundle: {"format":4,"namespace":"EthosDS","components":[]} */
@@ -856,6 +856,221 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   var NOSENS = cl(NONE, { rows: [] });
   window.V4 = { NOSENS: NOSENS, V: V, REP: REP, NONE: NONE, V0: V0, W: W, S: S, F: F };
 })();
+
+// After-flight comparison on the live switch (W-23 draft): this flight against the plane's usual range.
+(function () {
+  var X = window.V4;
+  function num(s) { var m = String(s).replace(/,/g, "").match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; }
+  function rng(s) { var m = String(s).replace(/,/g, "").match(/(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)/); return m ? [parseFloat(m[1]), parseFloat(m[2])] : null; }
+  function colourOf(p, c) { return c === "green" ? p.acc : c === "yellow" ? p.warn : c === "red" ? p.bad : p.sub; }
+  function shortL(l) { return l.replace(/^Cylinder (\d) max temp$/, "Cyl $1 max temp").replace(/^Cylinder spread$/, "Cyl spread")
+    .replace(/^Ground run-up RPM$/, "Run-up RPM").replace(/^Full-throttle RPM$/, "Full-thr RPM"); }
+  // [yellow step, red step] per reading (3.1.0 thresholds)
+  var STEP = { t1max: [15, 25], t2max: [15, 25], spread: [10, 20], runup: [125, 250], ftRpm: [125, 250], sag: [0.05, 0.10], vfr24: [10, 20], vfr9: [10, 20], rssi24: [6, 10], rssi9: [6, 10] };
+  X.W.range = function (d, w, h, rep) {
+    var p = d.p, full = h >= 400;
+    var f = full ? "std" : "s", fb = full ? "b" : "sb", headH = full ? 62 : 34;
+    var labelW = full ? 250 : 150, valW = full ? 110 : 80, wordW = full ? 150 : 120;
+    var x0 = 14, cx = x0 + labelW, cw = w - cx - valW - wordW - 34, vx = cx + cw + 24, wx = vx + valW;
+    // header: what this is, result, when
+    d.text(x0, full ? 8 : 5, "Flight " + rep.number + " against usual", p.text, full ? "lb" : "sb");
+    var res = rep.rows.filter(function (r) { return r.colour === "red" || r.colour === "yellow"; });
+    var rc = rep.rows.some(function (r) { return r.colour === "red"; }) ? p.bad : res.length ? p.warn : p.acc;
+    var rw = d.measure(fb, rep.result)[0];
+    d.square(w - 14 - rw - 17, full ? 15 : 9, rc); d.textRight(w - 14, full ? 8 : 4, rep.result, p.text, fb);
+    if (full) d.text(x0, 34, rep.landed + "  \u00b7  " + rep.dur, p.sub, "s");
+    var n = rep.rows.length, rowH = Math.floor((h - headH - 6) / n), y0 = headH;
+    d.rect(12, y0 - 3, w - 24, 1, p.grid);
+    rep.rows.forEach(function (r, i) {
+      var y = y0 + i * rowH, mid = y + Math.floor(rowH / 2), fh = full ? 25 : 18, ty = mid - Math.floor(fh / 2);
+      var grey = r.colour === "grey";
+      var lb = full && d.measure(f, r.label)[0] <= labelW - 8 ? r.label : shortL(r.label); d.text(x0, ty, lb, p.text, f, labelW - 8);
+      // scale: usual range (darker band) plus the "still normal" margin either side, as wide as the
+      // yellow step (lighter band); the track runs out to the red step. Past the red step the dot is
+      // pinned to the end with an arrow.
+      var u = rng(r.usual), v = num(r.value), bh = full ? 14 : 10, st = STEP[r.key];
+      d.rect(cx, mid, cw, 1, p.grid);
+      if (u && st) {
+        var lo = u[0] - st[1], hi = u[1] + st[1], sx = function (q) { return cx + cw * (q - lo) / (hi - lo); };
+        var m0 = sx(u[0] - st[0]), m1 = sx(u[1] + st[0]), b0 = sx(u[0]), b1 = sx(u[1]);
+        d.round(m0, mid - bh / 2, m1 - m0, bh, 3, p.tile);
+        d.rect(b0, mid - bh / 2, Math.max(2, b1 - b0), bh, p.bar);
+        if (v != null) {
+          var dx = sx(v), r2 = full ? 7 : 5, col = colourOf(p, r.colour), clamp = dx < cx + r2 || dx > cx + cw - r2;
+          dx = Math.round(Math.max(cx + r2, Math.min(cx + cw - r2, dx)));
+          d.round(dx - r2, mid - r2, r2 * 2, r2 * 2, r2, col);
+          if (clamp) d.text(dx > cx + cw / 2 ? dx + r2 + 2 : dx - r2 - 14, ty, dx > cx + cw / 2 ? "\u25b6" : "\u25c0", col, "xs");
+        }
+      }
+      d.text(vx, ty, r.value, grey ? p.sub : p.text, f, valW - 8);
+      d.text(wx, ty, r.word, grey ? p.sub : (r.colour === "green" ? p.sub : p.text), grey || r.colour === "green" ? f : fb, wordW);
+    });
+  };
+})();
+
+// Detail page v4 draft (Gihad 21 Dec): full-width timeline; trend bars show each flight's real value
+// against the usual range, drawn as a green band; the latest bar in its status colour.
+(function () {
+  var X = window.V4, C = window.EthosDS.components;
+  function colourOf(p, c) { return c === "green" ? p.acc : c === "yellow" ? p.warn : c === "red" ? p.bad : p.sub; }
+  function fmt(v) { return v >= 1000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : String(v); }
+  X.W.detail2 = function (d, w, h, det, o) {
+    o = o || {};
+    var p = d.p, full = h >= 400, R = 92;                // right gutter for the range labels
+    var hf = full ? "std" : "sb";
+    d.text(18, full ? 10 : 8, det.label + ", flight " + det.number + ": " + det.value + ", usual " + det.usual, p.text, hf, w - 160);
+    if (det.changeIndex > 0) d.textRight(w - 14, full ? 14 : 10, "Change " + det.changeIndex + " of " + det.changeCount, p.sub, "xs");
+    // 1. this flight, engine start to ignition off, full width
+    var px = 18, py = full ? 48 : 36, pw = w - 36 - R, ph = full ? 150 : 82;
+    C.timeline(d, px, py, pw, ph, det.plot, det.colour, det.usual);
+    // 2. last flights: each bar is that flight's value; green band = usual range
+    var ty = py + ph + (full ? 34 : 26);
+    d.text(18, ty, "Last " + det.trend.length + " flights", p.sub, "xs");
+    var by = ty + (full ? 40 : 18), bh = full ? 136 : 62, bw = pw, n = det.trend.length;
+    var vals = det.trend.map(function (t) { return t.value; }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    lo = Math.min(lo, det.range.lo); hi = Math.max(hi, det.range.hi);
+    var pad = (hi - lo) * 0.25 || 1; lo -= pad; hi += pad * 0.6;
+    var Y = function (v) { return by + bh - (v - lo) / (hi - lo) * bh; };
+    var g0 = Y(det.range.hi), g1 = Y(det.range.lo);
+    d.rect(px, g0, bw, Math.max(2, g1 - g0), p.tile);
+    d.rect(px, by + bh, bw, 1, p.grid);
+    var slot = bw / n, barW = Math.min(full ? 34 : 22, Math.floor(slot * 0.6)), last = n - 1;
+    det.trend.forEach(function (t, i) {
+      var x = Math.round(px + i * slot + (slot - barW) / 2), y = Math.round(Y(t.value));
+      var col = i === last ? colourOf(p, det.colour) : p.bar;
+      d.rect(x, y, barW, by + bh - y, col);
+      if (full || i === last) d.textCenter(x + barW / 2, by - 18, fmt(t.value), i === last ? p.text : p.sub, i === last ? "xsb" : "xs");
+      if (full || i === 0 || i === last) d.textCenter(x + barW / 2, by + bh + 4, String(det.number - (last - i)), p.sub, "xs");
+    });
+    // the usual range edges, in green, drawn over the bars so they read as the "normal" lines
+    d.rect(px, Math.round(g0), bw, 2, p.acc); d.rect(px, Math.round(g1) - 1, bw, 2, p.acc);
+    d.text(px + bw + 12, g0 - 4, det.usual, p.acc, "xsb");
+    d.text(px + bw + 12, g0 + 12, "Usual range", p.sub, "xs");
+    // note and buttons
+    var yb = h - (full ? 42 : 32);
+    if (det.note) d.text(18, yb + 4, det.note, (det.colour === "yellow" || det.colour === "red") ? p.text : p.sub, "s", w - 300);
+    var hasNext = det.changeCount > 1 && det.changeIndex > 0, sel = hasNext ? (o.sel || 1) : 2;
+    if (hasNext) C.button(d, { x: w - 252, y: yb, w: 120, h: 28 }, "Next change", sel === 1);
+    C.button(d, { x: w - 118, y: yb, w: 104, h: 28 }, "Back", sel === 2);
+  };
+  // a normal reading (no change): same page, no Change n of m, no Next change
+  var T2 = X.F.detailT2, c1 = {};
+  for (var k in T2) c1[k] = T2[k];
+  c1.label = "Cylinder 1 max temp"; c1.value = "220\u00b0"; c1.usual = "218-221"; c1.colour = "green"; c1.changeIndex = 0;
+  c1.range = { lo: 218, hi: 221 }; c1.note = "Within the usual range.";
+  c1.trend = [219, 218, 220, 221, 219, 220, 218, 221, 220, 219, 220].map(function (x) { return { value: x }; });
+  X.DET_NORMAL = c1;
+})();
+
+// Engine + propeller settings and the on-demand plane comparison (Gihad 21 Dec). Sample data.
+(function () {
+  var X = window.V4, C = window.EthosDS.components;
+  // Ethos settings form, approximated: label left, field right (Ethos draws the real one)
+  X.W.form = function (d, w, h, rows, focus) {
+    var p = d.p, rh = h >= 400 ? 52 : 40, f = h >= 400 ? "std" : "s";
+    rows.forEach(function (r, i) {
+      var y = 8 + i * rh;
+      if (r.section) { d.text(18, y + rh - 26, r.section, p.sub, "xs"); return; }
+      d.text(18, y + (rh - 25) / 2, r.label, r.dim ? p.sub : p.text, f, w / 2);
+      var fw = r.w || 220, fx = w - 18 - fw;
+      d.round(fx, y + 6, fw, rh - 12, 6, p.tile);
+      if (focus === i) d.round(fx - 1, y + 5, fw + 2, rh - 10, 6, p.acc), d.round(fx + 1, y + 7, fw - 2, rh - 14, 5, p.tile);
+      d.text(fx + 12, y + (rh - 25) / 2, r.value, r.dim ? p.sub : p.text, f, fw - 40);
+      if (r.list) d.textRight(fx + fw - 10, y + (rh - 25) / 2, "\u25be", p.sub, f);
+      if (r.button) { d.round(fx, y + 6, fw, rh - 12, 6, p.acc); d.text(fx + 12, y + (rh - 25) / 2, r.value, p.accInk, f); }
+    });
+  };
+  X.FORM = [
+    { section: "PLANE" },
+    { label: "Engine", value: "GP-76", list: true },
+    { label: "Propeller diameter", value: "26 in", w: 140 },
+    { label: "Propeller pitch", value: "10 in", w: 140 },
+    { label: "Setup note (optional)", value: "New carb", w: 220 },
+    { section: "COMPARE" },
+    { label: "Compare this plane with another", value: "Compare planes", button: true }
+  ];
+  X.FORM_OTHER = [
+    { section: "PLANE" },
+    { label: "Engine", value: "Other", list: true },
+    { label: "Engine name", value: "Valach VM 120", w: 220 },
+    { label: "Propeller diameter", value: "27 in", w: 140 },
+    { label: "Propeller pitch", value: "10 in", w: 140 }
+  ];
+  X.ENGINES = "DA-35, DA-50, DA-60, DA-70, DA-85, DA-100L, DA-120, DA-150L, DA-170, DA-200L, DA-215, DLE-20, DLE-35RA, DLE-40, DLE-55RA, DLE-60, DLE-65, DLE-111, DLE-120, DLE-130, DLE-170, DLE-222, GP-38, GP-61, GP-76, GP-123, Other";
+  // Engine picker list (an Ethos choice field opens a list like this)
+  X.W.picker = function (d, w, h) {
+    var p = d.p, list = ["DLE-222", "GP-38", "GP-61", "GP-76", "GP-123", "Other"], rh = h >= 400 ? 50 : 38;
+    d.round(w / 2 - 170, 14, 340, h - 28, 8, p.tile);
+    list.forEach(function (n, i) {
+      var y = 24 + i * rh;
+      if (n === "GP-76") d.round(w / 2 - 160, y, 320, rh - 6, 6, p.acc);
+      d.text(w / 2 - 144, y + (rh - 6 - 25) / 2, n, n === "GP-76" ? p.accInk : p.text, "std");
+    });
+  };
+  // Comparison screen: usual ranges of two planes side by side
+  var A = { name: "CARF EXTRA 330", engine: "GP-76", prop: "prop not set", flights: 8 };
+  var B = { name: "SKYWING 88", engine: "GP-76", prop: "prop not set", flights: 8 };
+  // [full label, short label, this median, this spread, other median, other spread, difference (other - this)]
+  // REAL data, radio pulled 21 Dec: median of each plane's last 8 complete flights in M3_wm.csv / M1_wm.csv
+  var ROWS = [
+    ["Cylinder 1 max temp", "Cyl 1 max temp", "280\u00b0", "", "232\u00b0", "", "-48\u00b0"],
+    ["Cylinder 2 max temp", "Cyl 2 max temp", "306\u00b0", "", "287\u00b0", "", "-19\u00b0"],
+    ["Cylinder spread", "Cyl spread", "24\u00b0", "", "56\u00b0", "", "+32\u00b0"],
+    ["Ground run-up RPM", "Run-up RPM", "7,139", "", "6,575", "", "-564"],
+    ["Full-throttle RPM", "Full-thr RPM", "7,400", "", "6,795", "", "-605"],
+    ["Voltage sag", "Voltage sag", "0.26 V", "", "0.18 V", "", "-0.08 V"],
+    ["VFR 2.4G low", "VFR 2.4G low", "82%", "", "81%", "", "-1%"],
+    ["VFR 900M low", "VFR 900M low", "83%", "", "79%", "", "-4%"],
+    ["RSSI 2.4G low", "RSSI 2.4G low", "41 dB", "", "39 dB", "", "-2 dB"],
+    ["RSSI 900M low", "RSSI 900M low", "46 dB", "", "39 dB", "", "-7 dB"]
+  ];
+  X.W.compare = function (d, w, h, other, rowsIn, left) {
+    var p = d.p, full = h >= 400, B2 = other || B, A2 = left || A, RR = rowsIn || ROWS;
+    var f = full ? "l" : "s", fs = full ? "std" : "s", fsub = full ? "s" : "xs";
+    var cL = 18, c1 = full ? 260 : 200, c2 = full ? 470 : 420, c3 = full ? 668 : 650, colW = 200;
+    d.text(cL, full ? 12 : 8, "Median of the last", p.sub, "xs");
+    d.text(cL, full ? 28 : 22, "10 flights", p.sub, "xs");
+    [[A2, c1, false], [B2, c2, true]].forEach(function (t) {
+      var m = t[0], x = t[1];
+      if (t[2]) { d.round(x - 10, 4, c3 - x - 4, full ? 70 : 52, 6, p.tile); d.textRight(c3 - 20, full ? 10 : 6, "\u25c0 \u25b6", p.sub, "xs"); }
+      d.text(x, full ? 8 : 4, m.name, p.text, full ? "b" : "sb", t[2] ? colW - 34 : colW - 8);
+      d.text(x, full ? 36 : 24, m.engine + " \u00b7 " + m.prop, p.sub, fsub, colW - 10);
+      if (full) d.text(x, 54, m.when || ("last " + m.flights + " flights"), p.sub, "xs");
+    });
+    d.text(c3, full ? 8 : 4, "Difference", p.text, full ? "b" : "sb");
+    d.text(c3, full ? 36 : 24, "right vs left", p.sub, fsub);
+    var top = full ? 92 : 64, rh = Math.floor((h - top - 6) / RR.length);
+    d.rect(12, top - 6, w - 24, 1, p.grid);
+    RR.forEach(function (r, i) {
+      var y = top + i * rh + Math.floor((rh - (full ? 27 : 18)) / 2), ys = y + (full ? 6 : 1);
+      d.text(cL, y + (full ? 1 : 0), full ? r[0] : r[1], p.text, fs, c1 - cL - 10);
+      [[c1, r[2], r[3]], [c2, r[4], r[5]]].forEach(function (c) {
+        var learn = /^Learning/.test(c[1]);
+        d.text(c[0], y, c[1], learn ? p.sub : p.text, learn ? fs : f);
+
+      });
+      d.text(c3, y, r[6], r[6] === "--" ? p.sub : p.text, full ? "b" : "sb");
+    });
+  };
+  // REAL: Skywing before vs after 18 Dec (carb rebuild + 24x9 -> 24x10), from M1_wm.csv
+  X.SKY_A = { name: "SKYWING 88", engine: "GP-76", prop: "24x9", when: "10 flights, 17 Nov to 12 Dec" };
+  X.SKY_B = { name: "SKYWING 88", engine: "GP-76", prop: "24x10", when: "New carb \u00b7 6 flights, 18 Dec" };
+  X.SKY_ROWS = [
+    ["Cylinder 1 max temp", "Cyl 1 max temp", "228\u00b0", "", "230\u00b0", "", "+2\u00b0"],
+    ["Cylinder 2 max temp", "Cyl 2 max temp", "283\u00b0", "", "287\u00b0", "", "+4\u00b0"],
+    ["Cylinder spread", "Cyl spread", "56\u00b0", "", "56\u00b0", "", "0\u00b0"],
+    ["Ground run-up RPM", "Run-up RPM", "6,514", "", "6,567", "", "+53"],
+    ["Full-throttle RPM", "Full-thr RPM", "6,955", "", "6,755", "", "-200"],
+    ["Voltage sag", "Voltage sag", "0.08 V", "", "0.18 V", "", "+0.10 V"],
+    ["VFR 2.4G low", "VFR 2.4G low", "80%", "", "81%", "", "+1%"],
+    ["VFR 900M low", "VFR 900M low", "82%", "", "79%", "", "-3%"],
+    ["RSSI 2.4G low", "RSSI 2.4G low", "39 dB", "", "39 dB", "", "0 dB"],
+    ["RSSI 900M low", "RSSI 900M low", "39 dB", "", "39 dB", "", "0 dB"]
+  ];
+  X.W.compareEmpty = function (d, w, h) {
+    X.W.compare(d, w, h, { name: "AJ SLICK 103", engine: "No engine set", prop: "-", flights: 0 });
+  };
+})();
 </script>
 <script>(function () {
   var E = window.EthosDS, X = window.V4, S = X.S, W = X.W, V = X.V;
@@ -919,6 +1134,46 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
 
   var s6 = section("same", "6. Unchanged from 3.1.0",
     "Row detail pages, the live screen while flying, the end-of-flight pop-up and spoken limits stay exactly as today. They're drawn in the design system: https://claude.ai/artifact/Lh7RThZG7sFRZwfpm6PKa2\nSettings lose the \"Wingman on\" switch. It's an Ethos form, so there's no mockup.");
+  var s7c = section("after", "7. After the flight: the live switch shows the report table (decided 21 Dec)",
+    "Top row: what you have today. Home is the flight report; flipping the live switch before a flight shows the live screen. Bottom row: the three choices for flipping the same switch after the flight (from the ignition kill until the next engine start). All at full screen 800x480, night, same flight.");
+  var rA = row(s7c);
+  shot(rA, "TODAY: Home (flight report)", 800, 480, function (d, w, h) { S.report(d, w, h, X.REP, V.idle); }, "dark");
+  shot(rA, "TODAY: live switch before a flight (live screen)", 800, 480, function (d, w, h) { S.live(d, w, h, X.F.live); }, "dark");
+  var rB = row(s7c);
+  shot(rB, "A: range chart (not chosen)", 800, 480, function (d, w, h) { W.range(d, w, h, X.REP); }, "dark");
+  shot(rB, "B: report table, DECIDED by Gihad", 800, 480, function (d, w, h) { S.report(d, w, h, X.REP, V.idle); }, "dark");
+  shot(rB, "C: detail page (not chosen)", 800, 480, function (d, w, h) { S.detail(d, w, h, X.F.detailT2, { sel: 1 }); }, "dark");
+  var s7 = section("after-a", "7a. Option A in both themes and sizes (not chosen, kept for the record)",
+    "Before a flight the live switch shows the live 2x2 screen, as today. Once the flight is closed (ignition kill, or telemetry lost) and its report written, the same switch shows this chart until the next engine start. Each row: the darker band is the plane's usual range (last 10 flights); the lighter band either side is still Normal (up to the yellow step, e.g. 15\u00b0F for cylinder temps); the track ends at the red step. The dot is this flight, coloured like the report's status; a dot pinned to the end with an arrow is past the red step. Header and words are placeholders for copywriting.");
+  both(s7, "Full screen 800x480", 800, 480, function (d, w, h) { W.range(d, w, h, X.REP); });
+  both(s7, "Standard 784x294", 784, 294, function (d, w, h) { W.range(d, w, h, X.REP); });
+  var s8 = section("detail", "8. Detail page, redrawn (draft, Gihad 21 Dec)",
+    "Left: 3.1.0 today. Right: the redraw. The flight's timeline now runs the full width. The bars below are each flight's real value (number on top, flight number under), the green lines mark the usual range, and the last bar is this flight in its status colour, so you see it sitting above, inside or below the range. Any row opens this page, changed or not; a normal reading has no Next change button.");
+  var r8 = row(s8);
+  shot(r8, "TODAY 3.1.0, full screen 800x480", 800, 480, function (d, w, h) { S.detail(d, w, h, X.F.detailT2, { sel: 1 }); }, "dark");
+  shot(r8, "NEW, full screen 800x480: a changed reading", 800, 480, function (d, w, h) { W.detail2(d, w, h, X.F.detailT2, { sel: 1 }); }, "dark");
+  var r8b = row(s8);
+  shot(r8b, "NEW, full screen 800x480: a normal reading", 800, 480, function (d, w, h) { W.detail2(d, w, h, X.DET_NORMAL); }, "dark");
+  shot(r8b, "NEW, full screen 800x480, day", 800, 480, function (d, w, h) { W.detail2(d, w, h, X.F.detailT2, { sel: 1 }); }, "light");
+  var r8c = row(s8);
+  shot(r8c, "NEW, standard 784x294", 784, 294, function (d, w, h) { W.detail2(d, w, h, X.F.detailT2, { sel: 1 }); }, "dark");
+  shot(r8c, "NEW, standard 784x294: a normal reading", 784, 294, function (d, w, h) { W.detail2(d, w, h, X.DET_NORMAL); }, "dark");
+  var s9 = section("compare", "9. Engine, propeller and plane comparison (draft, Gihad 21 Dec)",
+    "Settings gain four rows per plane (a new setup starts when the engine, the prop or the optional setup note changes; each flight records its setup): Engine (a fixed list of DA, DLE and GP engines, ending in Other, which opens a text box), propeller diameter and pitch in inches. A Compare planes button in settings opens the comparison screen on demand; it is never on the home screen. The comparison puts this plane beside any other plane on the radio, whatever its engine: for each reading the median of its last 10 flights and the difference between the two medians. The wheel or a tap on the right-hand plane steps through the other planes. Back returns to the report. The comparison screens use REAL data pulled off the radio on 21 Dec: the median of the last 8 complete flights each plane has in its Wingman log (Carf has only 8 so far). Props aren't recorded yet. The settings screens use sample props.\nEngine list (from DA, DLE and GP's current lineups): " + X.ENGINES + ".");
+  var r9 = row(s9);
+  shot(r9, "Settings, full screen 800x480 (Ethos draws the real form)", 800, 480, function (d, w, h) { W.form(d, w, h, X.FORM, 1); }, "dark");
+  shot(r9, "Engine list open", 800, 480, function (d, w, h) { W.form(d, w, h, X.FORM, 1); W.picker(d, w, h); }, "dark");
+  var r9b = row(s9);
+  shot(r9b, "Engine not on the list: Other + name", 800, 480, function (d, w, h) { W.form(d, w, h, X.FORM_OTHER, 2); }, "dark");
+  shot(r9b, "Compare planes, full screen 800x480", 800, 480, function (d, w, h) { W.compare(d, w, h); }, "dark");
+  var r9c = row(s9);
+  shot(r9c, "Compare planes, standard 784x294", 784, 294, function (d, w, h) { W.compare(d, w, h); }, "dark");
+  shot(r9c, "Compare planes, day", 800, 480, function (d, w, h) { W.compare(d, w, h); }, "light");
+  var s9b = section("compare-setup", "9b. Same plane, two setups (real data, illustration)",
+    "Skywing 88 before and after 18 Dec (carb rebuild and prop 24x9 to 24x10), from its Wingman log on the radio: median of the last 10 flights before (17 Nov to 12 Dec) against the 6 flights since. Shown for illustration: flights from before v4 have no setup recorded, so the real screen can't split them this way.");
+  var r9d = row(s9b);
+  shot(r9d, "Skywing 24x9 vs 24x10 + new carb, full screen 800x480", 800, 480, function (d, w, h) { W.compare(d, w, h, X.SKY_B, X.SKY_ROWS, X.SKY_A); }, "dark");
+  shot(r9d, "Same, standard 784x294", 784, 294, function (d, w, h) { W.compare(d, w, h, X.SKY_B, X.SKY_ROWS, X.SKY_A); }, "dark");
 })();
 </script>
 </body></html>
