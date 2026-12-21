@@ -150,6 +150,10 @@ only `qa/contract/adapter.lua`, mapping the kit onto its own core, and pins the 
 app's released core by tag and sha for the cross-app checks. The checks below are the
 minimum the kit covers.
 
+Until the kit lands, Flight Count's cross-app checks are `harness/fc_family.lua`,
+`qa/datasets/verify.py` and `qa/sim/run_sim_fc.sh`, run against Wingman 3.1.0 frozen in
+`qa/fixtures/Wingman-3.1.0/`; the Wingman repo runs the same against a frozen Flight Count 4.0.0.
+
 | # | Check |
 | --- | --- |
 | C1 | 3.1.0 data (models.csv, logs with `f u b e id` rows, diag without `app`) loads with the same totals |
