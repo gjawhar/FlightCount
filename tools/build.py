@@ -31,7 +31,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-import lua_lint  # noqa: E402
+try:
+    import lua_lint  # noqa: E402
+    import lupa.lua54  # noqa: E402,F401
+except ImportError as e:  # a fresh machine: say how to fix it instead of a traceback
+    sys.exit("build: missing Python package (%s). Run: bash tools/setup_dev.sh\n"
+             "   or: python3 -m pip install -r tools/requirements.txt" % e.name)
 import make_zip  # noqa: E402  (validate() holds the FrSky Suite rules)
 
 KEY_RX = re.compile(r"^[a-zA-Z0-9]{1,7}$")          # Ethos: max 7 characters (BEST_PRACTICES 10)

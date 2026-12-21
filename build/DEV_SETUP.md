@@ -1,6 +1,6 @@
 # Dev environment (build role)
 
-One command sets up everything a thread or a Mac needs:
+**Step 1 on any fresh machine or container, before any other command:**
 
 ```
 bash tools/setup_dev.sh
