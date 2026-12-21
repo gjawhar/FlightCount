@@ -28,3 +28,28 @@ data or your Wingman install.
 
 The probe was checked in the harness (both apps loaded in one Lua state, all lines
 written). QA can also run it in FrSky's simulator for Ethos 26.2 before you do.
+
+## P5: can a settings button open a screen? (5 more minutes, any one radio, 1.6.6 first)
+
+Needed for "Compare planes" (W-24), which opens from a button on Wingman's settings page.
+
+1. Copy `probe/FamProbeC` into `scripts/`, reboot, put **FamProbe C** on a full page.
+2. Open that widget's settings (long-press or the screen's edit menu, as for Wingman).
+3. Press the four buttons in order, closing settings after each if they stay open:
+   - **Set flag**, then close settings yourself. Does the widget show `COMPARE SCREEN`?
+     Then tap it, or press RTN: does it go back to the list of lines?
+   - **Open page**: does a small three-row table with a **Back** button appear inside
+     settings? Press Back: do the four buttons come back?
+   - **Close**: do settings close by themselves?
+   - **Dialog**: does a pop-up with two rows appear?
+4. Photo of the screen, or send `scripts/FamProbeC/results.txt`. Delete the folder after.
+
+| Line | Answer | What we build |
+| --- | --- | --- |
+| P5a | COMPARE SCREEN shown after closing settings | The button marks "open Compare", and Compare opens as a full widget screen when the pilot leaves settings (preferred: full layout, touch and keys) |
+| P5b | Table shown inside settings | Fallback: Compare is a read-only page inside settings, built from form lines |
+| P5c | Settings closed by themselves | Optional: the button closes settings straight into Compare |
+| P5d | Pop-up shown | Not used for Compare (too small); noted for later |
+
+Checked under the Lua 5.4 harness with mocks: every button logs a line, missing APIs log
+`ERROR` instead of crashing (`system.exit` and `form.openDialog` may not exist on 1.6).
