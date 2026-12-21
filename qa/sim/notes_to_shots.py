@@ -27,7 +27,11 @@ shots = collections.defaultdict(dict)
 for n in notes:
     t = n.get("title") or ""
     if t.startswith("shot "):
-        _, name, ij = t.split(" ")
+        parts_ = t.split(" ")
+        if len(parts_) != 3 or "/" not in parts_[2]:
+            print("\n" + t + "\n  " + n["message"])
+            continue
+        _, name, ij = parts_
         i, _n = ij.split("/")
         shots[name][int(i)] = n["message"]
     elif "Node.js" not in n["message"]:

@@ -94,13 +94,16 @@ jobs:
       - name: Screenshots as notes, 1 (the cloud QA session can't download artifacts)
         if: always() && matrix.radio == 'X20RS'
         run: |
-          cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-02-long-press.png ocr-03-settings.png
+          cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-02-try2.png ocr-02-try3.png
       - name: Screenshots as notes, 2
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-05-assistant-on.png ocr-06-report-home.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-02-try4.png ocr-02-try5.png
       - name: Screenshots as notes, 3
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-01-home.png 05-wingman-full_screen_borderless.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-03-settings.png ocr-05-assistant-on.png
+      - name: Screenshots as notes, 4
+        if: always() && matrix.radio == 'X20RS'
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-06-report-home.png ocr-04-assistant-row.png
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4

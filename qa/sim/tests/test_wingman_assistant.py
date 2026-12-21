@@ -27,22 +27,51 @@ class WingmanAssistant(EthosBaseTest):
         self.screenshot("ocr-01-home")
         self.said("home")
 
-    def open_settings(self):
-        """Open the widget's settings (long press on the widget, then its menu)"""
-        w, h = self.display[0] or 800, self.display[1] or 480
-        self.touch(w // 2, h // 2, ms=1200)
-        self.wait(1)
-        self.screenshot("ocr-02-long-press")
-        texts = self.said("after long press")
+    def in_settings(self, texts):
+        """The settings form: its own rows shown, the counter page gone ("No trigger switch"
+        on the counter page also says "trigger", so that word alone proves nothing)."""
+        low = [t.lower() for t in texts]
+        rows = any(t.startswith("trigger delay") or t == "trigger switch" or t.startswith("wingman assistant")
+                   for t in low)
+        return rows and not any("flights per month" in t for t in low)
+
+    def try_words(self, where):
+        texts = self.said(where)
         for word in OPEN_WORDS:
             if any(word.lower() in t.lower() for t in texts):
                 self.touch_text(word)
                 self.wait(1.5)
-                break
+                return self.said(where + " -> " + word)
+        return texts
+
+    def open_settings(self):
+        """Open the widget's settings: try the known Ethos paths in turn, OCR after each"""
+        w, h = self.display[0] or 800, self.display[1] or 480
+        attempts = [
+            ("long touch", lambda: self.touch(w // 2, h // 2, ms=1200)),
+            ("touch then long ENTER", lambda: (self.touch(w // 2, h // 2), self.wait(0.5),
+                                               self.press("ENTER", ms=800))),
+            ("long ENTER", lambda: self.press("ENTER", ms=800)),
+            ("screens tab", lambda: self.touch(w * 362 // 800, h * 444 // 480)),
+            ("screens tab then widget", lambda: (self.touch(w * 362 // 800, h * 444 // 480),
+                                                 self.wait(1.5), self.said("screens tab (again)"),
+                                                 self.touch(w // 2, h // 2))),
+        ]
+        for i, (name, act) in enumerate(attempts, 1):
+            act()
+            self.wait(1.2)
+            self.screenshot("ocr-02-try%d" % i)
+            texts = self.try_words("try %d %s" % (i, name))
+            if not self.in_settings(texts):
+                texts = self.try_words("try %d %s, second menu" % (i, name))
+            if self.in_settings(texts):
+                print("QA OCR settings reached by: %s" % name)
+                self.screenshot("ocr-03-settings")
+                return
+            self.go_home()
+            self.wait(1)
         self.screenshot("ocr-03-settings")
-        texts = self.said("settings")
-        if not any("trigger" in t.lower() or "wingman" in t.lower() for t in texts):
-            self.fail("settings form not reached")
+        self.fail("settings form not reached by any path")
 
     def assistant_on(self):
         """Wingman assistant: ON"""
