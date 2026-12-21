@@ -6,9 +6,8 @@ FlightCountData spec). Applies to Flight Count (this repo) and Wingman (its own 
 which carries a copy of these documents). Owner: build. Change by PR with build's
 review; disagreements go to Gihad with a recommendation.
 
-These sit on top of `BEST_PRACTICES.md` (the shared Ethos rules in the Throw Trainer
-repo, unchanged). Where a principle below needs a new BEST_PRACTICES rule, the rule is
-in `build/BEST_PRACTICES_PROPOSAL.md`, waiting for approval.
+These sit on top of `BEST_PRACTICES.md` at the repo root (the Ethos rulebook, identical
+in both repos, with the additions Gihad approved on 2026-12-21).
 
 ## The ten principles
 

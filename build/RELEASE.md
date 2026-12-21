@@ -39,7 +39,7 @@ spec PR is merged in both repos.
 Versions: X.Y.Z; Z for fixes, Y for features, X for a new storage or identity rule.
 3.1.0 and earlier used tags `v3.1.0`; those stay as they are.
 
-**One version, five places (proposed rule 10b).** `tools/build.py --release <tag>` refuses
+**One version, five places (BEST_PRACTICES 10b).** `tools/build.py --release <tag>` refuses
 unless all agree:
 
 1. `app.json` `version` (the only place a person types it)

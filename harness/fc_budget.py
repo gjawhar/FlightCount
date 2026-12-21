@@ -120,16 +120,16 @@ if not os.path.isdir(DIST):
 os.chdir(DIST)
 lua = lupa.LuaRuntime(unpack_returned_tuples=True)
 res = lua.execute(LUA, N)
-limits = {"steady": 10000, "re-reading": 10000 * 20, "paint": 12000}
+limits = {"steady": 5000, "re-reading": 10000 * 20, "paint": 10000}  # BEST_PRACTICES 4f
 bad = []
 print("Flight Count %s on a %d-flight log (VM instructions)" % ("4.0.0", N))
 for i in range(1, len(res) + 1):
     name, n = res[i][1], res[i][2]
     print("  %-50s %8d" % (name, n))
-    if name.startswith("steady") and n > 10000: bad.append(name)
-    if name.startswith("paint") and n > 12000: bad.append(name)
+    if name.startswith("steady") and n > 5000: bad.append(name)
+    if name.startswith("paint") and n > 10000: bad.append(name)
     if name.startswith("create") and n > 3000: bad.append(name)
     if name.startswith("  ...") and n != 0: bad.append(name.strip(". "))
 if bad:
     print("over budget: " + ", ".join(bad)); sys.exit(1)
-print("within build's limits (create 3k, wakeup 10k steady, paint 12k)")
+print("within BEST_PRACTICES 4f limits (create 3k, wakeup 5k steady, paint 10k)")

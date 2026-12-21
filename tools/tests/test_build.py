@@ -1,4 +1,4 @@
-"""Self-tests for tools/build.py and tools/lua_lint.py (proposed rule 9d: every check
+"""Self-tests for tools/build.py and tools/lua_lint.py (BEST_PRACTICES 9d: every check
 plants the bug it guards against and must go red).
 
     python3 tools/tests/test_build.py
