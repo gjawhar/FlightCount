@@ -18,7 +18,8 @@ rows; dialog = Ethos pop-up, assumed equal to form).
 Result: fits = at most 90% of the room; tight = 90-100% (confirm on firmware); over = wider.
 The CSV needs the columns id, slot, font, example, room. A row with a "known" note
 (an accepted finding) is reported as known and does not fail the run.
-Accuracy: about +/-5% against the X20RS simulator; X14 fonts run taller and wider.
+Accuracy: within about 8 px of lcd.getTextSize on Ethos 26.2.1 (X20RS simulator, QA 2026-12-21);
+settings-form and dialog widths are not yet checked on firmware; X14 fonts run taller and wider.
 """
 import csv, json, os, sys
 
@@ -39,7 +40,7 @@ def selftest():
     planted = os.path.join(HERE, "selftest-width-checks.csv")
     real = os.path.join(os.path.dirname(HERE), "width-checks.csv")
     a = main(["--file", planted]); b = main(["--file", real]) if os.path.exists(real) else 0
-    ok = a == 1 and b == 0 and width("xs", "Counted this power-up") == 147
+    ok = a == 1 and b == 0 and 140 <= width("xs", "Counted this power-up") <= 155   # firmware 26.2.1: 146
     print("SELFTEST", "PASS" if ok else "FAIL", f"(planted exit {a}, expect 1; real exit {b}, expect 0)")
     return 0 if ok else 1
 

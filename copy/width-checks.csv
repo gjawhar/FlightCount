@@ -1,174 +1,174 @@
-id,slot,font,example,room,known,overflow
-C01,STD 784x294,s,No flights logged yet,201,,Not cut (draw.textRight); may run under the model name
-C02,STD 784x294,s,Last flight today 12:59 PM,201,,Not cut; may run under the model name
-C03,STD 784x294,s,Last flight 12/31/26 12:59 PM,201,3.1.0 finding,Not cut; may run under the model name
-C04,STD 784x294,lb,CARF EXTRA 330 SC 2,290,,"Cut with "".."""
-C05,STD 784x294,s,Can't read flight log - retrying,290,,"Cut with "".."""
-C05,HALF 388x152,s,Can't read flight log - retrying,368,,"Cut with "".."""
-C05,WIDE 784x152,s,Can't read flight log - retrying,214,3.1.0 finding,"Cut with "".."""
-C06,STD 784x294,s,Loading...,290,,"Cut with "".."""
-C06,HALF 388x152,s,Loading...,368,,"Cut with "".."""
-C06,WIDE 784x152,s,Loading...,214,,"Cut with "".."""
-C07,STD 784x294,s,No trigger switch - set one in widget settings,290,short form shown,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C07,HALF 388x152,s,No trigger switch - set one in widget settings,368,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C07,WIDE 784x152,s,No trigger switch - set one in widget settings,214,short form shown,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C07,STD 784x294 (short form),s,No trigger switch,290,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C07,WIDE (short form),s,No trigger switch,214,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C08,STD 784x294,s,Counting 999 s,290,,"Cut with "".."""
-C08,HALF 388x152,s,Counting 999 s,368,,"Cut with "".."""
-C08,WIDE 784x152,s,Counting 999 s,214,,"Cut with "".."""
-C09,STD 784x294,s,12 flights not saved yet - retrying,290,,"Cut with "".."""
-C09,HALF 388x152,s,12 flights not saved yet - retrying,368,,"Cut with "".."""
-C09,WIDE 784x152,s,12 flights not saved yet - retrying,214,3.1.0 finding,"Cut with "".."""
-C10,STD 784x294,s,Counted - power-cycle to count again,290,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C10,HALF 388x152,s,Counted - power-cycle to count again,368,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C10,WIDE 784x152,s,Counted - power-cycle to count again,214,short form shown,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C10,STD 784x294 (short form),s,Counted this power-up,290,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C10,WIDE (short form),s,Counted this power-up,214,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
-C11,STD 784x294,s,Trigger LS12 - 10 s delay,290,,"Cut with "".."""
-C11,HALF 388x152,s,Trigger LS12 - 10 s delay,368,,"Cut with "".."""
-C11,WIDE 784x152,s,Trigger LS12 - 10 s delay,214,,"Cut with "".."""
-C12,STD 784x294,sb,Flight 12345 logged,266,,Pill grows with the text; not cut
-C12,HALF 388x152,sb,Flight 12345 logged,344,,Pill grows with the text; not cut
-C13,STD 784x294,xsb,Pre-filled 1250 from v1 - check in Settings,266,3.1.0 finding,"Cut with "".."""
-C13,HALF 388x152,xsb,Pre-filled 1250 from v1 - check in Settings,344,,"Cut with "".."""
-C14,STD 784x294,xs,TODAY,108,,Not cut (draw.label)
-C14,STD 784x294,xs,LIFETIME,136,,Not cut (draw.label)
-C15,STD 784x294,xs,SEP,108,,Not cut
-C15,STD 784x294,xs,MONTH,108,,Not cut
-C16,STD 784x294,xs,SINCE 12/31,136,,Not cut
-C17,STD 784x294,xs,incl. 12500 earlier,136,,"Cut with "".."""
-C18,STD 784x294,xs,FLIGHTS PER MONTH,448,,Not cut
-C19,STD 784x294,xs,avg 125,100,,Not cut
-C20,STD 784x294,xs,Sep 2026,120,,Not cut
-C21,STD 784x294,b,12500 earlier,300,,"Drops to XS when wider than the blank area, else hidden"
-C22,STD 784x294,xs,logging started 12/31/26,300,,Hidden if wider than the blank area
-C23,WIDE 784x152,xs,"LIFETIME, 12500 EARLIER",226,,Not cut
-C23,HALF 388x152,xs,"LIFETIME, 12500 EARLIER",228,,Not cut
-C24,WIDE 784x152,sb,Sep 31    Since 12/31 254,214,,"Cut with "".."""
-C24,HALF 388x152,s,Sep 31    Since 12/31 254,228,,"Cut with "".."""
-C25,SMALL 256x95,xsb,READ ERROR,129,,Not cut
-C26,SMALL 256x95,xs,LIFETIME,100,,Not cut
-C26,TINY 190x56,xs,LIFETIME,105,,Not cut
-C28,STD 784x294,std,Wingman failed to load:,776,,Reason cut to 60 characters
-C29,STD 784x294,xs,Wingman error paint: wm_screens.lua:432: attempt to index a nil value,776,,Cut to 120 characters
-S01,FORM,form,Same on every widget of this model,770,,Ethos form: cut by Ethos
-S02,FORM,form,Counting,770,,Ethos form: cut by Ethos
-S03,FORM,form,Trigger switch,370,,Ethos form: cut by Ethos
-S04,FORM,form,Trigger delay,370,,Ethos form: cut by Ethos
-S05,FORM,form,One count per power cycle,370,,Ethos form: cut by Ethos
-S06,FORM,form,Flights before Flight Counter,370,,Ethos form: cut by Ethos
-S07,FORM,form,Display,770,,Ethos form: cut by Ethos
-S08,FORM,form,Border,370,,Ethos form: cut by Ethos
-S09,FORM,form,Flight log,370,,Ethos form: cut by Ethos
-S10,FORM,form,Undo last flight,370,,Ethos form: cut by Ethos
-S11,FORM,form,Erase this model's flights,370,,Ethos form: cut by Ethos
-S12,FORM,form,Undo and Erase happen when you leave Settings,770,,Ethos form: cut by Ethos
-S13,FORM,form,Version,370,,Ethos form: cut by Ethos
-S14,FORM,form,12500 flights,350,,Ethos
-S15,FORM,form,not readable yet (short read 1024/2048),350,3.1.0 finding,Ethos
-S16,FORM,form,Undo flight 12345 (12/31/26 12:59 PM),350,3.1.0 finding,Ethos choice field
-S17,FORM,form,no logged flights,350,,Ethos
-S18,FORM,form,Erase all 12345 flights,350,,Ethos choice field
-S19,FORM,form,Wingman 3.1.0,350,,Ethos
-S20,FORM,form,Wingman settings error,770,,Message split every 28 characters
-S20,FORM,form,  config.lua:118: attempt to ,770,,Message split every 28 characters
-S21,FORM,form,Wingman,300,,Ethos
-H01,FORM,form,Wingman,770,,Ethos
-H02,FORM,form,Wingman assistant,370,,Ethos
-H03,FORM,form,"Switch it on for limits, the live screen and change tracking",770,,Ethos
-H04,FORM,form,Ignition switch (ends the flight),370,,Ethos
-H05,FORM,form,Live screen switch,370,,Ethos
-H06,FORM,form,Temperature limit,370,,Ethos
-H07,FORM,form,Voltage limit,370,,Ethos
-H08,FORM,form,Sensors,370,,Ethos
-H09,FORM,form,Changing a sensor restarts that metric's history,770,,Ethos
-H10,FORM,form,Find sensors,350,,Ethos
-H11,FORM,form,"RPM, ground and air",270,,Ethos
-H11,FORM,form,Cylinder 1 temp,270,,Ethos
-H11,FORM,form,Cylinder 2 temp,270,,Ethos
-H11,FORM,form,Voltage sag,270,,Ethos
-H11,FORM,form,VFR 2.4G,270,,Ethos
-H11,FORM,form,VFR 900M,270,,Ethos
-H11,FORM,form,RSSI 2.4G,270,,Ethos
-H11,FORM,form,RSSI 900M,270,,Ethos
-H12,FORM,form,Not set,110,,Ethos
-H20,WIDE 784x152,sb,Learning 3 of 5,402,,Not cut; on a half page it can run into the model name
-H20,HALF 388x152,sb,Learning 3 of 5,86,3.1.0 finding,Not cut; on a half page it can run into the model name
-H21,STD 784x294,s,Flight report,450,,Header text slides left
-H22,STD 784x294,s,Delete the old FlightCount2 folder from scripts,290,short form shown,"Short form when the long one does not fit; count tile always uses the short form, then cuts with "".."""
-H22,Count tile STD,xs,Delete old FlightCount2,116,3.1.0 finding,"Short form when the long one does not fit; count tile always uses the short form, then cuts with "".."""
-H22,Count tile FULL,xs,Delete old FlightCount2,140,3.1.0 finding,"Short form when the long one does not fit; count tile always uses the short form, then cuts with "".."""
-H23,STD 784x294,s,Can't write flight data - retrying,290,,"No short form: cut with "".."" in the count tile"
-H23,Count tile STD,xs,Can't write flight data - retrying,116,3.1.0 finding,"No short form: cut with "".."" in the count tile"
-H24,STD 784x294,s,Can't read flight data - retrying,290,,"No short form: cut with "".."" in the count tile"
-H24,Count tile STD,xs,Can't read flight data - retrying,116,3.1.0 finding,"No short form: cut with "".."" in the count tile"
-H25,STD 784x294,s,Set the ignition switch in widget settings,290,short form shown,Short form when needed
-H25,Count tile STD,xs,Set ignition switch,116,3.1.0 finding,Short form when needed
-H26,Count tile STD,xs,Flight count >,116,,"Cut with "".."""
-H26,Count tile FULL,xs,Flight count >,140,,"Cut with "".."""
-H27,Count tile STD,xs,Counted this power-up,116,3.1.0 finding,"Cut with "".."""
-H27,Count tile STD,xs,12 flights not saved yet - retrying,116,3.1.0 finding,"Cut with "".."""
-H27,Count tile STD,xs,Counting 999 s,116,,"Cut with "".."""
-H27,Count tile STD,xs,Can't read flight log - retrying,116,3.1.0 finding,"Cut with "".."""
-R01,STD 784x294,xs,Flight,136,,
-R02,STD 784x294,sb,10 changes,119,,"Cut with "".."" (STD); band: not cut"
-R02,STD 784x294,sb,Learning 3 of 5,119,,"Cut with "".."" (STD); band: not cut"
-R02,STD 784x294,sb,Incomplete,119,,"Cut with "".."" (STD); band: not cut"
-R03,STD 784x294,s,Landed 12:59 PM,136,,"Cut with "".."" (STD)"
-R03,FULL 800x480,std,Landed 12:59 PM,200,,"Cut with "".."" (STD)"
-R04,STD 784x294,s,6 min 37 s,136,,"Cut with "".."" (STD)"
-R04,STD 784x294,s,"12/31, 59 min 59 s",136,3.1.0 finding,"Cut with "".."" (STD)"
-R04,STD 784x294,s,"12/31, 1 h 59 min",136,,"Cut with "".."" (STD)"
-R05,STD 784x294,xs,Limits,136,,"Cut with "".."""
-R05,STD 784x294,s,375°F reached,136,,"Cut with "".."""
-R05,STD 784x294,s,7.2 V reached,136,,"Cut with "".."""
-R06,FULL 800x480,std,375°F reached,260,,Band drops from STD to S font when it does not fit
-R06,FULL 800x480,std,7.2 V limit,260,,Band drops from STD to S font when it does not fit
-R07,STD 784x294,xs,This flight,200,,Part of the table fit
-R07,FULL 800x480,s,This flight,200,,Part of the table fit
-R13,STD 784x294,s,No Wingman flight on this model yet,766,,
-D01,STD 784x294,sb,"Cylinder 1 max temp, flight 12345: 318°, usual 270-303",600,,"Cut with "".."" at 600 px"
-D01,STD 784x294,sb,"Ground run-up RPM, flight 12345: 10,250, usual 10,050-10,350",600,,"Cut with "".."" at 600 px"
-D02,STD 784x294,xs,Change 10 of 10,152,,Not cut
-D03,STD 784x294,xs,Usual range,246,,Not cut
-D03,STD 784x294,xs,Engine start,240,,Not cut
-D03,STD 784x294,xs,Ignition off,240,,Not cut
-D04,STD 784x294,s,No timeline kept for this flight,500,,Not cut
-D05,STD 784x294,xs,"Cylinder 1 max temp, last 12 flights",538,,Not cut
-D06,STD 784x294,s,First flight outside the usual range.,280,,"Cut with "".."" at 280 px"
-D06,STD 784x294,s,Moving this way for 3 flights.,280,,"Cut with "".."" at 280 px"
-D06,STD 784x294,s,In and out over the last 3 flights.,280,,"Cut with "".."" at 280 px"
-D07,STD 784x294,s,Full throttle held 3 s on the ground. Hold it for 4 s to compare.,748,,"Cut with "".."" at slot width - 36"
-D07,STD 784x294,s,"Full throttle ended 9 s before takeoff, so it counted as the takeoff roll. Wait 10 s.",748,,"Cut with "".."" at slot width - 36"
-D07,STD 784x294,s,"Hold full throttle on the ground for 4 s, at least 10 s before takeoff, to compare.",748,,"Cut with "".."" at slot width - 36"
-D07,STD 784x294,s,"Under 10 s at full throttle in the air, so no comparison.",748,,"Cut with "".."" at slot width - 36"
-D08,STD 784x294,sb,Next change,108,,"Centred, not cut"
-D08,STD 784x294,sb,Back,92,,"Centred, not cut"
-D09,STD 784x294,s,Nothing to show,600,,
-L01,STD 784x294,xs,CYLINDER 1,337,,Not cut
-L02,STD 784x294,s,Alarm limit 375°,337,,"Cut with "".."""
-L02,STD 784x294,s,Alarm limit 7.2 V,337,,"Cut with "".."""
-L03,STD 784x294,s,Usual run-up,165,,Not cut: runs past the tile edge
-L03,STD 784x294,std,"10,050-10,350",165,,Not cut: runs past the tile edge
-L03,STD 784x294,std,Learning 3 of 5,165,,Not cut: runs past the tile edge
-L03,STD 784x294,std,"6,225-6,373",165,,Not cut: runs past the tile edge
-L04,STD 784x294,xxl,7.4 V,337,,Drops XXL to XL to fit
-L04,STD 784x294,xxl,"10,250",170,,Drops XXL to XL to fit
-P01,DIALOG,dialog,Flight 12345: 10 changes,500,,Ethos dialog
-P02,DIALOG,dialog,Cylinder 1 max temp,500,,Ethos dialog
-P02,DIALOG,dialog,"10,250, usual 10,050 to 10,350, up 1250",500,,Ethos dialog
-P02,DIALOG,dialog,"limit reached, 391°",500,,Ethos dialog
-P03,DIALOG,dialog,"and 7 more, see Show details",500,,Ethos dialog
-P04,DIALOG,dialog,Keep watching: warn again if it repeats next flight.,500,3.1.0 finding,Ethos dialog (wrap behaviour unverified)
-P04,DIALOG,dialog,New normal: treat these values as usual from now on.,500,3.1.0 finding,Ethos dialog (wrap behaviour unverified)
-P05,DIALOG,dialog,Keep watching,160,,Ethos dialog
-E01,FORM,form,Engine,770,,Ethos
-E02,FORM,form,Engine brand,370,,Ethos
-E03,FORM,form,Engine model,370,,Ethos
-E04,FORM,form,Size,370,,Ethos
-E05,FORM,form,Cylinders,370,,Ethos
-E06,FORM,form,Used to compare planes with the same engine later,770,,Ethos
-E07,FORM,form,123 cc,350,,Ethos
-N01,FORM,form,Flight Count 4.0.0,350,,As the Wingman strings
-N01,STD 784x294,std,Flight Count failed to load:,776,,As the Wingman strings
+id,slot,font,example,room,known,firmware_px,overflow
+C01,STD 784x294,s,No flights logged yet,205,,,Not cut (draw.textRight); may run under the model name
+C02,STD 784x294,s,Last flight today 12:59 PM,205,,,Not cut; may run under the model name
+C03,STD 784x294,s,Last flight 12/31/26 12:59 PM,205,3.1.0 finding,,Not cut; may run under the model name
+C04,STD 784x294,lb,CARF EXTRA 330 SC 2,290,,265,"Cut with "".."""
+C05,STD 784x294,s,Can't read flight log - retrying,290,,,"Cut with "".."""
+C05,HALF 388x152,s,Can't read flight log - retrying,368,,,"Cut with "".."""
+C05,WIDE 784x152,s,Can't read flight log - retrying,214,3.1.0 finding,225,"Cut with "".."""
+C06,STD 784x294,s,Loading...,290,,,"Cut with "".."""
+C06,HALF 388x152,s,Loading...,368,,,"Cut with "".."""
+C06,WIDE 784x152,s,Loading...,214,,,"Cut with "".."""
+C07,STD 784x294,s,No trigger switch - set one in widget settings,290,short form shown,343,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C07,HALF 388x152,s,No trigger switch - set one in widget settings,368,,343,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C07,WIDE 784x152,s,No trigger switch - set one in widget settings,214,short form shown,343,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C07,STD 784x294 (short form),s,No trigger switch,290,,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C07,WIDE (short form),s,No trigger switch,214,,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C08,STD 784x294,s,Counting 999 s,290,,,"Cut with "".."""
+C08,HALF 388x152,s,Counting 999 s,368,,,"Cut with "".."""
+C08,WIDE 784x152,s,Counting 999 s,214,,,"Cut with "".."""
+C09,STD 784x294,s,12 flights not saved yet - retrying,290,,,"Cut with "".."""
+C09,HALF 388x152,s,12 flights not saved yet - retrying,368,,,"Cut with "".."""
+C09,WIDE 784x152,s,12 flights not saved yet - retrying,214,3.1.0 finding,258,"Cut with "".."""
+C10,STD 784x294,s,Counted - power-cycle to count again,290,,284,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C10,HALF 388x152,s,Counted - power-cycle to count again,368,,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C10,WIDE 784x152,s,Counted - power-cycle to count again,214,short form shown,284,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C10,STD 784x294 (short form),s,Counted this power-up,290,,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C10,WIDE (short form),s,Counted this power-up,214,,,"Switches to the short form when the long one is wider than the line, then cut with "".."""
+C11,STD 784x294,s,Trigger LS12 - 10 s delay,290,,,"Cut with "".."""
+C11,HALF 388x152,s,Trigger LS12 - 10 s delay,368,,,"Cut with "".."""
+C11,WIDE 784x152,s,Trigger LS12 - 10 s delay,214,,,"Cut with "".."""
+C12,STD 784x294,sb,Flight 12345 logged,266,,,Pill grows with the text; not cut
+C12,HALF 388x152,sb,Flight 12345 logged,344,,,Pill grows with the text; not cut
+C13,STD 784x294,xsb,Pre-filled 1250 from v1 - check in Settings,266,3.1.0 finding,266,"Cut with "".."""
+C13,HALF 388x152,xsb,Pre-filled 1250 from v1 - check in Settings,344,,,"Cut with "".."""
+C14,STD 784x294,xs,TODAY,108,,,Not cut (draw.label)
+C14,STD 784x294,xs,LIFETIME,136,,,Not cut (draw.label)
+C15,STD 784x294,xs,SEP,108,,,Not cut
+C15,STD 784x294,xs,MONTH,108,,,Not cut
+C16,STD 784x294,xs,SINCE 12/31,136,,,Not cut
+C17,STD 784x294,xs,incl. 12500 earlier,136,,,"Cut with "".."""
+C18,STD 784x294,xs,FLIGHTS PER MONTH,448,,,Not cut
+C19,STD 784x294,xs,avg 125,100,,,Not cut
+C20,STD 784x294,xs,Sep 2026,120,,,Not cut
+C21,STD 784x294,b,12500 earlier,300,,,"Drops to XS when wider than the blank area, else hidden"
+C22,STD 784x294,xs,logging started 12/31/26,300,,,Hidden if wider than the blank area
+C23,WIDE 784x152,xs,"LIFETIME, 12500 EARLIER",226,,,Not cut
+C23,HALF 388x152,xs,"LIFETIME, 12500 EARLIER",228,,,Not cut
+C24,WIDE 784x152,sb,Sep 31    Since 12/31 254,214,,186,"Cut with "".."""
+C24,HALF 388x152,s,Sep 31    Since 12/31 254,228,,,"Cut with "".."""
+C25,SMALL 256x95,xsb,READ ERROR,129,,,Not cut
+C26,SMALL 256x95,xs,LIFETIME,100,,,Not cut
+C26,TINY 190x56,xs,LIFETIME,105,,,Not cut
+C28,STD 784x294,std,Wingman failed to load:,776,,,Reason cut to 60 characters
+C29,STD 784x294,xs,Wingman error paint: wm_screens.lua:432: attempt to index a nil value,776,,,Cut to 120 characters
+S01,FORM,form,Same on every widget of this model,770,,,Ethos form: cut by Ethos
+S02,FORM,form,Counting,770,,,Ethos form: cut by Ethos
+S03,FORM,form,Trigger switch,370,,,Ethos form: cut by Ethos
+S04,FORM,form,Trigger delay,370,,,Ethos form: cut by Ethos
+S05,FORM,form,One count per power cycle,370,,,Ethos form: cut by Ethos
+S06,FORM,form,Flights before Flight Counter,370,,,Ethos form: cut by Ethos
+S07,FORM,form,Display,770,,,Ethos form: cut by Ethos
+S08,FORM,form,Border,370,,,Ethos form: cut by Ethos
+S09,FORM,form,Flight log,370,,,Ethos form: cut by Ethos
+S10,FORM,form,Undo last flight,370,,,Ethos form: cut by Ethos
+S11,FORM,form,Erase this model's flights,370,,,Ethos form: cut by Ethos
+S12,FORM,form,Undo and Erase happen when you leave Settings,770,,,Ethos form: cut by Ethos
+S13,FORM,form,Version,370,,,Ethos form: cut by Ethos
+S14,FORM,form,12500 flights,350,,,Ethos
+S15,FORM,form,not readable yet (short read 1024/2048),350,3.1.0 finding,,Ethos
+S16,FORM,form,Undo flight 12345 (12/31/26 12:59 PM),350,3.1.0 finding,,Ethos choice field
+S17,FORM,form,no logged flights,350,,,Ethos
+S18,FORM,form,Erase all 12345 flights,350,,,Ethos choice field
+S19,FORM,form,Wingman 3.1.0,350,,,Ethos
+S20,FORM,form,Wingman settings error,770,,,Message split every 28 characters
+S20,FORM,form,  config.lua:118: attempt to ,770,,,Message split every 28 characters
+S21,FORM,form,Wingman,300,,,Ethos
+H01,FORM,form,Wingman,770,,,Ethos
+H02,FORM,form,Wingman assistant,370,,,Ethos
+H03,FORM,form,"Switch it on for limits, the live screen and change tracking",770,,,Ethos
+H04,FORM,form,Ignition switch (ends the flight),370,,,Ethos
+H05,FORM,form,Live screen switch,370,,,Ethos
+H06,FORM,form,Temperature limit,370,,,Ethos
+H07,FORM,form,Voltage limit,370,,,Ethos
+H08,FORM,form,Sensors,370,,,Ethos
+H09,FORM,form,Changing a sensor restarts that metric's history,770,,,Ethos
+H10,FORM,form,Find sensors,350,,,Ethos
+H11,FORM,form,"RPM, ground and air",270,,,Ethos
+H11,FORM,form,Cylinder 1 temp,270,,,Ethos
+H11,FORM,form,Cylinder 2 temp,270,,,Ethos
+H11,FORM,form,Voltage sag,270,,,Ethos
+H11,FORM,form,VFR 2.4G,270,,,Ethos
+H11,FORM,form,VFR 900M,270,,,Ethos
+H11,FORM,form,RSSI 2.4G,270,,,Ethos
+H11,FORM,form,RSSI 900M,270,,,Ethos
+H12,FORM,form,Not set,110,,,Ethos
+H20,WIDE 784x152,sb,Learning 3 of 5,402,,,Not cut; on a half page it can run into the model name
+H20,HALF 388x152,sb,Learning 3 of 5,93,3.1.0 finding,,Not cut; on a half page it can run into the model name
+H21,STD 784x294,s,Flight report,450,,,Header text slides left
+H22,STD 784x294,s,Delete the old FlightCount2 folder from scripts,290,short form shown,351,"Short form when the long one does not fit; count tile always uses the short form, then cuts with "".."""
+H22,Count tile STD,xs,Delete old FlightCount2,116,3.1.0 finding,150,"Short form when the long one does not fit; count tile always uses the short form, then cuts with "".."""
+H22,Count tile FULL,xs,Delete old FlightCount2,140,3.1.0 finding,150,"Short form when the long one does not fit; count tile always uses the short form, then cuts with "".."""
+H23,STD 784x294,s,Can't write flight data - retrying,290,,,"No short form: cut with "".."" in the count tile"
+H23,Count tile STD,xs,Can't write flight data - retrying,116,3.1.0 finding,207,"No short form: cut with "".."" in the count tile"
+H24,STD 784x294,s,Can't read flight data - retrying,290,,,"No short form: cut with "".."" in the count tile"
+H24,Count tile STD,xs,Can't read flight data - retrying,116,3.1.0 finding,202,"No short form: cut with "".."" in the count tile"
+H25,STD 784x294,s,Set the ignition switch in widget settings,290,short form shown,307,Short form when needed
+H25,Count tile STD,xs,Set ignition switch,116,3.1.0 finding,117,Short form when needed
+H26,Count tile STD,xs,Flight count >,116,,,"Cut with "".."""
+H26,Count tile FULL,xs,Flight count >,140,,,"Cut with "".."""
+H27,Count tile STD,xs,Counted this power-up,116,3.1.0 finding,146,"Cut with "".."""
+H27,Count tile STD,xs,12 flights not saved yet - retrying,116,3.1.0 finding,221,"Cut with "".."""
+H27,Count tile STD,xs,Counting 999 s,116,,,"Cut with "".."""
+H27,Count tile STD,xs,Can't read flight log - retrying,116,3.1.0 finding,193,"Cut with "".."""
+R01,STD 784x294,xs,Flight,136,,,
+R02,STD 784x294,sb,10 changes,119,,,"Cut with "".."" (STD); band: not cut"
+R02,STD 784x294,sb,Learning 3 of 5,119,,110,"Cut with "".."" (STD); band: not cut"
+R02,STD 784x294,sb,Incomplete,119,,,"Cut with "".."" (STD); band: not cut"
+R03,STD 784x294,s,Landed 12:59 PM,136,,132,"Cut with "".."" (STD)"
+R03,FULL 800x480,std,Landed 12:59 PM,200,,,"Cut with "".."" (STD)"
+R04,STD 784x294,s,6 min 37 s,136,,,"Cut with "".."" (STD)"
+R04,STD 784x294,s,"12/31, 59 min 59 s",136,3.1.0 finding,145,"Cut with "".."" (STD)"
+R04,STD 784x294,s,"12/31, 1 h 59 min",136,,136,"Cut with "".."" (STD)"
+R05,STD 784x294,xs,Limits,136,,,"Cut with "".."""
+R05,STD 784x294,s,375°F reached,136,,,"Cut with "".."""
+R05,STD 784x294,s,7.2 V reached,136,,,"Cut with "".."""
+R06,FULL 800x480,std,375°F reached,260,,,Band drops from STD to S font when it does not fit
+R06,FULL 800x480,std,7.2 V limit,260,,,Band drops from STD to S font when it does not fit
+R07,STD 784x294,xs,This flight,200,,,Part of the table fit
+R07,FULL 800x480,s,This flight,200,,,Part of the table fit
+R13,STD 784x294,s,No Wingman flight on this model yet,766,,,
+D01,STD 784x294,sb,"Cylinder 1 max temp, flight 12345: 318°, usual 270-303",600,,,"Cut with "".."" at 600 px"
+D01,STD 784x294,sb,"Ground run-up RPM, flight 12345: 10,250, usual 10,050-10,350",600,,,"Cut with "".."" at 600 px"
+D02,STD 784x294,xs,Change 10 of 10,152,,,Not cut
+D03,STD 784x294,xs,Usual range,246,,,Not cut
+D03,STD 784x294,xs,Engine start,240,,,Not cut
+D03,STD 784x294,xs,Ignition off,240,,,Not cut
+D04,STD 784x294,s,No timeline kept for this flight,500,,,Not cut
+D05,STD 784x294,xs,"Cylinder 1 max temp, last 12 flights",538,,,Not cut
+D06,STD 784x294,s,First flight outside the usual range.,280,,259,"Cut with "".."" at 280 px"
+D06,STD 784x294,s,Moving this way for 3 flights.,280,,,"Cut with "".."" at 280 px"
+D06,STD 784x294,s,In and out over the last 3 flights.,280,,,"Cut with "".."" at 280 px"
+D07,STD 784x294,s,Full throttle held 3 s on the ground. Hold it for 4 s to compare.,748,,,"Cut with "".."" at slot width - 36"
+D07,STD 784x294,s,"Full throttle ended 9 s before takeoff, so it counted as the takeoff roll. Wait 10 s.",748,,,"Cut with "".."" at slot width - 36"
+D07,STD 784x294,s,"Hold full throttle on the ground for 4 s, at least 10 s before takeoff, to compare.",748,,,"Cut with "".."" at slot width - 36"
+D07,STD 784x294,s,"Under 10 s at full throttle in the air, so no comparison.",748,,,"Cut with "".."" at slot width - 36"
+D08,STD 784x294,sb,Next change,108,,,"Centred, not cut"
+D08,STD 784x294,sb,Back,92,,,"Centred, not cut"
+D09,STD 784x294,s,Nothing to show,600,,,
+L01,STD 784x294,xs,CYLINDER 1,337,,,Not cut
+L02,STD 784x294,s,Alarm limit 375°,337,,,"Cut with "".."""
+L02,STD 784x294,s,Alarm limit 7.2 V,337,,,"Cut with "".."""
+L03,STD 784x294,s,Usual run-up,165,,,Not cut: runs past the tile edge
+L03,STD 784x294,std,"10,050-10,350",165,,,Not cut: runs past the tile edge
+L03,STD 784x294,std,Learning 3 of 5,165,,,Not cut: runs past the tile edge
+L03,STD 784x294,std,"6,225-6,373",165,,,Not cut: runs past the tile edge
+L04,STD 784x294,xxl,7.4 V,337,,,Drops XXL to XL to fit
+L04,STD 784x294,xxl,"10,250",170,,,Drops XXL to XL to fit
+P01,DIALOG,dialog,Flight 12345: 10 changes,500,,,Ethos dialog
+P02,DIALOG,dialog,Cylinder 1 max temp,500,,,Ethos dialog
+P02,DIALOG,dialog,"10,250, usual 10,050 to 10,350, up 1250",500,,,Ethos dialog
+P02,DIALOG,dialog,"limit reached, 391°",500,,,Ethos dialog
+P03,DIALOG,dialog,"and 7 more, see Show details",500,,,Ethos dialog
+P04,DIALOG,dialog,Keep watching: warn again if it repeats next flight.,500,3.1.0 finding,,Ethos dialog (wrap behaviour unverified)
+P04,DIALOG,dialog,New normal: treat these values as usual from now on.,500,3.1.0 finding,,Ethos dialog (wrap behaviour unverified)
+P05,DIALOG,dialog,Keep watching,160,,,Ethos dialog
+E01,FORM,form,Engine,770,,,Ethos
+E02,FORM,form,Engine brand,370,,,Ethos
+E03,FORM,form,Engine model,370,,,Ethos
+E04,FORM,form,Size,370,,,Ethos
+E05,FORM,form,Cylinders,370,,,Ethos
+E06,FORM,form,Used to compare planes with the same engine later,770,,,Ethos
+E07,FORM,form,123 cc,350,,,Ethos
+N01,FORM,form,Flight Count 4.0.0,350,,,As the Wingman strings
+N01,STD 784x294,std,Flight Count failed to load:,776,,,As the Wingman strings

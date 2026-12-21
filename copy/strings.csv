@@ -1,33 +1,33 @@
 id,app,screen,element,kind,text,status,worst_result,worst_check,overflow,source,note
-C01,Shared,Counter page,"Header, right",Status,No flights logged yet,Keep,fits,"STD 784x294, S: 156 of 201 px",Not cut (draw.textRight); may run under the model name,screen.lua:26,
-C02,Shared,Counter page,"Header, right",Status,Last flight today {time},Keep,tight,"STD 784x294, S: 199 of 201 px",Not cut; may run under the model name,screen.lua:28,
-C03,Shared,Counter page,"Header, right",Status,Last flight {m/d/yy} {time},Keep,over,"STD 784x294, S: 228 of 201 px",Not cut; may run under the model name,screen.lua:29,
-C04,Shared,Counter page,"Header, left",User data,{model name},Keep,tight,"STD 784x294, LB: 269 of 290 px","Cut with ""..""",screen.lua:101,"Pilot-chosen name, not our words."
-C05,Shared,Counter page,Status line,Error,Can't read flight log - retrying,Keep,over,"WIDE 784x152, S: 217 of 214 px","Cut with ""..""",screen.lua:43,
-C06,Shared,Counter page,Status line,Status,Loading...,Keep,fits,"WIDE 784x152, S: 75 of 214 px","Cut with ""..""",screen.lua:44,
-C07,Shared,Counter page,Status line,Status,No trigger switch - set one in widget settings | short: No trigger switch,Keep,tight,"HALF 388x152, S: 337 of 368 px","Switches to the short form when the long one is wider than the line, then cut with ""..""",screen.lua:45,
-C08,Shared,Counter page,Status line,Status,Counting {n} s,Keep,fits,"WIDE 784x152, S: 115 of 214 px","Cut with ""..""",screen.lua:46,
-C09,Shared,Counter page,Status line,Error,{n} flight / {n} flights not saved yet - retrying,Keep,over,"WIDE 784x152, S: 246 of 214 px","Cut with ""..""",screen.lua:50,
-C10,Shared,Counter page,Status line,Status,Counted - power-cycle to count again | short: Counted this power-up,Keep,tight,"STD 784x294, S: 281 of 290 px","Switches to the short form when the long one is wider than the line, then cut with ""..""",screen.lua:56,
-C11,Shared,Counter page,Status line,Status,Trigger {switch} - {n} s delay,Keep,fits,"WIDE 784x152, S: 186 of 214 px","Cut with ""..""",screen.lua:58,
-C12,Shared,Counter page,"Status line, green pill",Status,Flight {n} logged,Keep,fits,"STD 784x294, SB: 154 of 266 px",Pill grows with the text; not cut,screen.lua:47,
-C13,Shared,Counter page,"Status line, info pill",Message,Pre-filled {n} from v1 - check in Settings,Keep,over,"STD 784x294, XSB: 280 of 266 px","Cut with ""..""",core.lua:491,Shown 15 s after an upgrade from Flight Counter 1.
-C14,Shared,Counter page,Tile label,Label,Today / Lifetime,Keep,fits,"STD 784x294, XS: 62 of 136 px",Not cut (draw.label),"screen.lua:121,124",All tile labels are drawn in capitals.
-C15,Shared,Counter page,Tile label,Label,{Mon} (this month) / Month,Keep,fits,"STD 784x294, XS: 53 of 108 px",Not cut,core.lua:708,"Month comes from os.date(""%b""): English, three letters."
-C16,Shared,Counter page,Tile label,Label,{yyyy} / Since {m/d} / Year,Keep,fits,"STD 784x294, XS: 84 of 136 px",Not cut,core.lua:704,
-C17,Shared,Counter page,Lifetime tile note,Label,incl. {n} earlier,Keep,fits,"STD 784x294, XS: 116 of 136 px","Cut with ""..""",screen.lua:117,
-C18,Shared,Counter page,Chart title,Label,Flights per month,Keep,fits,"STD 784x294, XS: 144 of 448 px",Not cut,draw.lua:289,
-C19,Shared,Counter page,"Chart, average line",Label,avg {n},Keep,fits,"STD 784x294, XS: 52 of 100 px",Not cut,draw.lua:311,
-C20,Shared,Counter page,"Chart, axis ends",Label,{Mon} {yyyy},Keep,fits,"STD 784x294, XS: 61 of 120 px",Not cut,draw.lua:380,
+C01,Shared,Counter page,"Header, right",Status,No flights logged yet,Keep,fits,"STD 784x294, S: 159 of 205 px",Not cut (draw.textRight); may run under the model name,screen.lua:26,
+C02,Shared,Counter page,"Header, right",Status,Last flight today {time},Keep,tight,"STD 784x294, S: 202 of 205 px",Not cut; may run under the model name,screen.lua:28,
+C03,Shared,Counter page,"Header, right",Status,Last flight {m/d/yy} {time},Keep,over,"STD 784x294, S: 232 of 205 px",Not cut; may run under the model name,screen.lua:29,
+C04,Shared,Counter page,"Header, left",User data,{model name},Keep,tight,"STD 784x294, LB: 265 of 290 px","Cut with ""..""",screen.lua:101,"Pilot-chosen name, not our words."
+C05,Shared,Counter page,Status line,Error,Can't read flight log - retrying,Keep,over,"WIDE 784x152, S: 220 of 214 px","Cut with ""..""",screen.lua:43,
+C06,Shared,Counter page,Status line,Status,Loading...,Keep,fits,"WIDE 784x152, S: 76 of 214 px","Cut with ""..""",screen.lua:44,
+C07,Shared,Counter page,Status line,Status,No trigger switch - set one in widget settings | short: No trigger switch,Keep,tight,"HALF 388x152, S: 343 of 368 px","Switches to the short form when the long one is wider than the line, then cut with ""..""",screen.lua:45,
+C08,Shared,Counter page,Status line,Status,Counting {n} s,Keep,fits,"WIDE 784x152, S: 117 of 214 px","Cut with ""..""",screen.lua:46,
+C09,Shared,Counter page,Status line,Error,{n} flight / {n} flights not saved yet - retrying,Keep,over,"WIDE 784x152, S: 251 of 214 px","Cut with ""..""",screen.lua:50,
+C10,Shared,Counter page,Status line,Status,Counted - power-cycle to count again | short: Counted this power-up,Keep,tight,"STD 784x294, S: 286 of 290 px","Switches to the short form when the long one is wider than the line, then cut with ""..""",screen.lua:56,
+C11,Shared,Counter page,Status line,Status,Trigger {switch} - {n} s delay,Keep,fits,"WIDE 784x152, S: 189 of 214 px","Cut with ""..""",screen.lua:58,
+C12,Shared,Counter page,"Status line, green pill",Status,Flight {n} logged,Keep,fits,"STD 784x294, SB: 146 of 266 px",Pill grows with the text; not cut,screen.lua:47,
+C13,Shared,Counter page,"Status line, info pill",Message,Pre-filled {n} from v1 - check in Settings,Keep,over,"STD 784x294, XSB: 267 of 266 px","Cut with ""..""",core.lua:491,Shown 15 s after an upgrade from Flight Counter 1.
+C14,Shared,Counter page,Tile label,Label,Today / Lifetime,Keep,fits,"STD 784x294, XS: 64 of 136 px",Not cut (draw.label),"screen.lua:121,124",All tile labels are drawn in capitals.
+C15,Shared,Counter page,Tile label,Label,{Mon} (this month) / Month,Keep,fits,"STD 784x294, XS: 54 of 108 px",Not cut,core.lua:708,"Month comes from os.date(""%b""): English, three letters."
+C16,Shared,Counter page,Tile label,Label,{yyyy} / Since {m/d} / Year,Keep,fits,"STD 784x294, XS: 86 of 136 px",Not cut,core.lua:704,
+C17,Shared,Counter page,Lifetime tile note,Label,incl. {n} earlier,Keep,fits,"STD 784x294, XS: 118 of 136 px","Cut with ""..""",screen.lua:117,
+C18,Shared,Counter page,Chart title,Label,Flights per month,Keep,fits,"STD 784x294, XS: 147 of 448 px",Not cut,draw.lua:289,
+C19,Shared,Counter page,"Chart, average line",Label,avg {n},Keep,fits,"STD 784x294, XS: 53 of 100 px",Not cut,draw.lua:311,
+C20,Shared,Counter page,"Chart, axis ends",Label,{Mon} {yyyy},Keep,fits,"STD 784x294, XS: 63 of 120 px",Not cut,draw.lua:380,
 C21,Shared,Counter page,"Chart, blank months",Label,{n} earlier,Keep,fits,"STD 784x294, B: 129 of 300 px","Drops to XS when wider than the blank area, else hidden",draw.lua:359,
-C22,Shared,Counter page,"Chart, blank months",Label,logging started {m/d/yy},Keep,fits,"STD 784x294, XS: 164 of 300 px",Hidden if wider than the blank area,screen.lua:147,
-C23,Shared,Counter page (strip and half),Lifetime label,Label,"Lifetime, {n} earlier",Keep,fits,"WIDE 784x152, XS: 170 of 226 px",Not cut,"screen.lua:168,193",
-C24,Shared,Counter page (strip and half),Month and year line,Label,{Mon} {n}    {year label} {n},Keep,tight,"WIDE 784x152, SB: 197 of 214 px","Cut with ""..""","screen.lua:175,198",
-C25,Shared,Counter page (small),Lifetime corner,Error,NO TRIGGER / READ ERROR,Keep,fits,"SMALL 256x95, XSB: 87 of 129 px",Not cut,"screen.lua:219,221",Only capital-letter status words in the app.
-C26,Shared,"Counter page (small, tiny)",Labels,Label,Today / Lifetime,Keep,fits,"SMALL 256x95, XS: 62 of 100 px",Not cut,screen.lua:214-236,
+C22,Shared,Counter page,"Chart, blank months",Label,logging started {m/d/yy},Keep,fits,"STD 784x294, XS: 167 of 300 px",Hidden if wider than the blank area,screen.lua:147,
+C23,Shared,Counter page (strip and half),Lifetime label,Label,"Lifetime, {n} earlier",Keep,fits,"WIDE 784x152, XS: 174 of 226 px",Not cut,"screen.lua:168,193",
+C24,Shared,Counter page (strip and half),Month and year line,Label,{Mon} {n}    {year label} {n},Keep,fits,"WIDE 784x152, SB: 186 of 214 px","Cut with ""..""","screen.lua:175,198",
+C25,Shared,Counter page (small),Lifetime corner,Error,NO TRIGGER / READ ERROR,Keep,fits,"SMALL 256x95, XSB: 83 of 129 px",Not cut,"screen.lua:219,221",Only capital-letter status words in the app.
+C26,Shared,"Counter page (small, tiny)",Labels,Label,Today / Lifetime,Keep,fits,"SMALL 256x95, XS: 64 of 100 px",Not cut,screen.lua:214-236,
 C27,Shared,Counter page,"Units, time and date",Format,"{h}:{mm} AM/PM, {m}/{d}/{yy}, {m}/{d}",Keep,n/a,,,screen.lua:10-22,"12-hour clock, no leading zero on the hour, month/day order (US)."
-C28,Shared,Any slot,Load failure,Error,Wingman failed to load: {reason} | short: Wingman failed,Keep,fits,"STD 784x294, STD: 225 of 776 px",Reason cut to 60 characters,"main.lua:28,280",
-C29,Shared,Any slot,"Runtime error, bottom line",Error,Wingman error {where}: {Lua message},Keep,fits,"STD 784x294, XS: 456 of 776 px",Cut to 120 characters,main.lua:324,Technical; shows the Lua error so a bug report can name it.
+C28,Shared,Any slot,Load failure,Error,Wingman failed to load: {reason} | short: Wingman failed,Keep,fits,"STD 784x294, STD: 249 of 776 px",Reason cut to 60 characters,"main.lua:28,280",
+C29,Shared,Any slot,"Runtime error, bottom line",Error,Wingman error {where}: {Lua message},Keep,fits,"STD 784x294, XS: 466 of 776 px",Cut to 120 characters,main.lua:324,Technical; shows the Lua error so a bug report can name it.
 S01,Shared,Settings,Row label,Label,Same on every widget of this model,Keep,fits,"FORM, FORM: 359 of 770 px",Ethos form: cut by Ethos,config.lua:21,
 S02,Shared,Settings,Row label,Label,Counting,Keep,fits,"FORM, FORM: 91 of 770 px",Ethos form: cut by Ethos,config.lua:22,Section header
 S03,Shared,Settings,Row label,Label,Trigger switch,Keep,fits,"FORM, FORM: 143 of 370 px",Ethos form: cut by Ethos,config.lua:23,
@@ -61,39 +61,39 @@ H09,Wingman,Settings,Row label,Message,Changing a sensor restarts that metric's 
 H10,Wingman,Settings,Button,Button,Find sensors,Keep,fits,"FORM, FORM: 129 of 350 px",Ethos,config.lua:154,
 H11,Wingman,Settings,Sensor row labels,Label,"RPM, ground and air | Cylinder 1 temp | Cylinder 2 temp | Voltage sag | VFR 2.4G | VFR 900M | RSSI 2.4G | RSSI 900M",Keep,fits,"FORM, FORM: 203 of 270 px",Ethos,wm_host.lua:34-35,"Row also holds an On/Off switch (70 px) and the live value (110 px), so the label gets less room. ""Voltage sag"" names the metric; the sensor is the receiver voltage."
 H12,Wingman,Settings,Sensor row,Label,Not set |     not set |     now {live value} | —,Keep,fits,"FORM, FORM: 73 of 110 px",Ethos,"config.lua:103-111,174-177","""Not set"" in the value slot; ""    not set"" and ""    now"" are indented rows of their own when the slot is refused."
-H20,Wingman,Counter page (strip and half),Verdict at right,Status,All clear | {n} change / {n} changes | Learning {k} of 5 | Not compared | Tracking | Not tracked,Keep,over,"HALF 388x152, SB: 116 of 86 px",Not cut; on a half page it can run into the model name,wm_host.lua:1143-1169,
-H21,Wingman,Counter page,Report button,Button,{verdict} + Flight report,Keep,fits,"STD 784x294, S: 93 of 450 px",Header text slides left,wm_screens.lua:65,"Button width = verdict + ""Flight report""; with ""10 changes"" it is 237 px."
-H22,Wingman,Status line and count tile,Status,Error,Delete the old FlightCount2 folder from scripts | short: Delete old FlightCount2,Keep,over,"Count tile STD, XS: 152 of 116 px","Short form when the long one does not fit; count tile always uses the short form, then cuts with ""..""",wm_host.lua:1189,
-H23,Wingman,Status line and count tile,Status,Error,Can't write flight data - retrying,Question,over,"Count tile STD, XS: 198 of 116 px","No short form: cut with "".."" in the count tile",wm_host.lua:1191,"No short form, so the count tile shows a cut message."
-H24,Wingman,Status line and count tile,Status,Error,Can't read flight data - retrying,Question,over,"Count tile STD, XS: 195 of 116 px","No short form: cut with "".."" in the count tile",wm_host.lua:1192,"Counter says ""flight log"", assistant says ""flight data"" for the same kind of fault."
-H25,Wingman,Status line and count tile,Status,Status,Set the ignition switch in widget settings | short: Set ignition switch,Keep (approved),over,"Count tile STD, XS: 120 of 116 px",Short form when needed,wm_host.lua:1193,
-H26,Wingman,Count tile (report),Labels and link,Label,Today / Lifetime / Flight count >,Keep,fits,"Count tile STD, XS: 88 of 116 px","Cut with ""..""",wm_screens.lua:372-387,
-H27,Wingman,Count tile (report),Counter status in tile,Status,"(counter statuses C05-C12, short forms where they exist)",Keep,over,"Count tile STD, XS: 212 of 116 px","Cut with ""..""",wm_screens.lua:381-389,
-R01,Wingman,Report,Panel / band,Label,Flight,Keep,fits,"STD 784x294, XS: 36 of 136 px",,"wm_screens.lua:428,437",
-R02,Wingman,Report,Result,Status,All clear | {n} change / {n} changes | Learning {k} of 5 | Incomplete,Keep (approved),tight,"STD 784x294, SB: 116 of 119 px","Cut with "".."" (STD); band: not cut","wm_host.lua:1169,1251",
-R03,Wingman,Report,"When, line 1",Format,Landed {time},Keep (approved),tight,"STD 784x294, S: 133 of 136 px","Cut with "".."" (STD)",wm_screens.lua:238,
-R04,Wingman,Report,"When, line 2",Format,"{s} s | {m} min {s} s | {h} h {m} min, with ""{m/d}, "" in front on another day",Keep (approved),over,"STD 784x294, S: 141 of 136 px","Cut with "".."" (STD)",wm_screens.lua:221-239,
-R05,Wingman,Report,Limits (STD panel),Format,Limits | {375}°F | {7.2} V | ... reached,Keep,fits,"STD 784x294, S: 110 of 136 px","Cut with ""..""",wm_screens.lua:424-445,
-R06,Wingman,Report,Limits (FULL band),Format,{375}°F limit | {7.2} V limit | {375}°F reached | {7.2} V reached,Keep,fits,"FULL 800x480, STD: 138 of 260 px",Band drops from STD to S font when it does not fit,"wm_screens.lua:309-320,434-435",
-R07,Wingman,Report,Table headings,Label,Metric | This flight | Usual | Status,Keep (approved),fits,"FULL 800x480, S: 75 of 200 px",Part of the table fit,wm_screens.lua:448-451,
+H20,Wingman,Counter page (strip and half),Verdict at right,Status,All clear | {n} change / {n} changes | Learning {k} of 5 | Not compared | Tracking | Not tracked,Keep,over,"HALF 388x152, SB: 109 of 93 px",Not cut; on a half page it can run into the model name,wm_host.lua:1143-1169,
+H21,Wingman,Counter page,Report button,Button,{verdict} + Flight report,Keep,fits,"STD 784x294, S: 94 of 450 px",Header text slides left,wm_screens.lua:65,"Button width = verdict + ""Flight report""; with ""10 changes"" it is 233 px."
+H22,Wingman,Status line and count tile,Status,Error,Delete the old FlightCount2 folder from scripts | short: Delete old FlightCount2,Keep,over,"Count tile STD, XS: 156 of 116 px","Short form when the long one does not fit; count tile always uses the short form, then cuts with ""..""",wm_host.lua:1189,
+H23,Wingman,Status line and count tile,Status,Error,Can't write flight data - retrying,Question,over,"Count tile STD, XS: 202 of 116 px","No short form: cut with "".."" in the count tile",wm_host.lua:1191,"No short form, so the count tile shows a cut message."
+H24,Wingman,Status line and count tile,Status,Error,Can't read flight data - retrying,Question,over,"Count tile STD, XS: 199 of 116 px","No short form: cut with "".."" in the count tile",wm_host.lua:1192,"Counter says ""flight log"", assistant says ""flight data"" for the same kind of fault."
+H25,Wingman,Status line and count tile,Status,Status,Set the ignition switch in widget settings | short: Set ignition switch,Keep (approved),over,"Count tile STD, XS: 122 of 116 px",Short form when needed,wm_host.lua:1193,
+H26,Wingman,Count tile (report),Labels and link,Label,Today / Lifetime / Flight count >,Keep,fits,"Count tile STD, XS: 90 of 116 px","Cut with ""..""",wm_screens.lua:372-387,
+H27,Wingman,Count tile (report),Counter status in tile,Status,"(counter statuses C05-C12, short forms where they exist)",Keep,over,"Count tile STD, XS: 216 of 116 px","Cut with ""..""",wm_screens.lua:381-389,
+R01,Wingman,Report,Panel / band,Label,Flight,Keep,fits,"STD 784x294, XS: 37 of 136 px",,"wm_screens.lua:428,437",
+R02,Wingman,Report,Result,Status,All clear | {n} change / {n} changes | Learning {k} of 5 | Incomplete,Keep (approved),tight,"STD 784x294, SB: 109 of 119 px","Cut with "".."" (STD); band: not cut","wm_host.lua:1169,1251",
+R03,Wingman,Report,"When, line 1",Format,Landed {time},Keep (approved),tight,"STD 784x294, S: 135 of 136 px","Cut with "".."" (STD)",wm_screens.lua:238,
+R04,Wingman,Report,"When, line 2",Format,"{s} s | {m} min {s} s | {h} h {m} min, with ""{m/d}, "" in front on another day",Keep (approved),over,"STD 784x294, S: 144 of 136 px","Cut with "".."" (STD)",wm_screens.lua:221-239,
+R05,Wingman,Report,Limits (STD panel),Format,Limits | {375}°F | {7.2} V | ... reached,Keep,fits,"STD 784x294, S: 112 of 136 px","Cut with ""..""",wm_screens.lua:424-445,
+R06,Wingman,Report,Limits (FULL band),Format,{375}°F limit | {7.2} V limit | {375}°F reached | {7.2} V reached,Keep,fits,"FULL 800x480, STD: 153 of 260 px",Band drops from STD to S font when it does not fit,"wm_screens.lua:309-320,434-435",
+R07,Wingman,Report,Table headings,Label,Metric | This flight | Usual | Status,Keep (approved),fits,"FULL 800x480, S: 77 of 200 px",Part of the table fit,wm_screens.lua:448-451,
 R08,Wingman,Report and detail,Metric names (full),Label,Cylinder 1 max temp | Cylinder 2 max temp | Cylinder spread | Ground run-up RPM | Full-throttle RPM | Voltage sag | VFR 2.4G low | VFR 900M low | RSSI 2.4G low | RSSI 900M low | Cylinder max temp | VFR low | RSSI low,Keep (approved),n/a,,See the table-fit check,"wm_history.lua:18-27, wm_host.lua:1243-1245",
 R09,Wingman,Report,Metric names (short),Label,Cyl 1 max temp | Cyl 2 max temp | Cyl max temp | Cyl spread | Run-up RPM | Full-thr RPM,Keep (approved),n/a,,Used when full names leave under 30 px spare,wm_screens.lua:93-100,
 R10,Wingman,Report,Values,Format,"{n}° | {n,nnn} | {n.nn} V | {n}% | {n} dB | --",Keep,n/a,,,wm_host.lua:998-1011,"Temperatures carry ° without F/C; RPM has a thousands comma; voltage two decimals; ""--"" = no value."
 R11,Wingman,Report,Usual range,Format,{lo}-{hi} (pop-up: {lo} to {hi}),Keep,n/a,,,wm_host.lua:1013-1022,
 R12,Wingman,Report,Status words,Status,Normal | Up {n} | Down {n} | Limit reached | Adopted | No data | Learning {k} of 5 | Learning {k}/5 | Incomplete | Short run-up | No run-up | Not enough data | Not compared,Keep (approved),n/a,,"See the table-fit check; cut with "".."" last","wm_history.lua:306-343, wm_host.lua:1233-1239, wm_screens.lua:102-105","""Learning 3 of 5"" shortens to ""Learning 3/5"" in the table. ""Up/Down"" carry no unit and no thousands comma (""Up 1250"")."
-R13,Wingman,Report,Empty states,Message,No Wingman flight on this model yet | Loading... | Back,Question,fits,"STD 784x294, S: 275 of 766 px",,wm_screens.lua:399-400,Reached only from an old view; QA to confirm whether it can still appear.
-D01,Wingman,Detail page,Heading,Format,"{metric}, flight {n}: {value}, usual {lo}-{hi}",Keep,fits,"STD 784x294, SB: 484 of 600 px","Cut with "".."" at 600 px",wm_screens.lua:490-492,
-D02,Wingman,Detail page,Change counter,Label,Change {i} of {n},Keep,fits,"STD 784x294, XS: 107 of 152 px",Not cut,wm_screens.lua:495,
-D03,Wingman,Detail page,Timeline labels,Label,Usual range | Limit | Takeoff | Engine start | Ignition off,Keep (approved),fits,"STD 784x294, XS: 78 of 240 px",Not cut,wm_screens.lua:506-532,
-D04,Wingman,Detail page,No trace,Message,No timeline kept for this flight,Keep (approved),fits,"STD 784x294, S: 224 of 500 px",Not cut,wm_screens.lua:535,
-D05,Wingman,Detail page,Trend caption,Label,"{metric}, last {n} flights",Keep,fits,"STD 784x294, XS: 229 of 538 px",Not cut,wm_screens.lua:557,
-D06,Wingman,Detail page,Trend reading,Message,First flight outside the usual range. | Moving this way for 3 flights. | In and out over the last 3 flights.,Keep (approved),tight,"STD 784x294, S: 262 of 280 px","Cut with "".."" at 280 px",wm_screens.lua:471-479,
-D07,Wingman,Detail page,Why no value,Message,"Full throttle held 3 s on the ground. Hold it for 4 s to compare. | Full throttle ended 9 s before takeoff, so it counted as the takeoff roll. Wait 10 s. | Hold full throttle on the ground for 4 s, at least 10 s before takeoff, to compare. | Under 10 s at full throttle in the air, so no comparison.",Keep (approved),fits,"STD 784x294, S: 603 of 748 px","Cut with "".."" at slot width - 36",wm_host.lua:1317-1324,
-D08,Wingman,Detail page,Buttons,Button,Next change | Back,Keep (approved),fits,"STD 784x294, SB: 96 of 108 px","Centred, not cut",wm_screens.lua:564-565,
-D09,Wingman,Detail page,Empty states,Message,Loading... | Nothing to show,Keep,fits,"STD 784x294, S: 125 of 600 px",,wm_screens.lua:485,
-L01,Wingman,Live screen,Tile labels,Label,Cylinder | Cylinder 1 | Cylinder 2 | RPM | Voltage,Keep (approved),fits,"STD 784x294, XS: 80 of 337 px",Not cut,wm_screens.lua:590-613,
-L02,Wingman,Live screen,Tile footers,Format,Alarm limit {375}° | Alarm limit {190}°C | Alarm limit {7.2} V,Keep (approved),fits,"STD 784x294, S: 126 of 337 px","Cut with ""..""","wm_screens.lua:587,614","Fahrenheit shows a bare °, Celsius shows °C."
-L03,Wingman,Live screen,"RPM tile, right",Label,Usual run-up | {lo}-{hi} | Learning {k} of 5 | Learning,Keep (approved),fits,"STD 784x294, STD: 143 of 165 px",Not cut: runs past the tile edge,wm_screens.lua:600-607,
+R13,Wingman,Report,Empty states,Message,No Wingman flight on this model yet | Loading... | Back,Question,fits,"STD 784x294, S: 280 of 766 px",,wm_screens.lua:399-400,Reached only from an old view; QA to confirm whether it can still appear.
+D01,Wingman,Detail page,Heading,Format,"{metric}, flight {n}: {value}, usual {lo}-{hi}",Keep,fits,"STD 784x294, SB: 458 of 600 px","Cut with "".."" at 600 px",wm_screens.lua:490-492,
+D02,Wingman,Detail page,Change counter,Label,Change {i} of {n},Keep,fits,"STD 784x294, XS: 109 of 152 px",Not cut,wm_screens.lua:495,
+D03,Wingman,Detail page,Timeline labels,Label,Usual range | Limit | Takeoff | Engine start | Ignition off,Keep (approved),fits,"STD 784x294, XS: 80 of 240 px",Not cut,wm_screens.lua:506-532,
+D04,Wingman,Detail page,No trace,Message,No timeline kept for this flight,Keep (approved),fits,"STD 784x294, S: 228 of 500 px",Not cut,wm_screens.lua:535,
+D05,Wingman,Detail page,Trend caption,Label,"{metric}, last {n} flights",Keep,fits,"STD 784x294, XS: 234 of 538 px",Not cut,wm_screens.lua:557,
+D06,Wingman,Detail page,Trend reading,Message,First flight outside the usual range. | Moving this way for 3 flights. | In and out over the last 3 flights.,Keep (approved),tight,"STD 784x294, S: 267 of 280 px","Cut with "".."" at 280 px",wm_screens.lua:471-479,
+D07,Wingman,Detail page,Why no value,Message,"Full throttle held 3 s on the ground. Hold it for 4 s to compare. | Full throttle ended 9 s before takeoff, so it counted as the takeoff roll. Wait 10 s. | Hold full throttle on the ground for 4 s, at least 10 s before takeoff, to compare. | Under 10 s at full throttle in the air, so no comparison.",Keep (approved),fits,"STD 784x294, S: 613 of 748 px","Cut with "".."" at slot width - 36",wm_host.lua:1317-1324,
+D08,Wingman,Detail page,Buttons,Button,Next change | Back,Keep (approved),fits,"STD 784x294, SB: 91 of 108 px","Centred, not cut",wm_screens.lua:564-565,
+D09,Wingman,Detail page,Empty states,Message,Loading... | Nothing to show,Keep,fits,"STD 784x294, S: 127 of 600 px",,wm_screens.lua:485,
+L01,Wingman,Live screen,Tile labels,Label,Cylinder | Cylinder 1 | Cylinder 2 | RPM | Voltage,Keep (approved),fits,"STD 784x294, XS: 81 of 337 px",Not cut,wm_screens.lua:590-613,
+L02,Wingman,Live screen,Tile footers,Format,Alarm limit {375}° | Alarm limit {190}°C | Alarm limit {7.2} V,Keep (approved),fits,"STD 784x294, S: 128 of 337 px","Cut with ""..""","wm_screens.lua:587,614","Fahrenheit shows a bare °, Celsius shows °C."
+L03,Wingman,Live screen,"RPM tile, right",Label,Usual run-up | {lo}-{hi} | Learning {k} of 5 | Learning,Keep (approved),tight,"STD 784x294, STD: 158 of 165 px",Not cut: runs past the tile edge,wm_screens.lua:600-607,
 L04,Wingman,Live screen,Values,Format,"{n}° | {n}°C | {n,nnn} | {n.n} V | --",Keep,fits,"STD 784x294, XXL: 149 of 170 px",Drops XXL to XL to fit,wm_screens.lua:569-597,
 P01,Wingman,Post-flight pop-up,Title,Format,Flight {n}: {k} change / {k} changes,Keep (approved),fits,"DIALOG, DIALOG: 253 of 500 px",Ethos dialog,wm_host.lua:1052,
 P02,Wingman,Post-flight pop-up,Change lines,Format,"{metric} then ""{value}, usual {lo} to {hi}, {up/down} {n}"" | ""limit reached, {value}"" | ""no data this flight""",Keep,fits,"DIALOG, DIALOG: 398 of 500 px",Ethos dialog,wm_host.lua:1035-1046,"Handoff spec shows ""318°, usual 285°, up 33°""; 3.1.0 shows ""297°, usual 268 to 276, up 21"" (the change word in lower case). The code wins (brief rule); design finding F4."
