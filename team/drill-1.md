@@ -25,7 +25,7 @@ Lead time for this Keep screen with tools ready: about 15 minutes of team time, 
 ## What we change after the drill
 
 1. **Fast lane for Keep screens** (queue A5, for Gihad): a Keep use case with no screen change skips the mockup approval; the render-vs-3.1.0 snapshot is the evidence. Biggest lead-time saving; most of the rewrite is Keep.
-2. **Setup first, every session** (build): run `bash tools/setup_dev.sh` before any gate; QA's CI already installs from requirements, so only cloud sessions hit this.
+2. **Setup first, every session** (build): done in 3c13fa4 on claude/project-thread-267wo9. build.py and lua_lint.py now print the setup command when a package is missing, and DEV_SETUP.md starts with `bash tools/setup_dev.sh`.
 3. **Sim screenshots readable from the cloud** (QA): publish them in the Actions job summary or push them to a branch, since artifact downloads are blocked here.
 4. **snapshot_check.py runs render.py itself, or says "run render.py first"** (QA).
 5. **One checkout** (build + QA): the drill needed four branches checked out side by side. Merge the role kits into QA's branch as the integration branch.
