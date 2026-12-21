@@ -53,3 +53,25 @@ Needed for "Compare planes" (W-24), which opens from a button on Wingman's setti
 
 Checked under the Lua 5.4 harness with mocks: every button logs a line, missing APIs log
 `ERROR` instead of crashing (`system.exit` and `form.openDialog` may not exist on 1.6).
+
+## P6: how much work may one wakeup or paint do? (10 minutes, on 1.6.6)
+
+Our only 1.6 figure (about 26k instructions) came from a paint abort on someone else's
+X20. This measures your radio. Run it after P5, in the same session.
+
+1. Copy `probe/FamProbeD` into `scripts/`, reboot.
+2. Put **FamProbe D wakeup** on a full page. Wait about 30 seconds: the line under the
+   title counts up (`ok 5000`, `ok 10000`, ...) until it stops, or Ethos shows a script
+   error, or it says `all steps passed`.
+3. Remove it, reboot, put **FamProbe D paint** on a full page, wait the same way.
+4. Send `scripts/FamProbeD/results.txt` (or a photo of each screen). Delete the folder.
+
+| Line | Meaning |
+| --- | --- |
+| `P6 wakeup start N` with no `ok N` after it | wakeup is stopped somewhere between the previous step and N instructions |
+| `P6 wakeup DONE all steps passed` | wakeup allows over 200k (no practical cap on this firmware) |
+| the same for `paint` | the paint cap |
+
+What we do with it: the rule-4f limits (wakeup 10k per tick, paint 10k) stay as our own
+margin either way; the result tells us how much margin there is on 1.6.6 and whether
+Flight Count 4.0.0's one-time 117k log read is safe until 4.0.1 replaces it.
