@@ -1,4 +1,4 @@
--- QA macro for Flight Count 4.0.0 on the FrSky WASM simulator (real Ethos firmware).
+-- QA macro for Flight Count (4.0.0 on) on the FrSky WASM simulator (real Ethos firmware).
 -- Loads the INSTALLED scripts/FlightCount4 modules the way its main.lua does (app.lua,
 -- then each core module given the app table), binds the loaded model, counts one flight
 -- through the real counting rule with a stand-in switch, and reads the result back from
@@ -49,6 +49,6 @@ try("diag", function()
   local s = f:read(8192) or ""
   f:close()
   local n = 0
-  for _ in s:gmatch(",Flight Count 4%.0%.0") do n = n + 1 end
-  return "rows naming Flight Count 4.0.0: " .. n
+  for _ in s:gmatch(",Flight Count %d+%.%d+%.%d+") do n = n + 1 end
+  return "rows naming Flight Count <version>: " .. n
 end)

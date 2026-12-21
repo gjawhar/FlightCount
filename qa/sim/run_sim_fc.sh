@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Flight Count 4.0.0 on the FrSky Ethos WASM simulator (real firmware), beside Wingman 3.1.0.
+# Flight Count (version from src/app.json) on the FrSky Ethos WASM simulator (real firmware), beside Wingman 3.1.0.
 #   python3 tools/build.py flightcount && qa/sim/run_sim_fc.sh <ethos-tools dir> [radio] [dataset]
 # Installs dist/FlightCount4 and Wingman 3.1.0 (qa/fixtures) together on one radio with a dataset's
 # FlightCountData, places Flight Count's widget (key flcnt40) in each layout and beside a
@@ -111,7 +111,8 @@ grep -qE "$LUAERR" "$OUT/log.json" && FAILS="$FAILS lua-error-in-log"
 grep -q "Max instructions" "$OUT/log.json" && FAILS="$FAILS instruction-limit-hit"
 note "instruction-limit lines: $(grep -oE '[^"]{0,60}Max instructions[^"]{0,40}' "$OUT/log.json" | head -3 | tr '\n' ' ')"
 for s in load core count; do grep -q "QA fc $s ok" "$OUT/summary.txt" || FAILS="$FAILS probe-$s"; done
-grep -q "Flight Count 4.0.0" "$OUT/diag.json" || FAILS="$FAILS no-diag-row-from-the-widget"
+FC_VER=$(python3 -c "import json;print(json.load(open('src/app.json'))['version'])")
+grep -q "Flight Count $FC_VER" "$OUT/diag.json" || FAILS="$FAILS no-diag-row-from-the-widget"
 SHOTS="fc-01-full_screen fc-03-2x1 fc-04-both"; [ -n "$ALONE" ] && SHOTS="fc-01-full_screen fc-03-2x1"
 for s in $SHOTS; do [ -s "$OUT/$s.png" ] || FAILS="$FAILS no-shot-$s"; done
 python3 - "$OUT/summary.txt" "$RADIO${TAG:+-$TAG}" <<'PY'
