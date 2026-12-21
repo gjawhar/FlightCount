@@ -51,7 +51,7 @@ The layout adapts to the slot:
 | Full page | Everything above |
 | Full width, half height | Today, Lifetime, month and year, the 12-month chart |
 | Half page | Today, Lifetime, month and year, a 12-month strip |
-| Smaller cells | Today and Lifetime |
+| Smaller cells | Today and Lifetime (not yet checked on a radio) |
 
 The widget follows the radio's own light or dark theme.
 
