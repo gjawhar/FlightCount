@@ -1,6 +1,7 @@
 # FlightCountData spec
 
-**spec 1.0** (2026-12-21): the formats Wingman 3.1.0 and Flight Count 4.0.0 write today, frozen.
+**spec 1.1** (2026-12-21): spec 1.0 (the formats Wingman 3.1.0 and Flight Count 4.0.0 write,
+frozen) plus plane setups (section 7a), an additive change. Every 1.0 reader keeps working.
 
 **The only thing Flight Count and Wingman share.** Each app has its own repo and all of
 its own code (Gihad, 2026-12-21). They meet in one folder on the radio,
@@ -123,13 +124,54 @@ ts,model,code,detail,app
 
 | File | Rows |
 | --- | --- |
-| `M<n>_wm.csv` | `flight`: `ts,flight,complete,dur,t1max,t2max,spread,runup,ftRpm,sag,vfr24,vfr9,rssi24,rssi9,flags,limits,reason,ftSec,dropouts,status`; `shown`: `ts,shown`; `adopt`: `ts,adopt,metric;metric`; `sensor`: `ts,sensor,metric,name` |
+| `M<n>_wm.csv` | `flight`: `ts,flight,complete,dur,t1max,t2max,spread,runup,ftRpm,sag,vfr24,vfr9,rssi24,rssi9,flags,limits,reason,ftSec,dropouts,status,setup` (`setup` added in 1.1, section 7a); `shown`: `ts,shown`; `adopt`: `ts,adopt,metric;metric`; `sensor`: `ts,sensor,metric,name` |
 | `M<n>_t1.csv` ... `_t5.csv` | ring of five flight traces: `#flight,<os.time>,<clock>,<sensor>=<name>;...` then 2 s samples; Wingman removes and rewrites the oldest slot |
 | `M<n>_tidx.csv` | `slot,start,counted` per trace marker |
-| `M<n>_eng.csv` (W-20, when built) | `ts,eng,brand,model,cc,cyl`; latest row is the current engine |
+| `M<n>_setups.csv` (1.1) | plane setups, section 7a |
 
 They follow the model's key, so a rename keeps them and a clone starts without them.
 An erase in Flight Count writes `e` to `M<n>.csv` only; Wingman's history stays.
+
+## 7a. Plane setups (spec 1.1; use cases W-20, W-24)
+
+A setup is what is on the plane: engine, prop and a note. Wingman writes it; Flight
+Count never writes it and does not need to read it.
+
+`M<n>_setups.csv`, append only, one row per setup:
+
+```
+ts,setup,id,engine,dia,pitch,note
+1766340000,setup,1,GP-76,24,10,
+1766426400,setup,2,GP-76,24.5,10,new prop after the tip strike
+1766512800,setup,3,Moki 180,,,
+```
+
+| Column | Meaning |
+| --- | --- |
+| ts | `os.time()` when the pilot left settings with the change |
+| setup | row kind, always `setup` (more kinds may follow, readers skip unknown ones) |
+| id | 1, 2, 3 ... per model, never reused, never renumbered |
+| engine | a name from the fixed list (DA-35, DA-50, DA-60, DA-70, DA-85, DA-100L, DA-120, DA-150L, DA-170, DA-200L, DA-215, DLE-20, DLE-35RA, DLE-40, DLE-55RA, DLE-60, DLE-65, DLE-111, DLE-120, DLE-130, DLE-170, DLE-222, GP-38, GP-61, GP-76, GP-123) written exactly as listed, or the pilot's typed name for Other; empty if not set |
+| dia, pitch | prop in inches, `.` as the decimal point (`24.5`), empty if not set |
+| note | free text, commas and newlines replaced by spaces; may be empty |
+
+Rules:
+- The latest row (highest id) is the current setup. A change to any field, applied when
+  the pilot leaves settings, appends a row with the next id; leaving with nothing
+  changed writes nothing. Rows are never edited or removed; an id's values never change.
+- Engines compare by name, case and spaces ignored (`gp-76` = `GP-76`); a typed Other
+  name matches only the same typed name.
+- Each `flight` row in `M<n>_wm.csv` ends with `setup`: the current setup's id at
+  takeoff. Empty, or missing in rows written before 1.1, means "No setup recorded". An id
+  with no row in `M<n>_setups.csv` (file lost) also reads as "No setup recorded".
+- A new setup does not restart learning or change thresholds (decision W-20).
+- Any model's setups are readable by key from the card, so the comparison (W-24) can read
+  other models without their widget settings. Reading another model's files never
+  writes to them.
+- The file follows the model's key: a rename keeps it, a clone starts without it.
+- The compatibility kit adds: C13 a setups file and `setup` column written by Wingman
+  pass the validator; C14 1.0 data (no file, no column) reads as "No setup recorded";
+  C15 Flight Count 4.0.0 and Wingman 3.1.0 read 1.1 data with unchanged totals.
 
 ## 8. Living beside the other app
 
