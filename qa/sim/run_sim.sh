@@ -150,6 +150,7 @@ if [ -d "$ET/simulation/tests" ]; then
   cp qa/sim/tests/test_*.py "$ET/simulation/tests/"
   ( cd "$ET/simulation" && timeout 600 python3 tests/run_tests.py --port $PORT --out "$OLDPWD/$OUT/ocr" wingman_assistant ) > "$OUT/ocr.txt" 2>&1
   note "ocr test exit $?: $(grep -E 'QA OCR short|QA OCR settings reached|FAIL|PASS|Error|error' "$OUT/ocr.txt" | tr '\n' ' ' | head -c 2500)"
+  note "ocr tail: $(grep -vE 'QA OCR (home|try|screens)' "$OUT/ocr.txt" | tail -c 1500 | tr '\n' ' ')"
   find "$OUT/ocr" -name '*.png' -exec cp {} "$OUT/" \; 2>/dev/null
 fi
 
@@ -161,6 +162,8 @@ step "fixture build: assistant on by default (QA only, never shipped)"
 # (the diff is printed below).
 if [ "$APP" = "Wingman" ] && grep -q 'return { on = false, kill = nil' "$ST/scripts/Wingman/wm_host.lua"; then
   sed -i 's/return { on = false, kill = nil/return { on = true, kill = nil/' "$ST/scripts/Wingman/wm_host.lua"
+  # a stored copy from an earlier widget would override the defaults: the fixture ignores it
+  sed -i 's/local st = storage.read("wmAt")/local st = nil -- QA fixture/' "$ST/scripts/Wingman/wm_host.lua"
   # every sensor "set" (a placeholder the app reads as no value), so the Report shows all rows
   sed -i 's/sensors\[k\] = { src = nil, on = true, filled = false }/sensors[k] = { src = "QA fixture", on = true, filled = false }/' "$ST/scripts/Wingman/wm_host.lua"
   note "fixture diff: $(diff "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua" | tr "\n" " " | head -c 700)"
@@ -182,6 +185,15 @@ PY
   # tap the first table row: the row's detail page (W-10.3 path), then back
   $RUN touch 400 200 --port $PORT > /dev/null 2>&1; shot "11-report-row-detail"
   $RUN press RTN --port $PORT > /dev/null 2>&1; shot "12-back-from-detail"
+  # Live screen: the fixture also treats the live switch as on
+  sed -i 's/return c.on and switchOn(c.live) == true/return c.on -- QA fixture: live switch on/' "$ST/scripts/Wingman/wm_host.lua"
+  $RUN reload all --port $PORT > /dev/null 2>&1
+  $RUN wait 3000 --port $PORT > /dev/null 2>&1
+  dismiss
+  $RUN applyModelJson "$OUT/model-fx-full_screen.json" --port $PORT > /dev/null 2>&1
+  $RUN wait 4000 --port $PORT > /dev/null 2>&1
+  dismiss
+  shot "13-live-full_screen"
   $RUN getLog --port $PORT > "$OUT/log-fx.json" 2>&1
   note "fixture log errors: $(grep -oiE '[^"]{0,120}(error|attempt to)[^"]{0,160}' "$OUT/log-fx.json" | head -5 | tr '\n' ' ' | head -c 900)"
   cp "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua"

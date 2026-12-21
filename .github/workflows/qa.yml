@@ -100,10 +100,10 @@ jobs:
         run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-04-assistant-row.png ocr-05-assistant-on.png
       - name: Screenshots as notes, 3
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 11-report-row-detail.png 12-back-from-detail.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 11-report-row-detail.png 13-live-full_screen.png
       - name: Screenshots as notes, 4
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-06-report-home.png 11-report-row-detail.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-06-report-home.png ocr-03-settings.png
       - name: Keep screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4

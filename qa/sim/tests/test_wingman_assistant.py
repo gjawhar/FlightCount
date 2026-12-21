@@ -79,11 +79,25 @@ class WingmanAssistant(EthosBaseTest):
         self.fail("settings form not reached by any path")
 
     def assistant_on(self):
-        """Wingman assistant: ON"""
-        self.scroll_to_text("Wingman assistant", max_scrolls=12)
+        """Wingman assistant: ON (slow swipes: a fast scroll is still moving when OCR reads it)"""
+        w, h = self.display[0] or 800, self.display[1] or 480
+        found = None
+        for i in range(14):
+            found = self.find_text("Wingman assistant", timeout=1, required=False)
+            if found:
+                break
+            self.swipe(w // 2, h * 75 // 100, w // 2, h * 45 // 100)
+            self.wait(1.2)
         self.screenshot("ocr-04-assistant-row")
-        self.set_toggle("Wingman assistant", True)
-        self.wait(1)
+        self.said("assistant row")
+        if not found:
+            self.fail('No "Wingman assistant" row after 14 swipes')
+        try:
+            self.set_toggle("Wingman assistant", True)
+        except Exception as e:  # the OFF / ON words not read: touch the switch at the row's height
+            print("QA OCR set_toggle: %s; touching the switch at the row" % e)
+            self.touch(w * 88 // 100, found.center[1], ms=100)
+        self.wait(1.5)
         self.screenshot("ocr-05-assistant-on")
         self.said("assistant on")
 
