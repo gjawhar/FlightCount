@@ -20,7 +20,7 @@
 6. **After build.** Compare the render snapshots (`harness/render.py`) and the simulator screenshots with the inventory, word for word; any difference blocks the gate.
 7. **Release.** Draft the release note from the template; sign it off before Gihad publishes.
 
-**Outputs:** updated `strings.csv` / `width-checks.csv` on branch prep/copy (later the family branch), the ticked checklist, proposals for Gihad.
+**Outputs:** updated `strings.csv` / `width-checks.csv` on the repo branch claude/project-thread-kxg4s6 (merged into QA's integration branch; never main), the ticked checklist, proposals for Gihad.
 
 **Blocking:** copywriting blocks the gate for a changed approved string without approval, a string over its room, or a word outside the glossary. Disagreements go to Gihad with a recommendation.
 

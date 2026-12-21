@@ -1,0 +1,33 @@
+-- Copy firmware width checks (generated from copy/width-checks.csv, 2026-12-21).
+-- For a probe or the WASM simulator: lcd.font(_G[c.font]); local w = lcd.getTextSize(c.text); compare w with c.room.
+-- Settings-form and dialog rows are not here: check those from screenshots (firmware-checks.csv).
+return {
+  { id = "C02", slot = "STD 784x294", font = "FONT_S", text = "Last flight today 12:59 PM", room = 201, est = 199 },
+  { id = "C03", slot = "STD 784x294", font = "FONT_S", text = "Last flight 12/31/26 12:59 PM", room = 201, est = 228 },
+  { id = "C04", slot = "STD 784x294", font = "FONT_L_BOLD", text = "CARF EXTRA 330 SC 2", room = 290, est = 269 },
+  { id = "C05", slot = "WIDE 784x152", font = "FONT_S", text = "Can't read flight log - retrying", room = 214, est = 217 },
+  { id = "C07", slot = "STD 784x294", font = "FONT_S", text = "No trigger switch - set one in widget settings", room = 290, est = 337 },
+  { id = "C07", slot = "HALF 388x152", font = "FONT_S", text = "No trigger switch - set one in widget settings", room = 368, est = 337 },
+  { id = "C07", slot = "WIDE 784x152", font = "FONT_S", text = "No trigger switch - set one in widget settings", room = 214, est = 337 },
+  { id = "C09", slot = "WIDE 784x152", font = "FONT_S", text = "12 flights not saved yet - retrying", room = 214, est = 246 },
+  { id = "C10", slot = "STD 784x294", font = "FONT_S", text = "Counted - power-cycle to count again", room = 290, est = 281 },
+  { id = "C10", slot = "WIDE 784x152", font = "FONT_S", text = "Counted - power-cycle to count again", room = 214, est = 281 },
+  { id = "C13", slot = "STD 784x294", font = "FONT_XS_BOLD", text = "Pre-filled 1250 from v1 - check in Settings", room = 266, est = 280 },
+  { id = "C24", slot = "WIDE 784x152", font = "FONT_S_BOLD", text = "Sep 31    Since 12/31 254", room = 214, est = 197 },
+  { id = "H20", slot = "HALF 388x152", font = "FONT_S_BOLD", text = "Learning 3 of 5", room = 86, est = 116 },
+  { id = "H22", slot = "STD 784x294", font = "FONT_S", text = "Delete the old FlightCount2 folder from scripts", room = 290, est = 351 },
+  { id = "H22", slot = "Count tile STD", font = "FONT_XS", text = "Delete old FlightCount2", room = 116, est = 152 },
+  { id = "H22", slot = "Count tile FULL", font = "FONT_XS", text = "Delete old FlightCount2", room = 140, est = 152 },
+  { id = "H23", slot = "Count tile STD", font = "FONT_XS", text = "Can't write flight data - retrying", room = 116, est = 198 },
+  { id = "H24", slot = "Count tile STD", font = "FONT_XS", text = "Can't read flight data - retrying", room = 116, est = 195 },
+  { id = "H25", slot = "STD 784x294", font = "FONT_S", text = "Set the ignition switch in widget settings", room = 290, est = 306 },
+  { id = "H25", slot = "Count tile STD", font = "FONT_XS", text = "Set ignition switch", room = 116, est = 120 },
+  { id = "H27", slot = "Count tile STD", font = "FONT_XS", text = "Counted this power-up", room = 116, est = 147 },
+  { id = "H27", slot = "Count tile STD", font = "FONT_XS", text = "12 flights not saved yet - retrying", room = 116, est = 212 },
+  { id = "H27", slot = "Count tile STD", font = "FONT_XS", text = "Can't read flight log - retrying", room = 116, est = 186 },
+  { id = "R02", slot = "STD 784x294", font = "FONT_S_BOLD", text = "Learning 3 of 5", room = 119, est = 116 },
+  { id = "R03", slot = "STD 784x294", font = "FONT_S", text = "Landed 12:59 PM", room = 136, est = 133 },
+  { id = "R04", slot = "STD 784x294", font = "FONT_S", text = "12/31, 59 min 59 s", room = 136, est = 141 },
+  { id = "R04", slot = "STD 784x294", font = "FONT_S", text = "12/31, 1 h 59 min", room = 136, est = 132 },
+  { id = "D06", slot = "STD 784x294", font = "FONT_S", text = "First flight outside the usual range.", room = 280, est = 262 },
+}

@@ -157,7 +157,7 @@ L04,STD 784x294,xxl,7.4 V,337,,Drops XXL to XL to fit
 L04,STD 784x294,xxl,"10,250",170,,Drops XXL to XL to fit
 P01,DIALOG,dialog,Flight 12345: 10 changes,500,,Ethos dialog
 P02,DIALOG,dialog,Cylinder 1 max temp,500,,Ethos dialog
-P02,DIALOG,dialog,"10,250, usual 10,050 to 10,350",500,,Ethos dialog
+P02,DIALOG,dialog,"10,250, usual 10,050 to 10,350, up 1250",500,,Ethos dialog
 P02,DIALOG,dialog,"limit reached, 391°",500,,Ethos dialog
 P03,DIALOG,dialog,"and 7 more, see Show details",500,,Ethos dialog
 P04,DIALOG,dialog,Keep watching: warn again if it repeats next flight.,500,3.1.0 finding,Ethos dialog (wrap behaviour unverified)
