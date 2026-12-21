@@ -1,0 +1,8 @@
+<!-- @dsCard group="Screens: Plane health (today's Wingman)" height=934 width=1680 page subtitle="Live pre-flight screen, forced while the live switch is on" -->
+<div id="root" class="eds-page"></div>
+<script>
+(function(){var E=window.EthosDS,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+E.compare(r,"Live screen (standard)",784,294,{"dark": "/_blob/838b35ff1f188d810eecfa7c402bac6d", "light": "/_blob/f187ae559b28ea04e2471442626da793"},function(d,w,h){S.live(d,w,h,F.live)},null);
+E.compare(r,"Live screen (full screen)",800,480,{"dark": "/_blob/c9f3705dd702abdc60476f40630facf3"},function(d,w,h){S.live(d,w,h,F.live)},"Fixed 784x294 geometry today: the lower part stays empty at 800x480 (Findings).");
+})();
+</script>

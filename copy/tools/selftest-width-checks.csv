@@ -1,0 +1,5 @@
+id,slot,font,example,room,known
+T01,selftest fits,s,Flight 254 logged,290,
+T02,selftest tight,s,Counted - power-cycle to count again,290,
+T03,selftest known over,xs,Counted this power-up,116,3.1.0 finding
+T04,selftest PLANTED OVER,xs,This planted row is far too wide for its room,50,

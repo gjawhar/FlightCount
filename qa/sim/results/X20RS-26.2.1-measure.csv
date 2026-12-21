@@ -1,0 +1,45 @@
+kind,id,font,text,width,height,room,estimate,result
+font,,FONT_XS,0,8,15,,,
+font,,FONT_XS_BOLD,0,8,16,,,
+font,,FONT_S,0,10,18,,,
+font,,FONT_S_BOLD,0,9,18,,,
+font,,FONT_STD,0,14,26,,,
+font,,FONT_BOLD,0,14,25,,,
+font,,FONT_L,0,16,27,,,
+font,,FONT_L_BOLD,0,16,27,,,
+font,,FONT_XL,0,20,37,,,
+font,,FONT_XL_BOLD,0,,,,,missing
+font,,FONT_XXL,0,27,49,,,
+font,,FONT_XXL_BOLD,0,,,,,missing
+width,,FONT_STD,Flights,68,26,,,
+width,,FONT_STD,0000,56,26,,,
+width,,FONT_XL,Flights,93,37,,,
+width,,FONT_XL,0000,80,37,,,
+copy,C02,FONT_S,"Last flight today 12:59 PM",203,,201,199,over
+copy,C03,FONT_S,"Last flight 12/31/26 12:59 PM",234,,201,228,over
+copy,C04,FONT_L_BOLD,"CARF EXTRA 330 SC 2",265,,290,269,fits
+copy,C05,FONT_S,"Can't read flight log - retrying",225,,214,217,over
+copy,C07,FONT_S,"No trigger switch - set one in widget settings",343,,290,337,over
+copy,C07,FONT_S,"No trigger switch - set one in widget settings",343,,368,337,fits
+copy,C07,FONT_S,"No trigger switch - set one in widget settings",343,,214,337,over
+copy,C09,FONT_S,"12 flights not saved yet - retrying",258,,214,246,over
+copy,C10,FONT_S,"Counted - power-cycle to count again",284,,290,281,fits
+copy,C10,FONT_S,"Counted - power-cycle to count again",284,,214,281,over
+copy,C13,FONT_XS_BOLD,"Pre-filled 1250 from v1 - check in Settings",266,,266,280,fits
+copy,C24,FONT_S_BOLD,"Sep 31    Since 12/31 254",186,,214,197,fits
+copy,H20,FONT_S_BOLD,"Learning 3 of 5",110,,86,116,over
+copy,H22,FONT_S,"Delete the old FlightCount2 folder from scripts",351,,290,351,over
+copy,H22,FONT_XS,"Delete old FlightCount2",150,,116,152,over
+copy,H22,FONT_XS,"Delete old FlightCount2",150,,140,152,over
+copy,H23,FONT_XS,"Can't write flight data - retrying",207,,116,198,over
+copy,H24,FONT_XS,"Can't read flight data - retrying",202,,116,195,over
+copy,H25,FONT_S,"Set the ignition switch in widget settings",307,,290,306,over
+copy,H25,FONT_XS,"Set ignition switch",117,,116,120,over
+copy,H27,FONT_XS,"Counted this power-up",146,,116,147,over
+copy,H27,FONT_XS,"12 flights not saved yet - retrying",221,,116,212,over
+copy,H27,FONT_XS,"Can't read flight log - retrying",193,,116,186,over
+copy,R02,FONT_S_BOLD,"Learning 3 of 5",110,,119,116,fits
+copy,R03,FONT_S,"Landed 12:59 PM",132,,136,133,fits
+copy,R04,FONT_S,"12/31, 59 min 59 s",145,,136,141,over
+copy,R04,FONT_S,"12/31, 1 h 59 min",136,,136,132,fits
+copy,D06,FONT_S,"First flight outside the usual range.",259,,280,262,fits

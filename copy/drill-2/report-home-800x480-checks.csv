@@ -1,0 +1,21 @@
+id,slot,font,example,room,known
+R01,FULL band label,xs,Flight,200,
+R02,FULL band result,b,10 changes,200,
+R02,FULL band result,b,Learning 3 of 5,200,
+R03,FULL band when line 1,std,Landed 12:59 PM,200,
+R04,FULL band when line 2,std,"12/31, 1 h 59 min",200,
+R04,FULL band when line 2,std,"12/31, 59 min 59 s",200,
+R06,FULL band limits,std,375°F reached,200,
+R06,FULL band limits,std,190°C limit,200,
+R06,FULL band limits,std,7.2 V reached,200,
+R07,FULL table headings,s,This flight,200,
+R08,FULL table metric (full name),l,Cylinder 1 max temp,330,
+R08,FULL table metric (full name),lb,Ground run-up RPM,330,
+R12,FULL table status,l,Not enough data,240,
+R12,FULL table status,lb,Limit reached,240,
+R12,FULL table status,l,Learning 3/5,240,
+H26,FULL count tile link,xs,Flight count >,140,
+H26,FULL count tile labels,xs,LIFETIME,80,
+H22,FULL count tile status,xs,Delete old FlightCount2,140,3.1.0 finding
+H27,FULL count tile status,xs,Counted this power-up,140,3.1.0 finding
+H25,FULL count tile status,xs,Set ignition switch,140,

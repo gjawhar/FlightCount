@@ -203,6 +203,15 @@ local a, b = armed(core), armed(core)
 SW.on = true; poll(core, a, CFG, clock); poll(core, b, CFG, clock)
 tick(1); SW.on = false; poll(core, a, CFG, clock); poll(core, b, CFG, clock)
 check("two widgets, one activation: one flight", core.view(clock).lifetime == 1)
+-- (QA 2026-12-21, S-05.3) a second count within 5 s of the first is the same flight:
+-- the guard for two widgets or two apps answering one activation. Before this check
+-- nothing failed when DEDUPE_SEC was set to 0 (qa/selftest.py found it).
+SW.on = true; poll(core, a, CFG, clock)
+tick(2); SW.on = false; poll(core, a, CFG, clock)
+check("S-05.3 a second count within 5 s is the same flight", core.view(clock).lifetime == 1, core.view(clock).lifetime)
+tick(10); SW.on = true; poll(core, a, CFG, clock)
+tick(1); SW.on = false; poll(core, a, CFG, clock)
+check("S-05.3 a count 5 s or more later is a new flight", core.view(clock).lifetime == 2, core.view(clock).lifetime)
 
 -- 7 THE v1 BUG: log exists but cannot be read at boot
 reset(); core = boot(); inst = armed(core)
@@ -388,7 +397,17 @@ check("index lost mid-write: the flight is still there", core.view(clock).lifeti
 -- no temp file either: a new index must still not hand out a key whose log exists
 FS[IDX] = nil; FS["SCRIPTS:/FlightCountData/models.tmp"] = nil
 core = boot()
-check("index gone: a fresh key skips the existing M1.csv", core.S.key ~= "M1" and core.S.key ~= nil, core.S.key)
+if core.syncLog then
+  -- family core (Flight Count 4.0.0): the log whose id rows name this model's file is
+  -- this model's, so it gets its record back (PM risk: Wingman 3.1.0 can drop a record)
+  check("index gone: the same model gets its own log back", core.S.key == "M1" and core.view(clock).lifetime == 1, core.S.key)
+  FS[IDX] = nil
+  MODEL.name, MODEL.path = "Other plane", "other plane.bin"; putModelFile(MODEL.path)
+  core = boot()
+  check("index gone: another model never gets the existing M1.csv", core.S.key ~= "M1" and core.S.key ~= nil, core.S.key)
+else
+  check("index gone: a fresh key skips the existing M1.csv", core.S.key ~= "M1" and core.S.key ~= nil, core.S.key)
+end
 
 -- 22 full card: a write that "succeeds" without growing the file is queued, not lost
 reset(); core = boot(); inst = armed(core)

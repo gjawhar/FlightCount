@@ -1,0 +1,14 @@
+{
+  "id": "template",
+  "name": "Family Template",
+  "key": "fmtmpl",
+  "folder": "FamTemplate",
+  "version": "0.0.1",
+  "tagPrefix": "template-v",
+  "introduction": "Scaffold for a new family app. Not for release.",
+  "releasable": false,
+  "modules": {
+    "core": ["template/app/x_app.lua"],
+    "lazy": ["template/app/x_later.lua"]
+  }
+}

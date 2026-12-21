@@ -1,0 +1,11 @@
+<!-- @dsCard group="Components" height=170 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+add("Standard panel",140,96,function(d){C.countTile(d,{x:0,y:0,w:140,h:96},F.idle,false,false)});
+add("Standard, wheel on it",140,96,function(d){C.countTile(d,{x:0,y:0,w:140,h:96},F.idle,true,false)});
+add("Full-screen band",164,74,function(d){C.countTile(d,{x:0,y:0,w:164,h:74},F.idle,false,true)});
+add("Band, counting",164,74,function(d){var v=Object.assign({},F.idle,{tileStatus:{text:"Counting 5 s",kind:"counting"}});C.countTile(d,{x:0,y:0,w:164,h:74},v,false,true)});
+})();
+</script>

@@ -1,0 +1,9 @@
+<!-- @dsCard group="Components" height=330 subtitle="" -->
+<div id="root" class="eds-demo"></div>
+<script>
+(function(){var E=window.EthosDS,C=E.components,S=E.screens,F=E.fixtures,r=document.getElementById("root");
+function add(label,w,h,fn){var f=document.createElement("figure");f.className="eds-cell";var c=document.createElement("figcaption");c.textContent=label;f.appendChild(c);r.appendChild(f);E.mount(f,w,h,fn);}
+var W=[["Normal","green"],["Up 33\u00b0","yellow"],["Down 140","red"],["Limit reached","red"],["Adopted","grey"],["No data","yellow"],["Learning 3 of 5","grey"],["Incomplete","grey"],["Short run-up","grey"],["No run-up","grey"],["Not enough data","grey"],["All clear","green"],["3 changes","red"]];
+add("Square + word, FONT_STD; flagged words bold",260,W.length*22+6,function(d){W.forEach(function(x,i){C.badge(d,4,4+i*22,x[0],x[1],"s",x[1]==="yellow"||x[1]==="red")})});
+})();
+</script>
