@@ -94,10 +94,10 @@ jobs:
       - name: Screenshots as notes, 1 (the cloud QA session can't download artifacts)
         if: always() && matrix.radio == 'X20RS'
         run: |
-          cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-02-try2.png ocr-02-try3.png
+          cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 10-report-home-full_screen.png 10-report-home-full_screen_borderless.png
       - name: Screenshots as notes, 2
         if: always() && matrix.radio == 'X20RS'
-        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-02-try4.png ocr-02-try5.png
+        run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py 11-report-row-detail.png ocr-02-try4.png
       - name: Screenshots as notes, 3
         if: always() && matrix.radio == 'X20RS'
         run: cd qa-sim-out/X20RS && python3 ../../qa/sim/shots_to_notes.py ocr-03-settings.png ocr-05-assistant-on.png

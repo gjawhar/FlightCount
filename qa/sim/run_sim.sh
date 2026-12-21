@@ -153,6 +153,36 @@ if [ -d "$ET/simulation/tests" ]; then
   find "$OUT/ocr" -name '*.png' -exec cp {} "$OUT/" \; 2>/dev/null
 fi
 
+step "fixture build: assistant on by default (QA only, never shipped)"
+# Widget storage can't be set from JSON, so until the OCR path through the settings form
+# works, a QA-only copy flips one default: storage "wmOn" counts as on unless stored off.
+# Everything else is the app under test, byte for byte (the diff is printed below).
+if [ "$APP" = "Wingman" ] && grep -q 'storage.read("wmOn") == true' "$ST/scripts/Wingman/wm_host.lua"; then
+  sed -i 's/storage.read("wmOn") == true/storage.read("wmOn") ~= false/' "$ST/scripts/Wingman/wm_host.lua"
+  note "fixture diff: $(diff "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua" | tr '\n' ' ' | head -c 300)"
+  $RUN reload all --port $PORT > /dev/null 2>&1
+  $RUN wait 3000 --port $PORT > /dev/null 2>&1
+  dismiss
+  for LAYOUT in full_screen full_screen_borderless; do
+    python3 - "$OUT/model-full.json" "$OUT/model-fx-$LAYOUT.json" "$LAYOUT" <<'PY'
+import json, sys
+m = json.load(open(sys.argv[1])); m["screens"] = [{"key": sys.argv[3], "widgets": [{"key": "flcnt20", "title": False}]}]
+json.dump(m, open(sys.argv[2], "w"))
+PY
+    $RUN applyModelJson "$OUT/model-fx-$LAYOUT.json" --port $PORT > "$OUT/apply-fx.json" 2>&1
+    note "fixture apply $LAYOUT: $(tr -d '\n' < "$OUT/apply-fx.json" | head -c 120)"
+    $RUN wait 4000 --port $PORT > /dev/null 2>&1
+    dismiss
+    shot "10-report-home-$LAYOUT"
+  done
+  # tap the first table row: the row's detail page (W-10.3 path), then back
+  $RUN touch 400 200 --port $PORT > /dev/null 2>&1; shot "11-report-row-detail"
+  $RUN press RTN --port $PORT > /dev/null 2>&1; shot "12-back-from-detail"
+  $RUN getLog --port $PORT > "$OUT/log-fx.json" 2>&1
+  note "fixture log errors: $(grep -oiE '[^"]{0,120}(error|attempt to)[^"]{0,160}' "$OUT/log-fx.json" | head -5 | tr '\n' ' ' | head -c 900)"
+  cp "$APP/wm_host.lua" "$ST/scripts/Wingman/wm_host.lua"
+fi
+
 step "probe again with the widget placed"
 $RUN startMacro /macros/qa_probe.lua 120000 --port $PORT > "$OUT/macro2.json" 2>&1
 $RUN getLog --port $PORT > "$OUT/log2.json" 2>&1
