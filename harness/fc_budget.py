@@ -3,12 +3,12 @@
     python3 tools/build.py flightcount && python3 harness/fc_budget.py [--flights N]
 
 Counts every Lua VM instruction (debug.sethook, count 1) of: the first create (module
-load + core.init, which reads the whole log as Flight Counter 2 and Wingman 3.1.0 do),
-the first wakeup, a steady wakeup, the wakeup that re-reads the log after another app's
+load only), a paint before the first wakeup, the first wakeup (binds the model and reads
+the whole log, as Flight Counter 2 and Wingman 3.1.0 do in create), a steady wakeup, the wakeup that re-reads the log after another app's
 row, and paint in every slot size (full frame, and a lite slide frame at full page).
-Prints a table; exits 1 when a figure passes build's limits (BUDGETS.md: create 3k is
-the family target, reported but not enforced here for the 3.1.0-shaped log read;
-wakeup 10k steady, paint 12k).
+Prints a table; exits 1 when a figure passes build's limits (BUDGETS.md: create 3k, wakeup 10k steady,
+paint 12k; the first wakeup and the re-read wakeup parse the whole log as 3.1.0 does, an
+accepted exception recorded in build/BUDGETS.md).
 """
 import os
 import sys
@@ -87,9 +87,14 @@ local function put(name, n) out[#out + 1] = { name, n } end
 local m = assert(loadfile("main.lua"))()
 m.init()
 local W
-put("create (module load + whole-log read)", count(function() W = REG.create() end))
+put("create (module load)", count(function() W = REG.create() end))
 REG.read(W)
-put("first wakeup", count(REG.wakeup, W))
+CW, CH = 784, 294
+put("paint before the first wakeup", count(REG.paint, W))
+local cv = m.M.core.cachedView(clock)
+put("  ...an error after it (1 = yes)", (m.lastError or cv.error) and 1 or 0)
+put("  ...log read before the first wakeup (1 = yes)", cv.ready and 1 or 0)
+put("first wakeup (binds, reads the whole log)", count(REG.wakeup, W))
 local steady = 0
 for i = 1, 6 do clock = clock + 1; tclock = tclock + 1; steady = math.max(steady, count(REG.wakeup, W)) end
 put("steady wakeup (max of 6)", steady)
@@ -123,6 +128,8 @@ for i in range(1, len(res) + 1):
     print("  %-50s %8d" % (name, n))
     if name.startswith("steady") and n > 10000: bad.append(name)
     if name.startswith("paint") and n > 12000: bad.append(name)
+    if name.startswith("create") and n > 3000: bad.append(name)
+    if name.startswith("  ...") and n != 0: bad.append(name.strip(". "))
 if bad:
     print("over budget: " + ", ".join(bad)); sys.exit(1)
-print("within build's limits (wakeup 10k steady, paint 12k)")
+print("within build's limits (create 3k, wakeup 10k steady, paint 12k)")

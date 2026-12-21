@@ -127,8 +127,11 @@ return function(M)
   M.widget = {}
   local W = M.widget
 
+  -- No core.init here: it binds the model and reads its whole log, ~94k instructions on
+  -- a 1,000-flight log, and Ethos 26.2 aborted an over-budget create without pcall
+  -- catching it (Nice Flight; BEST_PRACTICES: create under 3k whatever the data). The
+  -- first wakeup does it (counterTick); until then paint shows "Loading...".
   function W.create(widget)
-    core.init()
     widget.pending, widget.createdAt = {}, os.clock()
     return widget
   end
@@ -175,8 +178,11 @@ return function(M)
     pcall(perfPaint, t0, widget.lite)
   end
 
+  -- configure and write act on the model's log: bind first if no wakeup has yet
+  -- (a no-op on the radio, where wakeups run long before Settings opens)
   function W.configure(widget)
     widget.pending = widget.pending or {}
+    core.init()
     config.build(widget)
   end
 
@@ -194,6 +200,7 @@ return function(M)
 
   function W.write(widget)
     widget.pending = widget.pending or {}
+    core.init()
     local cfg = core.stampCfg()
     storage.write("switch", cfg.switch)
     storage.write("delay", cfg.delay)
