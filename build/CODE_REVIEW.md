@@ -44,6 +44,7 @@ or one refactor step per PR. A refactor PR changes no behaviour and says so.
 
 - [ ] `storage.read` calls in exactly `write()`'s order, one statement each; a new setting added at the end of both.
 - [ ] A stored or picked switch or sensor is type-checked (userdata) before it is indexed.
+- [ ] A new file that touches storage, settings or saved data is listed in `DATA_PATHS` (`qa/sim/needs_sim.py`).
 
 ### Callbacks and budgets (principle 5; BEST_PRACTICES 4, 4b)
 - [ ] main.lua loads nothing at power-up (build checks it).
