@@ -29,3 +29,9 @@ Date 2026-12-21 21:30 UTC. QA passed gates 4-6. Checked against brief rev 102.
 - Two fixes to the release notes (apps/wingman/RELEASE_NOTES.md), for copy:
   1. Change "so counts and setups stay in step when you move a model from one app to the other" to "counts". Flight Count ignores setups (W-20.9).
   2. Add the downgrade line, for example: "If you go back to 3.1.0, its report keeps about 50 past flights instead of 80."
+
+## Update 2026-12-22 00:20 UTC (37af5bf)
+- "Tap to change" sits under "right vs left", and both boxes show "{n} flights, {dates}" at every size (fs_compare_other.png).
+- A single-day setup shows its date ("8 flights, Dec 7").
+- A wide date range falls back to a shorter form, still with a date (copy is picking the wording, e.g. "8 flights, to Feb 2"), never to the bare count.
+- **PM: pass**, subject to QA's firmware re-shoot. That waits for GitHub Actions, which has stopped on the Wingman repo.
