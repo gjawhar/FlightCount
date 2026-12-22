@@ -35,3 +35,4 @@ Date 2026-12-21 21:30 UTC. QA passed gates 4-6. Checked against brief rev 102.
 - A single-day setup shows its date ("8 flights, Dec 7").
 - A wide date range falls back to a shorter form, still with a date (copy is picking the wording, e.g. "8 flights, to Feb 2"), never to the bare count.
 - **PM: pass**, subject to QA's firmware re-shoot. That waits for GitHub Actions, which has stopped on the Wingman repo.
+- c036769: the fallback is "{n} flights, last {Mon d}" (render: "8 flights, last Feb 2"). Every W-24.5 item is met.
