@@ -118,7 +118,7 @@
     d.round(x, y, w, 22, 11, on ? p.acc : p.tile); d.text(x + 10, y + 3, label, on ? p.accInk : p.sub, "xs"); return w; }
   function small(d, x, y, w, h, label, value, c, tall) {
     var p = d.p, wn = c === p.warn && st(d) !== "inst";
-    if (wn) { box(d, x, y, w, h, 8, p.warn); d.text(x + 12, y + 8, label, "#1b1f26", "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, "#1b1f26", tall ? "l" : "std"); return; }
+    if (wn) { box(d, x, y, w, h, 8, p.warn); d.text(x + 12, y + 8, label + " low", "#1b1f26", "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, "#1b1f26", tall ? "l" : "std"); return; }
     box(d, x, y, w, h, 8, null, null);
     d.text(x + 12, y + 8, st(d) === "inst" ? label.toUpperCase() : label, st(d) === "inst" ? p.amber : p.sub, "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, c || p.text, tall ? "l" : "std");
   }
