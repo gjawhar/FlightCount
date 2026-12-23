@@ -135,3 +135,4 @@ E20,Wingman,Compare,Stand-in line 3,Format,"Earlier: {n} flights, {Mon d} to {Mo
 E21,Wingman,Compare,Empty side line 3,Message,No flights yet,Signed off (copy),,,,wingman 4.0.0 f885506,"About the setup, so no clash with Lifetime. 'No flights' short form not needed since the hint moved"
 E22,Wingman,Compare,"Difference column, under 'right vs left'",Label,Tap to change,"Approved (Gihad, via build 23:57)",,,,wingman 4.0.0 eb25066,"Moved out of the right box at 37af5bf. If it doesn't fit, it drops before any date (PM W-24.5)"
 E23,Wingman,Settings,Line under Compare planes button,Message,"Tap, then go back to see Compare.",Approved (Gihad 2026-12-22 00:28),,,,wingman 4.0.0 dabaccb,Compare opens when the settings close
+F01,Wingman,Start phase,"Status line, neither switch set",Status,Set switches in widget settings,Signed off (copy),,,,wingman 4.1.0 3918d9d,Same shape as H25 'Set the ignition switch in widget settings'; build draft was 'Set switches in settings'
