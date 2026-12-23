@@ -31,3 +31,7 @@ The mockups use all capitals for labels: "AIRPLANE POWER", "IGNITION", "ENGINE R
 - Flight: timer digits as Ethos shows them; fuel "{n} ml"; "Flow {n} ml/min, about {m} min" (when flow is zero, drop ", about ..."; under a minute: "under 1 min"); nothing chosen: "Flight time"; fuel sensor silent: "No fuel data"; small tiles "Cyl 1", "Cyl 2", "RPM", "Plane"
 - Tuning badge: the pilot's text, then "+1" when several. Settings should cap the text at 12 characters (fits the badge in B at both sizes).
 - Settings rows (pending Gihad's open point 4): "Plane power switch" (see 5), "Ignition switch (ends the flight)" (existing), "Flight screen shows" (Timer / Fuel), "Timer", "Fuel sensor", "Tank size" with unit " ml" in the field (not in the label, as "Temperature limit" does), "Yellow at" and "Red at" with the unit in the field (" min left" or " ml left"), "Tuning mode 1" to "Tuning mode 3" (switch, then "Text").
+
+## Decisions (2026-12-23 04:23, Gihad "Yes on all")
+
+Approved: yellow "Land soon" (timer) and "Fuel low" (fuel); "Plane power" / "Plane power switch"; "Plane battery" / "Radio battery" with short forms "Plane" / "Radio" (no Rx/Tx); sentence-case labels (Flat style draws normal case). PM brief rev 104: usual idle dropped (Warm-up shows live RPM only); units in the field; tuning text capped at 12 characters. Still to come from design: "+1" badge, "No fuel data", "Flight time" state renders.
