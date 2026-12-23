@@ -56,6 +56,7 @@ Gihad asked for this in 4.1.1, not 4.1.2, so he can test it on the bench before 
 - Low idle in the air is ignored. A timer paused or reset in flight stays on Flight.
 - A switch already on or a timer already running at power-up doesn't count.
 - An aborted warm-up goes back to Start when the ignition goes off.
-- The timer started but no flight was counted (a bench test): no report is written, and the screen goes back to Start when the ignition goes off, when telemetry that was present is lost for 10 s, or when the timer is reset.
+- The timer started but no flight was counted (a bench test): no report is written, and the screen goes back to Start when the ignition goes off, when telemetry that was present is lost for 10 s, when the timer is reset, or when the model changes. If a counted flight starts meanwhile, the normal rule applies.
+- From the Report, turning low idle on goes to Warm-up. With a low idle switch set, Warm-up ends only when the ignition goes off or the timer starts. The Timer row is always shown, and the "Low idle switch" row sits under the ignition switch row (build, agreed by PM at 19:41).
 - Counting, the run-up takeoff moment and recording are unchanged.
 - QA: harness cases for each edge case. The first 1.6.6 sitting confirms the timer read (running() or a changing value).
