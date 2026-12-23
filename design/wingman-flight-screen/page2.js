@@ -14,8 +14,8 @@
   set(s1, [["off", "Standard 784x294, both off", "start"], ["ready", "Standard, ready", "start"]], 784, 294);
 
   var s2 = section("warm", "2. Warm-up: RPM and cylinder temps",
-    "Moves here on its own once the engine is running. Big RPM, both cylinder temps with a bar up to the limit (the red tick), and the switch chips still visible at the bottom. The temps stay grey while cold. In TUNE flight mode the same screen shows full-throttle RPM for setting the needles, and the badge says TUNE.");
-  set(s2, [["cold", "Just started, still cold", "warm"], ["warm", "Warm, ready to fly", "warm"], ["tune", "TUNE flight mode", "warm"]], 800, 480);
+    "Moves here on its own once the engine is running. Big RPM, both cylinder temps with a bar up to the limit (the red tick), and the switch chips still visible at the bottom. The temps stay grey while cold.");
+  set(s2, [["cold", "Just started, still cold", "warm"], ["warm", "Warm, ready to fly", "warm"]], 800, 480);
   set(s2, [["warm", "Standard 784x294", "warm"]], 784, 294);
 
   var s3 = section("flight", "3. In flight: the timer, green, yellow, red",
@@ -23,6 +23,11 @@
   set(s3, [["green", "Plenty of time", "flight"], ["yellow", "Near the end", "flight"], ["red", "Time up, counting over", "flight"]], 800, 480);
   set(s3, [["green", "Standard 784x294", "flight"], ["yellow", "Standard, near the end", "flight"]], 784, 294);
   set(s3, [["green", "Day theme", "flight"], ["ready", "Day theme, start", "start"]], 800, 480, "light");
+
+  var s3m = section("modes", "3c. Tuning modes in flight (trim, expo, rates)",
+    "When one of your tuning logical switches is on, its text shows as a blue badge in the corner of the timer block: there all flight, readable, but not huge. In settings, each mode is a pair: the logical switch and the text to show (for example \"EXPO TUNING\", \"TRIM\", \"RATES\"). The tuning itself is its own project; this screen only shows which mode is on.");
+  set(s3m, [["gExpo", "Expo tuning on", "flight"], ["yTrim", "Trim mode, near the end", "flight"], ["fRates", "Rates, with fuel instead of timer", "flight"]], 800, 480);
+  set(s3m, [["gExpo", "Standard 784x294", "flight"]], 784, 294);
 
   var s3f = section("fuel", "3b. In flight with fuel flow instead of the timer",
     "Your choice per plane in settings: the big block shows the timer or the fuel left from a fuel flow sensor. Same green, yellow and red, at levels you set. Settings rows (Ethos form): \"Flight screen shows: Timer / Fuel\", \"Yellow at\" and \"Red at\" (minutes left for the timer, ml left for fuel). The line under the number gives the flow rate and roughly how long the fuel lasts at that rate.");

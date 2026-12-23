@@ -3,13 +3,12 @@
   var E = window.EthosDS, seg = window.DASH.segText, F = E.fixtures;
   var PH = ["Start", "Warm-up", "Flight", "Report"];
   function strip(d, w, s, tall) {
-    var p = d.p, h = tall ? 34 : 26, f = tall ? "s" : "xs", x = 10, cw = Math.floor((w - 20 - (s.fm === "TUNE" ? 90 : 0)) / 4);
+    var p = d.p, h = tall ? 34 : 26, f = tall ? "s" : "xs", x = 10, cw = Math.floor((w - 20) / 4);
     PH.forEach(function (n, i) {
       var cur = i === s.phase, done = i < s.phase;
       d.round(x + i * cw + 2, 6, cw - 4, h - 4, 6, cur ? p.text : p.tile);
       d.textCenter(x + i * cw + cw / 2, 6 + Math.floor((h - 4 - (tall ? 18 : 15)) / 2), (done ? "\u2713 " : "") + n, cur ? p.bg : done ? p.sub : p.sub, f);
     });
-    if (s.fm === "TUNE") { d.round(w - 92, 6, 82, h - 4, Math.floor((h - 4) / 2), p.info); d.textCenter(w - 51, 6 + Math.floor((h - 4 - (tall ? 18 : 15)) / 2), "TUNE", p.infoInk, tall ? "sb" : "xsb"); }
     return h + 8;
   }
   function sw(d, x, y, w, h, label, on, onWord, tall) {
@@ -42,7 +41,6 @@
     var p = d.p, tall = h >= 400, top = strip(d, w, s, tall), gap = 12;
     var nameH = tall ? 40 : 28;
     d.text(14, top, s.name, p.text, tall ? "l" : "std");
-    if (s.fm === "TUNE") d.textRight(w - 14, top + 4, "TUNE flight mode", p.sub, tall ? "s" : "xs");
     top += nameH;
     var bh = tall ? 64 : 0, avail = h - top - 8 - (tall ? bh + gap : 0);
     var pw = Math.floor((w - 24 - gap) * (tall ? 0.46 : 0.40));
@@ -66,7 +64,7 @@
     d.round(x, top, cw, mh, 10, p.tile);
     d.text(x + 18, top + 10, "ENGINE RPM", p.sub, tall ? "s" : "xs");
     seg(d, x + 18, top + (tall ? 46 : 30), tall ? 140 : 84, s.rpm, p.text);
-    d.text(x + 18, top + mh - (tall ? 32 : 24), s.fm === "TUNE" ? "Peak " + s.peak + " RPM, full throttle" : "Idle " + s.idle + " RPM", p.sub, tall ? "std" : "s");
+    d.text(x + 18, top + mh - (tall ? 32 : 24), "Idle " + s.idle + " RPM", p.sub, tall ? "std" : "s");
     var rx = x + cw + gap, rw = w - rx - 12, th = Math.floor((mh - gap) / 2);
     [["CYLINDER 1", s.t1], ["CYLINDER 2", s.t2]].forEach(function (t, i) {
       var y = top + i * (th + gap), c = chtCol(p, t[1], s.lim);
@@ -87,6 +85,10 @@
     var mh = h - top - 8 - (tall ? 86 : 0) - (tall ? gap : 0), mw = tall ? w - 24 : Math.floor((w - 24) * 0.66);
     d.round(12, top, mw, mh, 12, c);
     d.text(30, top + 12, s.tlabel, ink, tall ? "std" : "s");
+    if (s.mode) {   // tuning mode text, set per logical switch in settings
+      var mf = tall ? "b" : "sb", mm = d.measure(mf, s.mode), bw = mm[0] + 28, bh2 = mm[1] + 10, bx = 12 + mw - bw - 14;
+      d.round(bx, top + 10, bw, bh2, Math.floor(bh2 / 2), p.info); d.textCenter(bx + bw / 2, top + 15, s.mode, p.infoInk, mf);
+    }
     var dh = tall ? 190 : 150, digits = s.timer, dw = digits.length * Math.round(dh * 0.66);
     var ex = seg(d, 30, top + (tall ? 52 : 40), dh, digits, ink);
     if (s.unit) d.text(ex + 4, top + (tall ? 52 : 40) + dh - (tall ? 40 : 30), s.unit, ink, tall ? "xl" : "l");
@@ -116,7 +118,9 @@
     ready:  cl(base, { phase: 0, pw: true, ig: true }),
     cold:   cl(base, { phase: 1, pw: true, ig: true, rpm: "1,880", t1: 142, t2: 138, run: "0 min 40 s" }),
     warm:   cl(base, { phase: 1, pw: true, ig: true, rpm: "1,910", t1: 214, t2: 222, run: "2 min 10 s" }),
-    tune:   cl(base, { phase: 1, pw: true, ig: true, rpm: "6,840", t1: 236, t2: 248, run: "3 min 30 s", fm: "TUNE", peak: "6,910" }),
+    gExpo:  cl(base, { phase: 2, pw: true, ig: true, timer: "03:42", tlabel: "TIME LEFT", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V", mode: "EXPO TUNING" }),
+    yTrim:  cl(base, { phase: 2, pw: true, ig: true, timer: "00:52", tlabel: "TIME LEFT", tstate: "yellow", rpm: "4,980", t1: 231, t2: 276, rxv: "7.8 V", mode: "TRIM" }),
+    fRates: cl(base, { phase: 2, pw: true, ig: true, timer: "640", unit: "ml", tlabel: "FUEL LEFT", sub: "Flow 92 ml/min, about 7 min", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V", mode: "RATES" }),
     green:  cl(base, { phase: 2, pw: true, ig: true, timer: "03:42", tlabel: "TIME LEFT", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
     yellow: cl(base, { phase: 2, pw: true, ig: true, timer: "00:52", tlabel: "TIME LEFT", tstate: "yellow", rpm: "4,980", t1: 231, t2: 276, rxv: "7.8 V" }),
     red:    cl(base, { phase: 2, pw: true, ig: true, timer: "00:15", tlabel: "OVER TIME", tstate: "red", rpm: "5,050", t1: 233, t2: 279, rxv: "7.7 V" }),
