@@ -39,3 +39,8 @@ Approved: yellow "Land soon" (timer) and "Fuel low" (fuel); "Plane power" / "Pla
 ## State renders, section 3d (04:25), checked 04:3x
 
 Signed off as drawn: "Flight time" (no colour), "Expo tuning +1", grey dashes with "No fuel data", "Plane battery" / "Radio battery", no tick in the strip. One fix: the yellow plane battery tile changes colour only. Make the label read "Plane battery low" while it's yellow (XS, 112/300 px), so colour never stands alone.
+
+## Wingman 4.1.0 build check (e39fb50, renders team/build/wingman-4.1.0/renders/), 04:5x
+
+OK: " min left" (whole minutes), " ml left", Tank size " ml"; Timer choice "Not set" then Ethos timer names or "Timer N"; fuel line rules; "Plane low" (standard tile) / "Plane battery low" (full); settings rows (Live screen switch removed, Plane power switch above Ignition, Tuning mode 1-3 with switch + text, "    Text" fallback). Badge "Expo tuning +1" 143 px B, worst 12-character text + "+1" 255 px: fits. Start status line fits.
+Fixes: (1) Standard Report limits: keep the "Limits" word (approved R05). Either a small "Limits" line above "375°F, 7.2 V" or one XS line "Limits 375°F, 7.2 V" (125/136, tight). Draw it as one string: the render shows a big gap after the comma. (2) Standard Start with a low plane battery shows "Plane 7.9 V" with no "low": it should read "Plane low 6.9 V, radio 7.6 V" (210/300 px S).
