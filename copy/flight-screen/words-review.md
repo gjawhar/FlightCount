@@ -35,3 +35,7 @@ The mockups use all capitals for labels: "AIRPLANE POWER", "IGNITION", "ENGINE R
 ## Decisions (2026-12-23 04:23, Gihad "Yes on all")
 
 Approved: yellow "Land soon" (timer) and "Fuel low" (fuel); "Plane power" / "Plane power switch"; "Plane battery" / "Radio battery" with short forms "Plane" / "Radio" (no Rx/Tx); sentence-case labels (Flat style draws normal case). PM brief rev 104: usual idle dropped (Warm-up shows live RPM only); units in the field; tuning text capped at 12 characters. Still to come from design: "+1" badge, "No fuel data", "Flight time" state renders.
+
+## State renders, section 3d (04:25), checked 04:3x
+
+Signed off as drawn: "Flight time" (no colour), "Expo tuning +1", grey dashes with "No fuel data", "Plane battery" / "Radio battery", no tick in the strip. One fix: the yellow plane battery tile changes colour only. Make the label read "Plane battery low" while it's yellow (XS, 112/300 px), so colour never stands alone.
