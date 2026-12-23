@@ -16,7 +16,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
 </style></head><body>
 <header><h1>Wingman flight screen: start, warm-up, flight, report</h1>
 <p class="lede">One Wingman screen that follows the flight, as you described: switch status and batteries while starting, RPM and cylinder temps while warming up, the timer in flight, then the flight report after landing. Green means live, as on your planes. Drawn at the radio's pixel sizes; numbers are made up.</p></header>
-<nav><a href="#start">1 Start</a><a href="#warm">2 Warm-up</a><a href="#flight">3 Flight</a><a href="#fuel">3b Fuel</a><a href="#modes">3c Tuning modes</a><a href="#report">4 Report</a><a href="#rules">How it moves</a></nav>
+<nav><a href="#start">1 Start</a><a href="#warm">2 Warm-up</a><a href="#flight">3 Flight</a><a href="#fuel">3b Fuel</a><a href="#modes">3c Tuning modes</a><a href="#states">3d Other states</a><a href="#report">4 Report</a><a href="#rules">How it moves</a></nav>
 <main id="app"></main>
 <footer>Mockups for discussion, 22 Dec. Nothing is built. Earlier ideas page: https://claude.ai/artifact/Kci1TXF8wmvX5zYtBW52zd</footer>
 <script>/* @ds-bundle: {"format":4,"namespace":"EthosDS","components":[]} */
@@ -896,7 +896,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   }
   function circ(d, x, y, r, c) { d.c.fillStyle = c; d.c.beginPath(); d.c.arc(x, y, r, 0, 6.2832); d.c.fill(); }
   // Timer digit styles (Gihad 23 Dec: "How about the timer font?"). d.tf: block (default), lcd, round, dots, bitmap.
-  var SG = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg" };
+  var SG = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcdfg", "-": "g" };
   var DOT = { "0": ["01110","10001","10011","10101","11001","10001","01110"], "1": ["00100","01100","00100","00100","00100","00100","01110"],
     "2": ["01110","10001","00001","00010","00100","01000","11111"], "3": ["11111","00010","00100","00010","00001","10001","01110"],
     "4": ["00010","00110","01010","10010","11111","00010","00010"], "5": ["11111","10000","11110","00001","00001","10001","01110"],
@@ -909,7 +909,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     c.closePath(); c.fill();
   }
   function digits(d, x, y, h, str, col) {
-    var k = d.tf || "block", c = d.c;
+    var k = d.tf || "round", c = d.c;   // Gihad 23 Dec: Rounded
     if (k === "block") return seg(d, x, y, h, str, col);
     if (k === "bitmap") {   // stand-in for PNG digits made from a real typeface (lcd.loadBitmap)
       c.save(); c.fillStyle = col; c.textBaseline = "alphabetic"; c.font = "700 " + Math.round(h * 1.15) + "px Roboto, 'Helvetica Neue', Arial, sans-serif";
@@ -945,6 +945,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
         var t2 = Math.max(4, Math.round(h * 0.12)), r2 = t2 / 2;
         function cap(x1, y1, x2, y2) { circ(d, x1, y1, r2, col); circ(d, x2, y2, r2, col);
           if (y1 === y2) d.rect(x1, y1 - r2, x2 - x1, t2, col); else d.rect(x1 - r2, y1, t2, y2 - y1, col); }
+        if (ch === "1") { cap(x + w / 2, y + r2, x + w / 2, y + h - r2); x += w + gap; continue; }   // centred 1, no wide gap
         var L = x + r2, R = x + w - r2, T = y + r2, M = y + half, B = y + h - r2;
         if (on.indexOf("a") >= 0) cap(L, T, R, T);
         if (on.indexOf("g") >= 0) cap(L, M, R, M);
@@ -999,7 +1000,9 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   function chip(d, x, y, label, on) { var p = d.p, w = d.measure("xs", label)[0] + 30;
     d.round(x, y, w, 22, 11, on ? p.acc : p.tile); d.text(x + 10, y + 3, label, on ? p.accInk : p.sub, "xs"); return w; }
   function small(d, x, y, w, h, label, value, c, tall) {
-    var p = d.p; box(d, x, y, w, h, 8, null, null);
+    var p = d.p, wn = c === p.warn && st(d) !== "inst";
+    if (wn) { box(d, x, y, w, h, 8, p.warn); d.text(x + 12, y + 8, label, "#1b1f26", "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, "#1b1f26", tall ? "l" : "std"); return; }
+    box(d, x, y, w, h, 8, null, null);
     d.text(x + 12, y + 8, st(d) === "inst" ? label.toUpperCase() : label, st(d) === "inst" ? p.amber : p.sub, "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, c || p.text, tall ? "l" : "std");
   }
   var S = {};
@@ -1062,7 +1065,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   };
   S.flight = function (d, w, h, s) {
     var p = d.p, tall = h >= 400, top = strip(d, w, s, tall), gap = 12;
-    var c = s.tstate === "red" ? p.bad : s.tstate === "yellow" ? p.warn : p.acc, ink = s.tstate === "red" ? "#ffffff" : s.tstate === "yellow" ? "#1b1f26" : p.accInk;
+    var none = s.tstate === "none", c = none ? p.tile : s.tstate === "red" ? p.bad : s.tstate === "yellow" ? p.warn : p.acc, ink = none ? p.text : s.tstate === "red" ? "#ffffff" : s.tstate === "yellow" ? "#1b1f26" : p.accInk;
     var mh = h - top - 8 - (tall ? 86 : 0) - (tall ? gap : 0), mw = tall ? w - 24 : Math.floor((w - 24) * 0.66);
     var k = st(d), dcol = ink;
     if (k === "inst") { box(d, 12, top, mw, mh, 0, p.bg, c, tall ? 5 : 4); dcol = c; ink = c; }
@@ -1075,9 +1078,9 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     }
     var dh = tall ? 190 : 150, dstr = s.timer, dw = dstr.length * Math.round(dh * 0.66);
     if (k === "inst") ghost(d, 30, top + (tall ? 52 : 40), dh, dstr, p.ghost);
-    var ex = digits(d, 30, top + (tall ? 52 : 40), dh, s.timer, dcol);
+    var ex = digits(d, 30, top + (tall ? 52 : 40), dh, s.timer, s.subGrey ? p.sub : dcol);
     if (s.unit) d.text(ex + 4, top + (tall ? 52 : 40) + dh - (tall ? 40 : 30), s.unit, ink, tall ? "xl" : "l");
-    if (s.sub) d.text(30, top + mh - (tall ? 40 : 30), s.sub, ink, tall ? "std" : "s");
+    if (s.sub) d.text(30, top + mh - (tall ? 40 : 30), s.sub, s.subGrey ? p.sub : ink, tall ? "std" : "s");
     if (tall) {
       var ty = h - 86 - 8 + 6, tw4 = Math.floor((w - 24 - 3 * 10) / 4);
       [["Cyl 1", s.t1 + "\u00b0", chtCol(p, s.t1, s.lim)], ["Cyl 2", s.t2 + "\u00b0", chtCol(p, s.t2, s.lim)], ["RPM", s.rpm], ["Plane", s.rxv]].forEach(function (t, i) {
@@ -1112,6 +1115,10 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     fuelG:  cl(base, { phase: 2, pw: true, ig: true, timer: "640", unit: "ml", tlabel: "Fuel left", sub: "Flow 92 ml/min, about 7 min", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
     fuelY:  cl(base, { phase: 2, pw: true, ig: true, timer: "280", unit: "ml", tlabel: "Fuel low", sub: "Flow 95 ml/min, about 3 min", tstate: "yellow", rpm: "4,980", t1: 231, t2: 276, rxv: "7.8 V" }),
     fuelR:  cl(base, { phase: 2, pw: true, ig: true, timer: "110", unit: "ml", tlabel: "Fuel low: land", sub: "Flow 90 ml/min, about 1 min", tstate: "red", rpm: "5,050", t1: 233, t2: 279, rxv: "7.7 V" }),
+    noTimer: cl(base, { phase: 2, pw: true, ig: true, timer: "04:12", tlabel: "Flight time", tstate: "none", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
+    twoModes: cl(base, { phase: 2, pw: true, ig: true, timer: "03:42", tlabel: "Time left", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V", mode: "Expo tuning +1" }),
+    noFuel: cl(base, { phase: 2, pw: true, ig: true, timer: "---", unit: "", tlabel: "Fuel left", sub: "No fuel data", subGrey: true, tstate: "none", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
+    lowBatt: cl(base, { phase: 0, pw: true, ig: true, rxv: "6.9 V", rxLow: true }),
     report: cl(base, { phase: 3 })
   };
   // Flat day palette (Gihad 23 Dec: flat "bad in day mode"): grey page, white tiles with an edge, deeper green with white words.
@@ -1156,12 +1163,18 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   set(s3f, [["fuelG", "Fuel, plenty", "flight"], ["fuelY", "Fuel, yellow level", "flight"], ["fuelR", "Fuel, red level", "flight"]], 800, 480);
   set(s3f, [["fuelG", "Standard 784x294", "flight"], ["fuelR", "Standard, red", "flight"]], 784, 294);
 
+  var s5 = section("states", "3d. Other states (agreed 23 Dec)",
+    "No timer or fuel chosen: the block shows the flight time, no colours. Two tuning modes on: the first one's text plus \"+1\" (up to 3 modes in settings). Fuel sensor silent: grey dashes and \"No fuel data\". Plane battery below your voltage warning: its tile turns yellow.");
+  set(s5, [["noTimer", "No timer or fuel set", "flight"], ["twoModes", "Two tuning modes on", "flight"], ["noFuel", "Fuel sensor silent", "flight"]], 800, 480);
+  set(s5, [["lowBatt", "Plane battery low", "start"], ["noFuel", "Day theme, fuel sensor silent", "flight"]], 800, 480);
+  set(s5, [["lowBatt", "Day theme, battery low", "start"], ["noTimer", "Day theme, no timer", "flight"]], 800, 480, "light");
+
   var s4 = section("report", "4. Landed: the flight report",
     "After the ignition kill the screen becomes today's Wingman report (unchanged), with the phase strip on top so you can see where you are.");
   set(s4, [["report", "Report after landing", "report"]], 800, 480);
 
-  section("rules", "How it moves on its own (proposal)",
-    "Start: until the engine reads RPM.\nWarm-up: engine running on the ground (Wingman's takeoff detection hasn't fired).\nFlight: from takeoff until the ignition kill or landing.\nReport: after the kill, until the switches go off. Then back to Start for the next flight.\nTap the phase strip to look at another phase by hand; it goes back to the live phase after 10 seconds.\nThe live switch you have today still opens the live screen. This would replace that screen and fold it into the flow.");
+  section("rules", "How it moves on its own (agreed 23 Dec)",
+    "Start: until the engine starts with the ignition live.\nWarm-up: engine running on the ground, until the flight counter's trigger turns on.\nFlight: from the trigger until the flight report is written.\nReport: until the ignition goes live again, then back to Start for the next flight.\nTap the phase strip to look at another phase; it goes back to the live phase after 10 seconds.\nThis replaces today's Live screen and the live switch.\nDefault colour points: timer yellow at 1:00 left, red at 0:00; fuel yellow at 30% of the tank, red at 15%. All set per plane.\nTimer digits: Rounded. Style: Flat, night and the new day mode.");
 })();
 </script>
 </body></html>

@@ -34,10 +34,16 @@
   set(s3f, [["fuelG", "Fuel, plenty", "flight"], ["fuelY", "Fuel, yellow level", "flight"], ["fuelR", "Fuel, red level", "flight"]], 800, 480);
   set(s3f, [["fuelG", "Standard 784x294", "flight"], ["fuelR", "Standard, red", "flight"]], 784, 294);
 
+  var s5 = section("states", "3d. Other states (agreed 23 Dec)",
+    "No timer or fuel chosen: the block shows the flight time, no colours. Two tuning modes on: the first one's text plus \"+1\" (up to 3 modes in settings). Fuel sensor silent: grey dashes and \"No fuel data\". Plane battery below your voltage warning: its tile turns yellow.");
+  set(s5, [["noTimer", "No timer or fuel set", "flight"], ["twoModes", "Two tuning modes on", "flight"], ["noFuel", "Fuel sensor silent", "flight"]], 800, 480);
+  set(s5, [["lowBatt", "Plane battery low", "start"], ["noFuel", "Day theme, fuel sensor silent", "flight"]], 800, 480);
+  set(s5, [["lowBatt", "Day theme, battery low", "start"], ["noTimer", "Day theme, no timer", "flight"]], 800, 480, "light");
+
   var s4 = section("report", "4. Landed: the flight report",
     "After the ignition kill the screen becomes today's Wingman report (unchanged), with the phase strip on top so you can see where you are.");
   set(s4, [["report", "Report after landing", "report"]], 800, 480);
 
-  section("rules", "How it moves on its own (proposal)",
-    "Start: until the engine reads RPM.\nWarm-up: engine running on the ground (Wingman's takeoff detection hasn't fired).\nFlight: from takeoff until the ignition kill or landing.\nReport: after the kill, until the switches go off. Then back to Start for the next flight.\nTap the phase strip to look at another phase by hand; it goes back to the live phase after 10 seconds.\nThe live switch you have today still opens the live screen. This would replace that screen and fold it into the flow.");
+  section("rules", "How it moves on its own (agreed 23 Dec)",
+    "Start: until the engine starts with the ignition live.\nWarm-up: engine running on the ground, until the flight counter's trigger turns on.\nFlight: from the trigger until the flight report is written.\nReport: until the ignition goes live again, then back to Start for the next flight.\nTap the phase strip to look at another phase; it goes back to the live phase after 10 seconds.\nThis replaces today's Live screen and the live switch.\nDefault colour points: timer yellow at 1:00 left, red at 0:00; fuel yellow at 30% of the tank, red at 15%. All set per plane.\nTimer digits: Rounded. Style: Flat, night and the new day mode.");
 })();
