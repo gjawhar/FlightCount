@@ -899,7 +899,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     var p = d.p;
     d.round(x, y, w, h, 10, on ? p.acc : p.tile);
     d.text(x + 18, y + 12, label, on ? p.accInk : p.sub, tall ? "std" : "s");
-    d.text(x + 18, y + h - (tall ? 60 : 44), on ? onWord : "OFF", on ? p.accInk : p.sub, tall ? "xxl" : "xl");
+    d.text(x + 18, y + h - (tall ? 56 : 40), on ? onWord : "OFF", on ? p.accInk : p.sub, tall ? "xxl" : "l");
   }
   function chip(d, x, y, label, on) { var p = d.p, w = d.measure("xs", label)[0] + 30;
     d.round(x, y, w, 22, 11, on ? p.acc : p.tile); d.text(x + 10, y + 3, label, on ? p.accInk : p.sub, "xs"); return w; }
@@ -908,18 +908,39 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     d.text(x + 12, y + 8, label, p.sub, "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, c || p.text, tall ? "l" : "std");
   }
   var S = {};
+  function pic(d, x, y, w, h) {   // stand-in for the Ethos model picture (model.bitmap())
+    var p = d.p, c = d.c;
+    var g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, "#8ec5ea"); g.addColorStop(1, "#cfe8f7");
+    c.fillStyle = g; c.fillRect(x, y, w, h);
+    c.fillStyle = "#3b6b3a"; c.fillRect(x, y + h - Math.round(h * 0.16), w, Math.round(h * 0.16));
+    // simple plane silhouette
+    var cx = x + w / 2, cy = y + h * 0.45, s2 = Math.min(w, h) / 220;
+    c.fillStyle = "#d9542b";
+    c.fillRect(cx - 80 * s2, cy - 8 * s2, 160 * s2, 16 * s2);            // fuselage
+    c.fillRect(cx + 4 * s2, cy - 80 * s2, 16 * s2, 160 * s2);           // wing
+    c.fillRect(cx - 78 * s2, cy - 30 * s2, 9 * s2, 60 * s2);            // tail
+    c.fillRect(cx + 78 * s2, cy - 14 * s2, 6 * s2, 28 * s2);             // prop
+  }
   S.start = function (d, w, h, s) {
     var p = d.p, tall = h >= 400, top = strip(d, w, s, tall), gap = 12;
-    var bh = tall ? 72 : 52, sh = h - top - bh - (tall ? 64 : 44) - gap * 2;
-    var hw = Math.floor((w - 24 - gap) / 2);
-    sw(d, 12, top, hw, sh, "AIRPLANE POWER", s.pw, "ON", tall);
-    sw(d, 12 + hw + gap, top, hw, sh, "IGNITION", s.ig, "LIVE", tall);
-    var vy = top + sh + gap, msg = s.pw && s.ig ? "Ready to start" : s.pw ? "Ignition off" : "Power off";
-    d.text(14, vy + (tall ? 8 : 4), msg, s.pw && s.ig ? p.acc : p.sub, tall ? "l" : "std");
-    if (s.fm === "TUNE") d.textRight(w - 14, vy + (tall ? 14 : 8), "TUNE flight mode", p.sub, tall ? "s" : "xs");
-    var by = h - bh - 8, tw = Math.floor((w - 24 - gap) / 2);
-    small(d, 12, by, tw, bh, "Rx battery", s.rxv, s.rxLow ? p.warn : null, tall);
-    small(d, 12 + tw + gap, by, tw, bh, "Ignition battery", s.igv, null, tall);
+    var nameH = tall ? 40 : 28;
+    d.text(14, top, s.name, p.text, tall ? "l" : "std");
+    if (s.fm === "TUNE") d.textRight(w - 14, top + 4, "TUNE flight mode", p.sub, tall ? "s" : "xs");
+    top += nameH;
+    var bh = tall ? 64 : 0, avail = h - top - 8 - (tall ? bh + gap : 0);
+    var pw = Math.floor((w - 24 - gap) * (tall ? 0.46 : 0.40));
+    pic(d, 12, top, pw, avail); d.text(20, top + avail - 22, "model picture", "#ffffff", "xs");
+    var rx = 12 + pw + gap, rw = w - rx - 12, msgH = tall ? 40 : 26, sh = Math.floor((avail - msgH - gap) / 2);
+    sw(d, rx, top, rw, sh, "AIRPLANE POWER", s.pw, "ON", tall);
+    sw(d, rx, top + sh + gap, rw, sh, "IGNITION", s.ig, "LIVE", tall);
+    var msg = s.pw && s.ig ? "Ready to start" : s.pw ? "Ignition off" : "Power off";
+    d.text(rx + 4, top + 2 * sh + gap + (tall ? 8 : 4), msg, s.pw && s.ig ? p.acc : p.sub, tall ? "l" : "std");
+    if (!tall) d.textRight(w - 14, top + 2 * sh + gap + 8, "Rx " + s.rxv + ", Ign " + s.igv, p.sub, "s");
+    if (tall) {
+      var by = h - bh - 8, tw = Math.floor((w - 24 - gap) / 2);
+      small(d, 12, by, tw, bh, "Rx battery", s.rxv, s.rxLow ? p.warn : null, tall);
+      small(d, 12 + tw + gap, by, tw, bh, "Ignition battery", s.igv, null, tall);
+    }
   };
   function chtCol(p, v, lim) { return v >= lim ? p.bad : v < 150 ? p.sub : p.text; }
   S.warm = function (d, w, h, s) {
@@ -971,7 +992,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     d.c.save(); d.c.translate(0, top); E.screens.report(d, w, h - top, F.report, cl(F.idle, { tileStatus: { text: "Trigger SF\u2193", kind: "sub" } })); d.c.restore();
   };
   function cl(o, x) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in x) r[k] = x[k]; return r; }
-  var base = { fm: "Normal", rxv: "7.9 V", igv: "7.4 V", lim: 375, idle: "1,850", idleRpm: 1850 };
+  var base = { name: "SKYWING 88", fm: "Normal", rxv: "7.9 V", igv: "7.4 V", lim: 375, idle: "1,850", idleRpm: 1850 };
   var ST = {
     off:    cl(base, { phase: 0, pw: false, ig: false }),
     power:  cl(base, { phase: 0, pw: true, ig: false }),
@@ -1001,7 +1022,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   function set(s, list, w, h, th) { var r = row(s); list.forEach(function (x) { shot(r, x[1], w, h, function (d, w, h) { S[x[2]](d, w, h, ST[x[0]]); }, th || "dark"); }); }
 
   var s1 = section("start", "1. Start: is it safe, is it live",
-    "Both switches are big, and green means live, as on your planes. When both are green, \"Ready to start\". The batteries sit along the bottom. Nothing else on the screen competes.");
+    "The plane's name and picture (from the Ethos model settings) so you know the right model is loaded, shown only in this phase. Both switches big, green means live, as on your planes. When both are green, \"Ready to start\". The batteries along the bottom.");
   set(s1, [["off", "Both off", "start"], ["power", "Airplane on, ignition off", "start"], ["ready", "Both live: ready to start", "start"]], 800, 480);
   set(s1, [["off", "Standard 784x294, both off", "start"], ["ready", "Standard, ready", "start"]], 784, 294);
 
