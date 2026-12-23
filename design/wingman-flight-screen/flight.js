@@ -67,7 +67,9 @@
     d.round(12, top, mw, mh, 12, c);
     d.text(30, top + 12, s.tlabel, ink, tall ? "std" : "s");
     var dh = tall ? 190 : 150, digits = s.timer, dw = digits.length * Math.round(dh * 0.66);
-    seg(d, 30, top + (tall ? 52 : 40), dh, digits, ink);
+    var ex = seg(d, 30, top + (tall ? 52 : 40), dh, digits, ink);
+    if (s.unit) d.text(ex + 4, top + (tall ? 52 : 40) + dh - (tall ? 40 : 30), s.unit, ink, tall ? "xl" : "l");
+    if (s.sub) d.text(30, top + mh - (tall ? 40 : 30), s.sub, ink, tall ? "std" : "s");
     if (tall) {
       var ty = h - 86 - 8 + 6, tw4 = Math.floor((w - 24 - 3 * 10) / 4);
       [["Cyl 1", s.t1 + "\u00b0", chtCol(p, s.t1, s.lim)], ["Cyl 2", s.t2 + "\u00b0", chtCol(p, s.t2, s.lim)], ["RPM", s.rpm], ["Rx", s.rxv]].forEach(function (t, i) {
@@ -97,6 +99,9 @@
     green:  cl(base, { phase: 2, pw: true, ig: true, timer: "03:42", tlabel: "TIME LEFT", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
     yellow: cl(base, { phase: 2, pw: true, ig: true, timer: "00:52", tlabel: "TIME LEFT", tstate: "yellow", rpm: "4,980", t1: 231, t2: 276, rxv: "7.8 V" }),
     red:    cl(base, { phase: 2, pw: true, ig: true, timer: "00:15", tlabel: "OVER TIME", tstate: "red", rpm: "5,050", t1: 233, t2: 279, rxv: "7.7 V" }),
+    fuelG:  cl(base, { phase: 2, pw: true, ig: true, timer: "640", unit: "ml", tlabel: "FUEL LEFT", sub: "Flow 92 ml/min, about 7 min", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
+    fuelY:  cl(base, { phase: 2, pw: true, ig: true, timer: "280", unit: "ml", tlabel: "FUEL LEFT", sub: "Flow 95 ml/min, about 3 min", tstate: "yellow", rpm: "4,980", t1: 231, t2: 276, rxv: "7.8 V" }),
+    fuelR:  cl(base, { phase: 2, pw: true, ig: true, timer: "110", unit: "ml", tlabel: "FUEL LOW: LAND", sub: "Flow 90 ml/min, about 1 min", tstate: "red", rpm: "5,050", t1: 233, t2: 279, rxv: "7.7 V" }),
     report: cl(base, { phase: 3 })
   };
   window.FLIGHT = { S: S, ST: ST };

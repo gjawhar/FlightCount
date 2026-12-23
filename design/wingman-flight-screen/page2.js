@@ -19,10 +19,15 @@
   set(s2, [["warm", "Standard 784x294", "warm"]], 784, 294);
 
   var s3 = section("flight", "3. In flight: the timer, green, yellow, red",
-    "Moves here at takeoff, which Wingman already detects. The whole timer block changes colour: green with time to spare, yellow near the end, red when the time is up (it then counts the minutes over). Temps, RPM and Rx battery stay small along the bottom.");
+    "Moves here at takeoff, which Wingman already detects. The whole timer block changes colour: green with time to spare, yellow near the end, red when the time is up (it then counts the minutes over). You set the yellow and red points. Temps, RPM and Rx battery stay small along the bottom.");
   set(s3, [["green", "Plenty of time", "flight"], ["yellow", "Near the end", "flight"], ["red", "Time up, counting over", "flight"]], 800, 480);
   set(s3, [["green", "Standard 784x294", "flight"], ["yellow", "Standard, near the end", "flight"]], 784, 294);
   set(s3, [["green", "Day theme", "flight"], ["ready", "Day theme, start", "start"]], 800, 480, "light");
+
+  var s3f = section("fuel", "3b. In flight with fuel flow instead of the timer",
+    "Your choice per plane in settings: the big block shows the timer or the fuel left from a fuel flow sensor. Same green, yellow and red, at levels you set. Settings rows (Ethos form): \"Flight screen shows: Timer / Fuel\", \"Yellow at\" and \"Red at\" (minutes left for the timer, ml left for fuel). The line under the number gives the flow rate and roughly how long the fuel lasts at that rate.");
+  set(s3f, [["fuelG", "Fuel, plenty", "flight"], ["fuelY", "Fuel, yellow level", "flight"], ["fuelR", "Fuel, red level", "flight"]], 800, 480);
+  set(s3f, [["fuelG", "Standard 784x294", "flight"], ["fuelR", "Standard, red", "flight"]], 784, 294);
 
   var s4 = section("report", "4. Landed: the flight report",
     "After the ignition kill the screen becomes today's Wingman report (unchanged), with the phase strip on top so you can see where you are.");

@@ -16,7 +16,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
 </style></head><body>
 <header><h1>Wingman flight screen: start, warm-up, flight, report</h1>
 <p class="lede">One Wingman screen that follows the flight, as you described: switch status and batteries while starting, RPM and cylinder temps while warming up, the timer in flight, then the flight report after landing. Green means live, as on your planes. Drawn at the radio's pixel sizes; numbers are made up.</p></header>
-<nav><a href="#start">1 Start</a><a href="#warm">2 Warm-up</a><a href="#flight">3 Flight</a><a href="#report">4 Report</a><a href="#rules">How it moves</a></nav>
+<nav><a href="#start">1 Start</a><a href="#warm">2 Warm-up</a><a href="#flight">3 Flight</a><a href="#fuel">3b Fuel</a><a href="#report">4 Report</a><a href="#rules">How it moves</a></nav>
 <main id="app"></main>
 <footer>Mockups for discussion, 22 Dec. Nothing is built. Earlier ideas page: https://claude.ai/artifact/Kci1TXF8wmvX5zYtBW52zd</footer>
 <script>/* @ds-bundle: {"format":4,"namespace":"EthosDS","components":[]} */
@@ -950,7 +950,9 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     d.round(12, top, mw, mh, 12, c);
     d.text(30, top + 12, s.tlabel, ink, tall ? "std" : "s");
     var dh = tall ? 190 : 150, digits = s.timer, dw = digits.length * Math.round(dh * 0.66);
-    seg(d, 30, top + (tall ? 52 : 40), dh, digits, ink);
+    var ex = seg(d, 30, top + (tall ? 52 : 40), dh, digits, ink);
+    if (s.unit) d.text(ex + 4, top + (tall ? 52 : 40) + dh - (tall ? 40 : 30), s.unit, ink, tall ? "xl" : "l");
+    if (s.sub) d.text(30, top + mh - (tall ? 40 : 30), s.sub, ink, tall ? "std" : "s");
     if (tall) {
       var ty = h - 86 - 8 + 6, tw4 = Math.floor((w - 24 - 3 * 10) / 4);
       [["Cyl 1", s.t1 + "\u00b0", chtCol(p, s.t1, s.lim)], ["Cyl 2", s.t2 + "\u00b0", chtCol(p, s.t2, s.lim)], ["RPM", s.rpm], ["Rx", s.rxv]].forEach(function (t, i) {
@@ -980,6 +982,9 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     green:  cl(base, { phase: 2, pw: true, ig: true, timer: "03:42", tlabel: "TIME LEFT", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
     yellow: cl(base, { phase: 2, pw: true, ig: true, timer: "00:52", tlabel: "TIME LEFT", tstate: "yellow", rpm: "4,980", t1: 231, t2: 276, rxv: "7.8 V" }),
     red:    cl(base, { phase: 2, pw: true, ig: true, timer: "00:15", tlabel: "OVER TIME", tstate: "red", rpm: "5,050", t1: 233, t2: 279, rxv: "7.7 V" }),
+    fuelG:  cl(base, { phase: 2, pw: true, ig: true, timer: "640", unit: "ml", tlabel: "FUEL LEFT", sub: "Flow 92 ml/min, about 7 min", tstate: "green", rpm: "5,210", t1: 228, t2: 271, rxv: "7.8 V" }),
+    fuelY:  cl(base, { phase: 2, pw: true, ig: true, timer: "280", unit: "ml", tlabel: "FUEL LEFT", sub: "Flow 95 ml/min, about 3 min", tstate: "yellow", rpm: "4,980", t1: 231, t2: 276, rxv: "7.8 V" }),
+    fuelR:  cl(base, { phase: 2, pw: true, ig: true, timer: "110", unit: "ml", tlabel: "FUEL LOW: LAND", sub: "Flow 90 ml/min, about 1 min", tstate: "red", rpm: "5,050", t1: 233, t2: 279, rxv: "7.7 V" }),
     report: cl(base, { phase: 3 })
   };
   window.FLIGHT = { S: S, ST: ST };
@@ -1006,10 +1011,15 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   set(s2, [["warm", "Standard 784x294", "warm"]], 784, 294);
 
   var s3 = section("flight", "3. In flight: the timer, green, yellow, red",
-    "Moves here at takeoff, which Wingman already detects. The whole timer block changes colour: green with time to spare, yellow near the end, red when the time is up (it then counts the minutes over). Temps, RPM and Rx battery stay small along the bottom.");
+    "Moves here at takeoff, which Wingman already detects. The whole timer block changes colour: green with time to spare, yellow near the end, red when the time is up (it then counts the minutes over). You set the yellow and red points. Temps, RPM and Rx battery stay small along the bottom.");
   set(s3, [["green", "Plenty of time", "flight"], ["yellow", "Near the end", "flight"], ["red", "Time up, counting over", "flight"]], 800, 480);
   set(s3, [["green", "Standard 784x294", "flight"], ["yellow", "Standard, near the end", "flight"]], 784, 294);
   set(s3, [["green", "Day theme", "flight"], ["ready", "Day theme, start", "start"]], 800, 480, "light");
+
+  var s3f = section("fuel", "3b. In flight with fuel flow instead of the timer",
+    "Your choice per plane in settings: the big block shows the timer or the fuel left from a fuel flow sensor. Same green, yellow and red, at levels you set. Settings rows (Ethos form): \"Flight screen shows: Timer / Fuel\", \"Yellow at\" and \"Red at\" (minutes left for the timer, ml left for fuel). The line under the number gives the flow rate and roughly how long the fuel lasts at that rate.");
+  set(s3f, [["fuelG", "Fuel, plenty", "flight"], ["fuelY", "Fuel, yellow level", "flight"], ["fuelR", "Fuel, red level", "flight"]], 800, 480);
+  set(s3f, [["fuelG", "Standard 784x294", "flight"], ["fuelR", "Standard, red", "flight"]], 784, 294);
 
   var s4 = section("report", "4. Landed: the flight report",
     "After the ignition kill the screen becomes today's Wingman report (unchanged), with the phase strip on top so you can see where you are.");
