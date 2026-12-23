@@ -6,7 +6,7 @@
   function row(s) { var r = el("div", "row"); s.appendChild(r); return r; }
   function shot(r, cap, w, h, fn, th) { var f = el("figure", "cell"); f.appendChild(el("figcaption", null, cap));
     var b = el("div", "screen " + th); f.appendChild(b); r.appendChild(f); E.mount(b, w, h, fn, th); }
-  function set(s, list, w, h, th) { var r = row(s); list.forEach(function (x) { shot(r, x[1], w, h, function (d, w, h) { S[x[2]](d, w, h, ST[x[0]]); }, th || "dark"); }); }
+  function set(s, list, w, h, th) { var r = row(s); list.forEach(function (x) { shot(r, x[1], w, h, function (d, w, h) { if (th === "light") { for (var k in X.DAY) d.p[k] = X.DAY[k]; d.rect(0, 0, w, h, d.p.bg); } S[x[2]](d, w, h, ST[x[0]]); }, th || "dark"); }); }
 
   var s1 = section("start", "1. Start: is it safe, is it live",
     "The plane's name and picture (from the Ethos model settings) so you know the right model is loaded, shown only in this phase. Both switches big, green means live, as on your planes. When both are green, \"Ready to start\". Along the bottom: the plane battery (one battery feeds receiver and ignition) and the radio battery.");
@@ -14,18 +14,18 @@
   set(s1, [["off", "Standard 784x294, both off", "start"], ["ready", "Standard, ready", "start"]], 784, 294);
 
   var s2 = section("warm", "2. Warm-up: RPM and cylinder temps",
-    "Moves here on its own once the engine is running. Big RPM, both cylinder temps with a bar up to the limit (the red tick), and the switch chips still visible at the bottom. The temps stay grey while cold.");
+    "Moves here on its own once the engine is running. Big live RPM, both cylinder temps with a bar up to the limit (the red tick), and the switch chips still visible at the bottom. The temps stay grey while cold.");
   set(s2, [["cold", "Just started, still cold", "warm"], ["warm", "Warm, ready to fly", "warm"]], 800, 480);
   set(s2, [["warm", "Standard 784x294", "warm"]], 784, 294);
 
   var s3 = section("flight", "3. In flight: the timer, green, yellow, red",
-    "Moves here at takeoff, which Wingman already detects. The whole timer block changes colour: green with time to spare, yellow near the end, red when the time is up (it then counts the minutes over). You set the yellow and red points. Temps, RPM and Rx battery stay small along the bottom.");
+    "Moves here at takeoff, which Wingman already detects. The whole timer block changes colour: green \"Time left\", yellow \"Land soon\" near the end, red \"Over time\" when the time is up (it then counts the minutes over). You set the yellow and red points. Temps, RPM and the plane battery stay small along the bottom.");
   set(s3, [["green", "Plenty of time", "flight"], ["yellow", "Near the end", "flight"], ["red", "Time up, counting over", "flight"]], 800, 480);
   set(s3, [["green", "Standard 784x294", "flight"], ["yellow", "Standard, near the end", "flight"]], 784, 294);
   set(s3, [["green", "Day theme", "flight"], ["ready", "Day theme, start", "start"]], 800, 480, "light");
 
   var s3m = section("modes", "3c. Tuning modes in flight (trim, expo, rates)",
-    "When one of your tuning logical switches is on, its text shows as a blue badge in the corner of the timer block: there all flight, readable, but not huge. In settings, each mode is a pair: the logical switch and the text to show (for example \"EXPO TUNING\", \"TRIM\", \"RATES\"). The tuning itself is its own project; this screen only shows which mode is on.");
+    "When one of your tuning logical switches is on, its text shows as a blue badge in the corner of the timer block: there all flight, readable, but not huge. In settings, each mode is a pair: the logical switch and the text to show (for example \"Expo tuning\", \"Trim\", \"Rates\"). The tuning itself is its own project; this screen only shows which mode is on.");
   set(s3m, [["gExpo", "Expo tuning on", "flight"], ["yTrim", "Trim mode, near the end", "flight"], ["fRates", "Rates, with fuel instead of timer", "flight"]], 800, 480);
   set(s3m, [["gExpo", "Standard 784x294", "flight"]], 784, 294);
 
