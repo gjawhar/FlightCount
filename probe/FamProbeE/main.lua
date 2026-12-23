@@ -103,16 +103,16 @@ local function checkModel(w)
     if type(b) ~= "string" or b == "" then return false, "no picture name to load" end
     local tried = {}
     local cands = { b, "/bitmaps/models/" .. b, "BITMAPS:/models/" .. b, "/BITMAPS/models/" .. b }
+    -- try every path: a bitmap object can come back empty (0x0) for a wrong path
+    local good
     for _, p in ipairs(cands) do
       local ok, bmp = pcall(lcd.loadBitmap, p)
-      tried[#tried + 1] = p .. (ok and (bmp and " ok" or " nil") or " err")
-      if ok and bmp then
-        w.bmp, w.bmpPath = bmp, p
-        local bw, bh = call(bmp, "width"), call(bmp, "height")
-        return true, "path=" .. p .. " size=" .. str(bw) .. "x" .. str(bh)
-      end
+      local bw = ok and bmp and call(bmp, "width")
+      local bh = ok and bmp and call(bmp, "height")
+      tried[#tried + 1] = p .. (ok and (bmp and (" " .. str(bw) .. "x" .. str(bh)) or " nil") or " err")
+      if ok and bmp and type(bw) == "number" and bw > 0 and not good then good = p; w.bmp, w.bmpPath = bmp, p end
     end
-    return false, table.concat(tried, "; ")
+    return good ~= nil, (good and ("path=" .. good .. " ") or "") .. table.concat(tried, "; ")
   end)
 end
 
