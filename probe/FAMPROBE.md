@@ -83,3 +83,29 @@ open), P5d yes. Compare opens the P5a way.
 What we do with it: the rule-4f limits (wakeup 10k per tick, paint 10k) stay as our own
 margin either way; the result tells us how much margin there is on 1.6.6 and whether
 Flight Count 4.0.0's one-time 117k log read is safe until 4.0.1 replaces it.
+
+## P7: what can a widget read for the Wingman 4.1 flight screen? (FamProbeE)
+
+Answers scope gate 2 for Wingman 4.1.0: model name and picture, radio battery, fuel sensor
+(ml or ml/min), a timer's value and whether it counts down, logical switch state. Also
+draws the timer as big 7-segment digits from filled rectangles (scope risk 3).
+Touches nothing but its own `scripts/FamProbeE/results.txt` (no widget storage).
+
+Install: copy `probe/FamProbeE` to the radio as `scripts/FamProbeE` (installed during the
+Wingman install sitting, after the Wingman backup and install).
+
+On the radio (about 5 minutes):
+1. Pick the model with the timer you fly with, and a fuel sensor if it has one.
+2. Add a new full-screen page, and put the widget "FamProbe E" on it.
+3. Open the widget's settings and pick: Fuel sensor = the fuel sensor (skip if none);
+   Timer = the flight timer; Logic switch = any logical switch you can flip
+   (or any switch). Go back to the page.
+4. Start the timer (throttle or its switch) and let it run 10 seconds.
+5. Flip that logical switch on and off twice.
+6. Take a photo of the screen. Then tell us; we read results.txt and remove the folder.
+
+Each line is `P7 <check> YES|NO|ERR|WAIT <detail>`. E5-moves0 says DOWN or UP for the
+timer. Note: `system.getSources` is 26.1+, so on 1.6.6 E4-getSources says NO; the app
+then picks sensors with settings source fields (this probe's way), not by listing them.
+Simulator run: `.github/workflows/probe-sim.yml` (26.x firmware, fresh model with a
+timer and logical switch made by `probe/sim/probe_e_setup.lua`).

@@ -11,6 +11,9 @@ OUT="qa-sim-out/probe-e-$RADIO"; ST="qa-sim-radio/probe-e-$RADIO"
 rm -rf "$OUT" "$ST"; mkdir -p "$OUT" "$ST/scripts" "$ST/macros" "$ST/documents"
 cp -r probe/FamProbeE "$ST/scripts/"
 cp probe/sim/probe_e_setup.lua "$ST/macros/"
+# a model picture for E2 (the fresh simulator model has none)
+mkdir -p "$ST/bitmaps/models"
+python3 -c "from PIL import Image, ImageDraw; i=Image.new('RGB',(300,200),(40,90,160)); ImageDraw.Draw(i).rectangle((60,80,240,120),fill=(240,200,40)); i.save('$ST/bitmaps/models/probe.png')"
 PORT=8767; FAILS=""
 note() { echo "$*"; echo "$*" >> "$OUT/summary.txt"; }
 $RUN --radio "$RADIO" --root-directory "$ST" --serve --port $PORT --shots-dir "$OUT" > "$OUT/sim.log" 2>&1 &

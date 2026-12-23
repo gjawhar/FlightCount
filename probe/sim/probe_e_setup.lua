@@ -1,5 +1,5 @@
 -- Simulator-only macro for probe P7 (FamProbeE): gives the fresh simulator model a
--- count-down timer and one logical switch, so the probe has something to read.
+-- count-down timer, one logical switch and a picture, so the probe has something to read.
 -- Never shipped, never run on a radio. Prints "P7 setup ..." lines (getLog).
 local function say(...) print("P7 setup " .. table.concat({ ... }, " ")) end
 local ok, e = pcall(function()
@@ -18,3 +18,8 @@ ok, e = pcall(function()
   say("logic", tostring(l ~= nil))
 end)
 if not ok then say("logic ERROR", tostring(e)) end
+ok, e = pcall(function()
+  model.bitmap("probe.png")
+  say("bitmap", tostring(model.bitmap()))
+end)
+if not ok then say("bitmap ERROR", tostring(e)) end

@@ -25,6 +25,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow
       - name: Get FrSky ethos-tools
         run: git clone --depth 1 https://github.com/FrSkyRC/ethos-tools.git ../ethos-tools && git -C ../ethos-tools log -1 --format='ethos-tools %h %cs'
       - uses: actions/cache@v4
