@@ -1,0 +1,33 @@
+(function () {
+  var E = window.EthosDS, X = window.FLIGHT, S = X.S, ST = X.ST, root = document.getElementById("app");
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function section(id, title, intro) { var s = el("section", "sec"); s.id = id; s.appendChild(el("h2", null, title));
+    intro.split("\n").forEach(function (t) { s.appendChild(el("p", "intro", t)); }); root.appendChild(s); return s; }
+  function row(s) { var r = el("div", "row"); s.appendChild(r); return r; }
+  function shot(r, cap, w, h, fn, th) { var f = el("figure", "cell"); f.appendChild(el("figcaption", null, cap));
+    var b = el("div", "screen " + th); f.appendChild(b); r.appendChild(f); E.mount(b, w, h, fn, th); }
+  function set(s, list, w, h, th) { var r = row(s); list.forEach(function (x) { shot(r, x[1], w, h, function (d, w, h) { S[x[2]](d, w, h, ST[x[0]]); }, th || "dark"); }); }
+
+  var s1 = section("start", "1. Start: is it safe, is it live",
+    "Both switches are big, and green means live, as on your planes. When both are green, \"Ready to start\". The batteries sit along the bottom. Nothing else on the screen competes.");
+  set(s1, [["off", "Both off", "start"], ["power", "Airplane on, ignition off", "start"], ["ready", "Both live: ready to start", "start"]], 800, 480);
+  set(s1, [["off", "Standard 784x294, both off", "start"], ["ready", "Standard, ready", "start"]], 784, 294);
+
+  var s2 = section("warm", "2. Warm-up: RPM and cylinder temps",
+    "Moves here on its own once the engine is running. Big RPM, both cylinder temps with a bar up to the limit (the red tick), and the switch chips still visible at the bottom. The temps stay grey while cold. In TUNE flight mode the same screen shows full-throttle RPM for setting the needles, and the badge says TUNE.");
+  set(s2, [["cold", "Just started, still cold", "warm"], ["warm", "Warm, ready to fly", "warm"], ["tune", "TUNE flight mode", "warm"]], 800, 480);
+  set(s2, [["warm", "Standard 784x294", "warm"]], 784, 294);
+
+  var s3 = section("flight", "3. In flight: the timer, green, yellow, red",
+    "Moves here at takeoff, which Wingman already detects. The whole timer block changes colour: green with time to spare, yellow near the end, red when the time is up (it then counts the minutes over). Temps, RPM and Rx battery stay small along the bottom.");
+  set(s3, [["green", "Plenty of time", "flight"], ["yellow", "Near the end", "flight"], ["red", "Time up, counting over", "flight"]], 800, 480);
+  set(s3, [["green", "Standard 784x294", "flight"], ["yellow", "Standard, near the end", "flight"]], 784, 294);
+  set(s3, [["green", "Day theme", "flight"], ["ready", "Day theme, start", "start"]], 800, 480, "light");
+
+  var s4 = section("report", "4. Landed: the flight report",
+    "After the ignition kill the screen becomes today's Wingman report (unchanged), with the phase strip on top so you can see where you are.");
+  set(s4, [["report", "Report after landing", "report"]], 800, 480);
+
+  section("rules", "How it moves on its own (proposal)",
+    "Start: until the engine reads RPM.\nWarm-up: engine running on the ground (Wingman's takeoff detection hasn't fired).\nFlight: from takeoff until the ignition kill or landing.\nReport: after the kill, until the switches go off. Then back to Start for the next flight.\nTap the phase strip to look at another phase by hand; it goes back to the live phase after 10 seconds.\nThe live switch you have today still opens the live screen. This would replace that screen and fold it into the flow.");
+})();
