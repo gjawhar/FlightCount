@@ -21,6 +21,8 @@ Score = (Reach + Fit + Distinctiveness + Confidence) / Effort, each 1-5. Re-scor
 
 | Live screen switch shows the report table after a flight (W-23, agreed 2026-12-21; no new chart) | One flick shows what matters before vs after a flight | Gihad 2026-12-21 | Gihad uses it at the field instead of tapping through | 2 | 5 | 4 | 3 | 2 | 7.0 |
 
+| Fuel left: keep fuel used across engine restarts until the pilot says refuelled (W-28 follow-up) | A second run without refuelling reads a full tank | Build review of 4.1.1, 2026-12-23 | Fuel left matches the tank after a restart | 1 | 4 | 3 | 3 | 2 | 5.5 |
+
 ## Later (ideas, not committed)
 
 | Item | Pilot problem | Evidence | R | F | D | C | E | Score |
