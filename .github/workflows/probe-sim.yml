@@ -1,0 +1,47 @@
+# Build's radio probes on the Ethos firmware simulator. Runs only when probe/ changes.
+# Owner: build. Results print as notices (read with gh api .../check-runs/<id>/annotations).
+name: Probes
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["probe/**", ".github/workflows/probe-sim.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe-e:
+    name: Probe P7 (Wingman 4.1 flight screen reads) on the simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        radio: [X20RS, X20S]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Get FrSky ethos-tools
+        run: git clone --depth 1 https://github.com/FrSkyRC/ethos-tools.git ../ethos-tools && git -C ../ethos-tools log -1 --format='ethos-tools %h %cs'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ethos-tools
+          key: ethos-sim-${{ matrix.radio }}-v1
+      - name: FamProbeE on real firmware
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TZ: UTC
+        run: probe/sim/run_probe_e.sh ../ethos-tools ${{ matrix.radio }}
+      - name: Screenshot as notes
+        if: always() && matrix.radio == 'X20RS'
+        run: cd qa-sim-out/probe-e-X20RS && python3 ../../qa/sim/shots_to_notes.py probe-e.png
+      - name: Keep outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-e-${{ matrix.radio }}
+          path: qa-sim-out/
