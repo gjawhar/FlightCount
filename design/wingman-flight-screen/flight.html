@@ -885,8 +885,23 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
 (function () {
   var E = window.EthosDS, seg = window.DASH.segText, F = E.fixtures;
   var PH = ["Start", "Warm-up", "Flight", "Report"];
+  // Style options (Gihad 23 Dec: "when do we do stylistic design?"). d.sty: "flat" (approved layout), "inst" (instrument), "bold".
+  function st(d) { return d.sty || "flat"; }
+  function box(d, x, y, w, h, r, fill, edge, ew) {   // tile in the current style
+    var k = st(d);
+    if (k === "inst") { d.rect(x, y, w, h, edge || d.p.dim); d.rect(x + (ew || 2), y + (ew || 2), w - 2 * (ew || 2), h - 2 * (ew || 2), fill || d.p.bg); return; }
+    d.round(x, y, w, h, k === "bold" ? Math.round(r * 1.7) : r, fill || d.p.tile);
+  }
+  function circ(d, x, y, r, c) { d.c.fillStyle = c; d.c.beginPath(); d.c.arc(x, y, r, 0, 6.2832); d.c.fill(); }
+  function ghost(d, x, y, h, str, c) { seg(d, x, y, h, str.replace(/[0-9]/g, "8"), c); }
   function strip(d, w, s, tall) {
     var p = d.p, h = tall ? 34 : 26, f = tall ? "s" : "xs", x = 10, cw = Math.floor((w - 20) / 4);
+    if (st(d) === "inst") {
+      PH.forEach(function (n, i) { var cur = i === s.phase, done = i < s.phase, cx = x + i * cw;
+        d.textCenter(cx + cw / 2, 6 + Math.floor((h - 4 - (tall ? 18 : 15)) / 2), (done ? "\u2713 " : "") + n.toUpperCase(), cur ? p.amber : p.sub, f);
+        d.rect(cx + 4, h + 2, cw - 8, cur ? 3 : 1, cur ? p.amber : p.dim); });
+      return h + 10;
+    }
     PH.forEach(function (n, i) {
       var cur = i === s.phase, done = i < s.phase;
       d.round(x + i * cw + 2, 6, cw - 4, h - 4, 6, cur ? p.text : p.tile);
@@ -895,7 +910,23 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     return h + 8;
   }
   function sw(d, x, y, w, h, label, on, onWord, tall) {
-    var p = d.p;
+    var p = d.p, k = st(d);
+    if (k === "inst") {
+      box(d, x, y, w, h, 0, p.bg, on ? p.acc : p.dim, on ? 3 : 2);
+      d.rect(x, y, tall ? 14 : 10, h, on ? p.acc : p.dim);
+      d.text(x + (tall ? 32 : 24), y + 12, label, p.amber, tall ? "std" : "s");
+      d.text(x + (tall ? 32 : 24), y + h - (tall ? 56 : 40), on ? onWord : "OFF", on ? p.acc : p.sub, tall ? "xxl" : "l");
+      return;
+    }
+    if (k === "bold") {
+      box(d, x, y, w, h, 10, on ? p.acc : p.tile);
+      d.text(x + 20, y + 12, label, on ? p.accInk : p.sub, tall ? "b" : "sb");
+      d.text(x + 20, y + h - (tall ? 56 : 40), on ? onWord : "OFF", on ? p.accInk : p.text, tall ? "xxl" : "lb");
+      var th = Math.min(h - (tall ? 48 : 30), tall ? 64 : 44), tw = Math.round(th * 1.9), tx = x + w - tw - 20, ty = y + Math.floor((h - th) / 2);
+      d.round(tx, ty, tw, th, Math.floor(th / 2), on ? "rgba(0,0,0,0.25)" : p.bar);
+      circ(d, on ? tx + tw - th / 2 : tx + th / 2, ty + th / 2, th / 2 - 5, on ? "#ffffff" : p.sub);
+      return;
+    }
     d.round(x, y, w, h, 10, on ? p.acc : p.tile);
     d.text(x + 18, y + 12, label, on ? p.accInk : p.sub, tall ? "std" : "s");
     d.text(x + 18, y + h - (tall ? 56 : 40), on ? onWord : "OFF", on ? p.accInk : p.sub, tall ? "xxl" : "l");
@@ -903,8 +934,8 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   function chip(d, x, y, label, on) { var p = d.p, w = d.measure("xs", label)[0] + 30;
     d.round(x, y, w, 22, 11, on ? p.acc : p.tile); d.text(x + 10, y + 3, label, on ? p.accInk : p.sub, "xs"); return w; }
   function small(d, x, y, w, h, label, value, c, tall) {
-    var p = d.p; d.round(x, y, w, h, 8, p.tile);
-    d.text(x + 12, y + 8, label, p.sub, "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, c || p.text, tall ? "l" : "std");
+    var p = d.p; box(d, x, y, w, h, 8, null, null);
+    d.text(x + 12, y + 8, st(d) === "inst" ? label.toUpperCase() : label, st(d) === "inst" ? p.amber : p.sub, "xs"); d.text(x + 12, y + (tall ? 28 : 24), value, c || p.text, tall ? "l" : "std");
   }
   var S = {};
   function pic(d, x, y, w, h) {   // stand-in for the Ethos model picture (model.bitmap())
@@ -923,11 +954,14 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   S.start = function (d, w, h, s) {
     var p = d.p, tall = h >= 400, top = strip(d, w, s, tall), gap = 12;
     var nameH = tall ? 40 : 28;
-    d.text(14, top, s.name, p.text, tall ? "l" : "std");
+    d.text(14, top, s.name, st(d) === "inst" ? p.amber : p.text, st(d) === "bold" ? (tall ? "lb" : "b") : tall ? "l" : "std");
     top += nameH;
     var bh = tall ? 64 : 0, avail = h - top - 8 - (tall ? bh + gap : 0);
     var pw = Math.floor((w - 24 - gap) * (tall ? 0.46 : 0.40));
+    if (st(d) === "bold") { d.c.save(); d.c.beginPath(); d.c.roundRect(12, top, pw, avail, 17); d.c.clip(); }
     pic(d, 12, top, pw, avail); d.text(20, top + avail - 22, "model picture", "#ffffff", "xs");
+    if (st(d) === "bold") d.c.restore();
+    if (st(d) === "inst") { d.c.strokeStyle = p.dim; d.c.lineWidth = 2; d.c.strokeRect(13, top + 1, pw - 2, avail - 2); }
     var rx = 12 + pw + gap, rw = w - rx - 12, msgH = tall ? 40 : 26, sh = Math.floor((avail - msgH - gap) / 2);
     sw(d, rx, top, rw, sh, "AIRPLANE POWER", s.pw, "ON", tall);
     sw(d, rx, top + sh + gap, rw, sh, "IGNITION", s.ig, "LIVE", tall);
@@ -966,14 +1000,18 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     var p = d.p, tall = h >= 400, top = strip(d, w, s, tall), gap = 12;
     var c = s.tstate === "red" ? p.bad : s.tstate === "yellow" ? p.warn : p.acc, ink = s.tstate === "red" ? "#ffffff" : s.tstate === "yellow" ? "#1b1f26" : p.accInk;
     var mh = h - top - 8 - (tall ? 86 : 0) - (tall ? gap : 0), mw = tall ? w - 24 : Math.floor((w - 24) * 0.66);
-    d.round(12, top, mw, mh, 12, c);
-    d.text(30, top + 12, s.tlabel, ink, tall ? "std" : "s");
+    var k = st(d), dcol = ink;
+    if (k === "inst") { box(d, 12, top, mw, mh, 0, p.bg, c, tall ? 5 : 4); dcol = c; ink = c; }
+    else box(d, 12, top, mw, mh, 12, c);
+    d.text(30, top + 12, s.tlabel, k === "inst" ? p.amber : ink, k === "bold" ? (tall ? "b" : "sb") : tall ? "std" : "s");
     if (s.mode) {   // tuning mode text, set per logical switch in settings
       var mf = tall ? "b" : "sb", mm = d.measure(mf, s.mode), bw = mm[0] + 28, bh2 = mm[1] + 10, bx = 12 + mw - bw - 14;
-      d.round(bx, top + 10, bw, bh2, Math.floor(bh2 / 2), p.info); d.textCenter(bx + bw / 2, top + 15, s.mode, p.infoInk, mf);
+      if (k === "inst") { d.rect(bx, top + 10, bw, bh2, p.info); d.rect(bx + 2, top + 12, bw - 4, bh2 - 4, p.bg); d.textCenter(bx + bw / 2, top + 15, s.mode, p.info, mf); }
+      else { d.round(bx, top + 10, bw, bh2, Math.floor(bh2 / 2), p.info); d.textCenter(bx + bw / 2, top + 15, s.mode, p.infoInk, mf); }
     }
     var dh = tall ? 190 : 150, digits = s.timer, dw = digits.length * Math.round(dh * 0.66);
-    var ex = seg(d, 30, top + (tall ? 52 : 40), dh, digits, ink);
+    if (k === "inst") ghost(d, 30, top + (tall ? 52 : 40), dh, digits, p.ghost);
+    var ex = seg(d, 30, top + (tall ? 52 : 40), dh, digits, dcol);
     if (s.unit) d.text(ex + 4, top + (tall ? 52 : 40) + dh - (tall ? 40 : 30), s.unit, ink, tall ? "xl" : "l");
     if (s.sub) d.text(30, top + mh - (tall ? 40 : 30), s.sub, ink, tall ? "std" : "s");
     if (tall) {
@@ -984,7 +1022,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     } else {
       var rx = 12 + mw + gap, rw = w - rx - 12, sh = Math.floor((mh - 3 * 8) / 4);
       [["Cyl 1", s.t1 + "\u00b0", chtCol(p, s.t1, s.lim)], ["Cyl 2", s.t2 + "\u00b0", chtCol(p, s.t2, s.lim)], ["RPM", s.rpm], ["Rx", s.rxv]].forEach(function (t, i) {
-        var y = top + i * (sh + 8); d.round(rx, y, rw, sh, 8, p.tile);
+        var y = top + i * (sh + 8); box(d, rx, y, rw, sh, 8);
         d.text(rx + 10, y + Math.floor((sh - 18) / 2), t[0], p.sub, "s"); d.textRight(rx + rw - 10, y + Math.floor((sh - 25) / 2), t[1], t[2] || p.text, "std");
       });
     }
