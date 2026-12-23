@@ -127,10 +127,11 @@ return function(M)
   M.widget = {}
   local W = M.widget
 
-  -- No core.init here: it binds the model and reads its whole log, ~94k instructions on
-  -- a 1,000-flight log, and Ethos 26.2 aborted an over-budget create without pcall
-  -- catching it (Nice Flight; BEST_PRACTICES: create under 3k whatever the data). The
-  -- first wakeup does it (counterTick); until then paint shows "Loading...".
+  -- No core.init here: it binds the model and starts the log read (4.0.0 read the whole
+  -- log, ~94k instructions at 1,000 flights), and Ethos 26.2 aborted an over-budget
+  -- create without pcall catching it (Nice Flight; BEST_PRACTICES: create under 3k
+  -- whatever the data). The first wakeup binds; the log is then read one 2 KB step a
+  -- wakeup (cnt_core stepLoad); until it is read paint shows "Loading...".
   function W.create(widget)
     widget.pending, widget.createdAt = {}, os.clock()
     return widget
@@ -143,7 +144,7 @@ return function(M)
     if perf.lastWake and t0 >= perf.lastWake and t0 - perf.lastWake > perf.gapMax then perf.gapMax = t0 - perf.lastWake end
     perf.lastWake = t0
     local ok, err = pcall(counterTick)
-    if ok and widget.applyLater and core.ready() then
+    if ok and widget.applyLater and core.ready() and not core.busy() then
       widget.applyLater = nil
       ok, err = pcall(config.apply, widget)
       pcall(core.view, os.time())        -- paint reads the cached view: rebuild it now
@@ -213,6 +214,6 @@ return function(M)
     storage.write("cfgAt", cfg.at)
     -- undo, erase and flights before act on the log: before it is read they wait for
     -- the first wakeup that has it (W.wakeup), so nothing picked is dropped
-    if core.ready() then config.apply(widget) else widget.applyLater = true end
+    if core.ready() and not core.busy() then config.apply(widget) else widget.applyLater = true end
   end
 end

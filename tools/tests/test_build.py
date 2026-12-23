@@ -167,9 +167,25 @@ with tempfile.TemporaryDirectory() as tmp:
     a["modules"]["core"] = ["tools/build.py"]
     try:
         build.module_files(a)
-        check("a file outside shared/ and the app is refused", False, "accepted")
+        check("a file outside the app's folder is refused", False, "accepted")
     except build.BuildError as e:
-        check("a file outside shared/ and the app is refused", "neither shared" in str(e), e)
+        check("a file outside the app's folder is refused", "outside the app's folder" in str(e), e)
+
+    # one app per repo: a Lua module planted outside src/ is refused, and the name must match
+    with open(build.app_json_path(None), encoding="utf-8") as f:
+        repo_app = json.load(f)["id"]
+    a = build.load_app(repo_app)
+    a["modules"]["core"] = a["modules"]["core"] + ["template/app/x_later.lua"]
+    try:
+        build.module_files(a)
+        check("a Lua module outside src/ is refused", False, "accepted")
+    except build.BuildError as e:
+        check("a Lua module outside src/ is refused", "outside the app's folder src/" in str(e), e)
+    try:
+        build.load_app("notthisapp")
+        check("an app name that is not src/app.json's id is refused", False, "accepted")
+    except build.BuildError as e:
+        check("an app name that is not src/app.json's id is refused", "not 'notthisapp'" in str(e), e)
 
     # release checks
     a = copy.deepcopy(a0)

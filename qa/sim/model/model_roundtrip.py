@@ -48,6 +48,7 @@ class Sim:
         self.root = os.path.abspath("qa-sim-radio/model-%s-%s" % (RADIO, tag))
         shutil.rmtree(self.root, ignore_errors=True)
         os.makedirs(os.path.join(self.root, "models"))
+        os.makedirs(os.path.join(self.root, "macros"))
         for name, src in (seed_models or {}).items():
             shutil.copy(src, os.path.join(self.root, "models", name))
         self.log = open(os.path.join(OUT, "sim-%s.log" % tag), "w")
@@ -113,6 +114,12 @@ def edit(m):
          "negative": True, "activeCondition": None, "delayOn": 10, "delayOff": 0, "minDuration": 0,
          "maxDuration": 0, "confirmOn": False, "confirmOff": False, "checkInterval": 0},
     ]
+    # one free mix per stick (analog 0-3 -> CH1-CH4), so the endpoints show in the outputs
+    m["mixes"] = (m.get("mixes") or []) + [
+        {"name": "QA ch%d" % (i + 1), "activeFlightModes": [0], "activeCondition": None, "key": "free",
+         "channels": [{"index": i + 1, "invert": False}], "input": sref("analog", i), "operation": 0,
+         "actions": [{"key": "weight", "activeCondition": None, "weight": {"defaultValue": 100, "rates": []}}]}
+        for i in range(4)]
     if m.get("timers"):
         m["timers"][0].update({"name": "QA flight", "mode": 1, "startValue": 600, "alarmValue": 60})
     if m.get("trims"):
@@ -124,6 +131,7 @@ def edit(m):
 
 CHECKS = [
     ("name", lambda m: m.get("name"), "QA ROUNDTRIP"),
+    ("free mixes", lambda m: len([x for x in (m.get("mixes") or []) if x.get("key") == "free"]), 4),
     ("CH1 limitMin", lambda m: m["channels"][0].get("limitMin"), -80),
     ("CH1 limitMax", lambda m: m["channels"][0].get("limitMax"), 90),
     ("CH1 center (subtrim)", lambda m: m["channels"][0].get("center"), 5),
@@ -190,11 +198,38 @@ after = s.model("model-after-apply.json")
 if after is None or compare("applied", after):
     FAILS.append("apply")
 note("channel outputs (sticks: index 0-3)")
+got = {}
 for v in (0, 100, -100):
-    for i in range(4):
-        cmd("setAnalog", i, v)
-    time.sleep(1)
-    outputs("sticks %+d" % v)
+    rs = [cmd("setAnalog", i, v) for i in range(4)]
+    time.sleep(1.5)
+    note("  setAnalog %+d: %s" % (v, json.dumps(rs[0])[:120]))
+    got[v] = outputs("sticks %+d" % v)
+def ch(v, n):
+    try:
+        return float(got[v][n])
+    except Exception:
+        return None
+for label, val, want in [("CH1 centre = subtrim", ch(0, 0), 5.0), ("CH2 centre = subtrim", ch(0, 1), -3.5),
+                         ("CH1 top stops at +90", ch(100, 0), 90.0), ("CH1 bottom stops at -80", ch(-100, 0), -80.0),
+                         ("CH3 top stops at +75", ch(100, 2), 75.0)]:
+    ok = val is not None and abs(val - want) < 0.6
+    note("  %-4s %-26s want %s, radio sends %s" % ("ok" if ok else "DIFF", label, want, val))
+    if not ok:
+        FAILS.append("outputs")
+note("controls:", json.dumps(cmd("getControls"))[:400])
+for i in range(4):
+    cmd("setAnalog", i, 0)
+# the same seen from Lua: the sticks and channels as the firmware reports them
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qa_sticks.lua"), os.path.join(s.root, "macros", "qa_sticks.lua"))
+note("macro:", json.dumps(cmd("startMacro", "/macros/qa_sticks.lua", 60000, timeout=90))[:300])
+lg = cmd("getLog")
+for l in (lg.get("lines") or lg.get("log") or []):
+    l = l if isinstance(l, str) else json.dumps(l)
+    if "QA " in l or "rror" in l:
+        note("  log:", l[:250])
+got_lua = outputs("after Lua +100")
+s.shot("m-03-sticks-up")
+note("base mixes:", json.dumps(base.get("mixes"))[:300], "| preflightChecks:", json.dumps(base.get("preflightChecks"))[:300])
 for i in range(4):
     cmd("setAnalog", i, 0)
 note("trims:", json.dumps(cmd("getTrims"))[:200])

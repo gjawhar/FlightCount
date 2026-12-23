@@ -24,7 +24,7 @@ and `gh api` returns 403 when creating a release.
 | | Flight Count | Wingman |
 | --- | --- | --- |
 | Repo | `gjawhar/FlightCount` | `gjawhar/Wingman` (private until Gihad makes it public, before its first release) |
-| app.json | `apps/flightcount/app.json` | `apps/wingman/app.json` in its repo |
+| app.json | `src/app.json` | `src/app.json` in its repo |
 | Folder, key | `FlightCount4`, `flcnt40` | `Wingman`, `flcnt20` |
 | Tag | `flightcount-v4.0.0` | `wingman-v4.0.0` |
 | ZIP | `FlightCount-v4.0.0.zip` (app.json `zipName`) | `Wingman-v4.0.0.zip` |
@@ -45,7 +45,7 @@ unless all agree:
 1. `app.json` `version` (the only place a person types it)
 2. `app.lua` in the built folder (written from app.json; main.lua shows it on the Version row through the app)
 3. `ethos_lua_manifest.json` in the ZIP (written from app.json)
-4. the first heading of `apps/<app>/RELEASE_NOTES.md`
+4. the first heading of `src/RELEASE_NOTES.md`
 5. the tag, `<tagPrefix><version>`
 
 ## Steps
@@ -53,7 +53,7 @@ unless all agree:
 ### 1-2. Scope and notes
 
 - Product management freezes the scope; nothing else goes in.
-- Copywriting writes the notes from its template into `apps/<app>/RELEASE_NOTES.md`:
+- Copywriting writes the notes from its template into `src/RELEASE_NOTES.md`:
   first heading `# <App> <version>`, then the body exactly as it will be pasted on GitHub
   (headline sentence, bold-titled bullets, "Your flight counts ... are kept", install line).
 
@@ -61,7 +61,7 @@ unless all agree:
 
 ```
 bash tools/setup_dev.sh                                   # fresh container only
-python3 tools/build.py <app> --release <tagPrefix><version>
+python3 tools/build.py --release <tagPrefix><version>
 ```
 
 This assembles `dist/<Folder>/`, lints it, load-checks it under Lua 5.4 (power-up loads
@@ -90,7 +90,7 @@ the same PR.
 ### 5. Merge
 
 Gihad squash-merges the PR to main. The ZIP is then rebuilt from the merge commit
-(`git checkout <merge sha>`, then `python3 tools/build.py <app> --release <tag>`; build.py
+(`git checkout <merge sha>`, then `python3 tools/build.py --release <tag>`; build.py
 builds from the working tree) so it matches what the tag will point at.
 
 ### 6. Tag and publish (Gihad's Chrome, Claude in Chrome)

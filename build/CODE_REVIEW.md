@@ -1,14 +1,14 @@
 # Code review SOP and checklist (build role)
 
-Status: proposal, 2026-12-21. Build signs off code review on every PR and every change
-under `shared/`. QA signs off separately (tests, simulator, acceptance criteria).
+Status: proposal, 2026-12-21. Build signs off code review on every PR that
+changes `src/`, `template/` or `tools/`. QA signs off separately (tests, simulator, acceptance criteria).
 
 ## SOP
 
 1. **Before review starts** the PR must show, in its description:
    - the use case ids it implements (product management) and the approved mockup link (design);
    - the copywriting sign-off for any new or changed words;
-   - `python3 tools/build.py <app>` OK for every app it touches (all apps if `shared/` changed);
+   - `python3 tools/build.py` OK (and `python3 tools/build.py template` if `template/` or `tools/` changed);
    - harness, smoke and render runs green, with the budget table from the smoke output.
    Missing any of these: build replies "not ready for review" with the list and stops.
 2. **Read the diff against the standard.** Go through the checklist below. Every finding
@@ -37,7 +37,7 @@ or one refactor step per PR. A refactor PR changes no behaviour and says so.
 - [ ] No globals, no `require`; dependencies read from `M` and listed earlier in app.json.
 - [ ] Locals declared above first use.
 - [ ] Pure logic stays pure; Ethos calls only in modules allowed to make them.
-- [ ] Shared code only if a second app uses it; app code does not leak into `shared/`.
+- [ ] Every module is in `src/`; no code copied in from the other app's repo without a spec reason.
 - [ ] Rare pages are lazy modules.
 
 ### Stored settings (BEST_PRACTICES 2)
