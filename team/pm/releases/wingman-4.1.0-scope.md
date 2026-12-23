@@ -46,3 +46,16 @@ Starts after the Wingman 4.0.0 field test. Same key (flcnt20), folder (scripts/W
 ## How we'll know it worked
 - At the field Gihad doesn't touch the radio between start-up and landing, apart from the tuning switches.
 - No phase is ever wrong for more than 2 s in the field-test log (QA reads diag.csv phase rows).
+
+## Added to 4.1.1 (Gihad, 2026-12-23 19:38 UTC): phases follow the low idle switch and the timer
+Gihad asked for this in 4.1.1, not 4.1.2, so he can test it on the bench before a field test. Brief: W-25 "proposed change", now Agreed.
+- New optional "Low idle switch" row.
+- Start to Warm-up when it turns on from off. With no switch set, the rule is RPM above 1,000 for 2 s.
+- High idle changes nothing.
+- Warm-up to Flight when the chosen Ethos timer starts. With no timer, the counter trigger.
+- Low idle in the air is ignored. A timer paused or reset in flight stays on Flight.
+- A switch already on or a timer already running at power-up doesn't count.
+- An aborted warm-up goes back to Start when the ignition goes off.
+- The timer started but no flight was counted (a bench test): no report is written, and the screen goes back to Start when the ignition goes off, when telemetry that was present is lost for 10 s, or when the timer is reset.
+- Counting, the run-up takeoff moment and recording are unchanged.
+- QA: harness cases for each edge case. The first 1.6.6 sitting confirms the timer read (running() or a changing value).

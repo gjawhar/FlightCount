@@ -14,6 +14,7 @@ Newest first. Only Gihad's decisions (or explicit approvals). Pending recommenda
 | 2026-12-21 | Now: Flight Count (adaptive to widget size) and Plane health (working name; today's Wingman assistant kept exactly, full screen) plus a per-plane engine profile | Gihad ("Yep" to plan) |
 | 2026-12-21 | Live monitor belongs with plane health; health covers engine and electronics (voltage sag, link) | Gihad |
 | 2026-12-21 | Code strategy: two repos, no shared code; the FlightCountData spec is the contract, with a compatibility test in both repos | Gihad |
+| 2026-12-23 19:38 | W-25 change in 4.1.1: low idle switch starts Warm-up, timer start begins Flight (fallbacks RPM 2 s and counter trigger); screen only | Gihad |
 | 2026-12-23 04:23 | Flight screen (W-25..W-30) agreed: phases move on their own (engine start, counter trigger, report written, ignition live again); default points timer 1:00/0:00, fuel 30%/15% of tank; phases replace the live screen and live switch; new settings rows; Flat style, rounded digits | Gihad (design thread) |
 | 2026-12-21 17:46 | Brief approved with all remaining decisions as recommended (A1); today's code is the reference (A2); 15 BEST_PRACTICES additions approved (A3); fast lane for unchanged Keep screens (A5); Gihad's radio on Ethos 1.6.6 (A4) | Gihad |
 | 2026-12-21 17:39 | W-07: full-throttle RPM drops the first 1 s of every in-air full-throttle run (not counted toward the 10 s); the FT RPM row relearns once (5 flights) on upgrade. Lifts the RPM-rule hold for this item only; glitch filter stays on hold | Gihad (card) |
