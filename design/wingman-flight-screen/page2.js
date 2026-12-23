@@ -9,7 +9,7 @@
   function set(s, list, w, h, th) { var r = row(s); list.forEach(function (x) { shot(r, x[1], w, h, function (d, w, h) { S[x[2]](d, w, h, ST[x[0]]); }, th || "dark"); }); }
 
   var s1 = section("start", "1. Start: is it safe, is it live",
-    "The plane's name and picture (from the Ethos model settings) so you know the right model is loaded, shown only in this phase. Both switches big, green means live, as on your planes. When both are green, \"Ready to start\". The batteries along the bottom.");
+    "The plane's name and picture (from the Ethos model settings) so you know the right model is loaded, shown only in this phase. Both switches big, green means live, as on your planes. When both are green, \"Ready to start\". Along the bottom: the plane battery (one battery feeds receiver and ignition) and the radio battery.");
   set(s1, [["off", "Both off", "start"], ["power", "Airplane on, ignition off", "start"], ["ready", "Both live: ready to start", "start"]], 800, 480);
   set(s1, [["off", "Standard 784x294, both off", "start"], ["ready", "Standard, ready", "start"]], 784, 294);
 

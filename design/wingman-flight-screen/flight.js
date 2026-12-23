@@ -50,11 +50,11 @@
     sw(d, rx, top + sh + gap, rw, sh, "IGNITION", s.ig, "LIVE", tall);
     var msg = s.pw && s.ig ? "Ready to start" : s.pw ? "Ignition off" : "Power off";
     d.text(rx + 4, top + 2 * sh + gap + (tall ? 8 : 4), msg, s.pw && s.ig ? p.acc : p.sub, tall ? "l" : "std");
-    if (!tall) d.textRight(w - 14, top + 2 * sh + gap + 8, "Rx " + s.rxv + ", Ign " + s.igv, p.sub, "s");
+    if (!tall) d.textRight(w - 14, top + 2 * sh + gap + 8, "Plane " + s.rxv + ", Tx " + s.txv, p.sub, "s");
     if (tall) {
       var by = h - bh - 8, tw = Math.floor((w - 24 - gap) / 2);
-      small(d, 12, by, tw, bh, "Rx battery", s.rxv, s.rxLow ? p.warn : null, tall);
-      small(d, 12 + tw + gap, by, tw, bh, "Ignition battery", s.igv, null, tall);
+      small(d, 12, by, tw, bh, "Plane battery", s.rxv, s.rxLow ? p.warn : null, tall);
+      small(d, 12 + tw + gap, by, tw, bh, "Radio (Tx) battery", s.txv, null, tall);
     }
   };
   function chtCol(p, v, lim) { return v >= lim ? p.bad : v < 150 ? p.sub : p.text; }
@@ -111,7 +111,7 @@
     d.c.save(); d.c.translate(0, top); E.screens.report(d, w, h - top, F.report, cl(F.idle, { tileStatus: { text: "Trigger SF\u2193", kind: "sub" } })); d.c.restore();
   };
   function cl(o, x) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in x) r[k] = x[k]; return r; }
-  var base = { name: "SKYWING 88", fm: "Normal", rxv: "7.9 V", igv: "7.4 V", lim: 375, idle: "1,850", idleRpm: 1850 };
+  var base = { name: "SKYWING 88", fm: "Normal", rxv: "7.9 V", txv: "7.6 V", lim: 375, idle: "1,850", idleRpm: 1850 };
   var ST = {
     off:    cl(base, { phase: 0, pw: false, ig: false }),
     power:  cl(base, { phase: 0, pw: true, ig: false }),
