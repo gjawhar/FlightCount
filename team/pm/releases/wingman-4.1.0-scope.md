@@ -1,6 +1,6 @@
-# Release scope: Wingman 4.1.0, flight screen by phase (DRAFT)
+# Release scope: Wingman 4.1.0, flight screen by phase
 
-Date 2026-12-23. Owner: PM. Status: draft. It waits on Gihad's four open points (brief W-25..W-30, "Open points").
+Date 2026-12-23. Owner: PM. Status: AGREED. Gihad said "Yes on all" (04:23 UTC) to the four open points as recommended. He also chose the Flat style with a redone day mode and rounded timer digits. Copy's words are agreed: LAND SOON, FUEL LOW, "Plane power switch", units in the field, tuning text up to 12 characters. Warm-up shows no usual idle figure (not-doing: low RPM tracking).
 Mockups approved by Gihad on 2026-12-23: https://claude.ai/artifact/DyU2nxbUbStNTzf5JoEC4z (sources in team/design/wingman-flight-screen/).
 Starts after the Wingman 4.0.0 field test. Same key (flcnt20), folder (scripts/Wingman/) and data (FlightCountData spec 1.1). No spec change is expected, because the phase screen only reads.
 
