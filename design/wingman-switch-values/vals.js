@@ -16,12 +16,13 @@
     var dh = tall ? Math.min(96, h - 52) : Math.min(58, h - 34), dy = y + h - dh - (tall ? 16 : 10);
     var uf = tall ? "lb" : "b", uw = unit ? d.measure(uf, unit)[0] + 6 : 0;
     var nw = numW(d, num, dh), right = x + w - 18;
-    if (warn) {
-      var lf = tall ? "b" : "sb", lw = d.measure(lf, "Low")[0], pw2 = lw + nw + uw + 44, px = x + w - 10 - pw2, py = dy - 8, ph = dh + 16;
-      d.round(px, py, pw2, ph, 14, p.warn);
-      d.text(px + 14, dy + dh - d.measure(lf, "Low")[1], "Low", "#1b1f26", lf);
-      H.digits(d, px + 26 + lw, dy, dh, num, "#1b1f26");
-      if (unit) d.text(px + 26 + lw + nw + 6, dy + dh - d.measure(uf, unit)[1] + 2, unit, "#1b1f26", uf);
+    if (warn) {   // 3.1.0 live-screen rule: green 7.6 V and up, yellow 7.4 to 7.6 ("Low"), red under 7.4 ("Very low")
+      var red = warn === "red", word = red ? "Very low" : "Low", pc = red ? "#c62828" : p.warn, pk = red ? "#ffffff" : "#1b1f26";
+      var lf = tall ? "b" : "sb", lw = d.measure(lf, word)[0], pw2 = lw + nw + uw + 44, px = x + w - 10 - pw2, py = dy - 8, ph = dh + 16;
+      d.round(px, py, pw2, ph, 14, pc);
+      d.text(px + 14, dy + dh - d.measure(lf, word)[1], word, pk, lf);
+      H.digits(d, px + 26 + lw, dy, dh, num, pk);
+      if (unit) d.text(px + 26 + lw + nw + 6, dy + dh - d.measure(uf, unit)[1] + 2, unit, pk, uf);
       return;
     }
     var col = dim ? (p.edge ? "#5fae80" : "#25a157") : ink;   // opaque dim, so overlapping shapes stay even
@@ -129,7 +130,8 @@
     power:   cl(base, { pw: true, ig: false, volt: "7.9 V" }),
     ready:   cl(base, { pw: true, ig: true, volt: "7.9 V", rpm: "0 RPM" }),
     running: cl(base, { pw: true, ig: true, volt: "7.8 V", rpm: "2,340 RPM", msg: "Engine running" }),
-    low:     cl(base, { pw: true, ig: true, volt: "6.9 V", low: true, rpm: "0 RPM" }),
+    low:     cl(base, { pw: true, ig: true, volt: "7.5 V", low: true, rpm: "0 RPM" }),
+    vlow:    cl(base, { pw: true, ig: true, volt: "7.2 V", low: "red", rpm: "0 RPM" }),
     norx:    cl(base, { pw: true, ig: true, volt: "--", rpm: "--" }),
     longest: cl(base, { pw: true, ig: true, volt: "12.6 V", low: true, rpm: "8,888 RPM", msg: "Engine running" }),
     radioLow: cl(base, { pw: true, ig: true, volt: "7.9 V", rpm: "0 RPM", txv: "6.9 V", txLow: true }),
@@ -137,9 +139,10 @@
     s3ready: cl(base, { name: "P51 1100mm NO G", pw: true, ig: true, volt: "7.9 V", rpm: "0 RPM", t1: 64, t2: 66 }),
     s3cold:  cl(base, { name: "P51 1100mm NO G", pw: true, ig: true, volt: "7.8 V", rpm: "2,340 RPM", t1: 121, t2: 134, msg: "Engine running, 0 min 40 s" }),
     s3warm:  cl(base, { name: "P51 1100mm NO G", pw: true, ig: true, volt: "7.8 V", rpm: "1,910 RPM", t1: 214, t2: 222, msg: "Engine running, 3 min 10 s" }),
-    s3hot:   cl(base, { name: "P51 1100mm NO G", pw: true, ig: true, volt: "6.9 V", low: true, rpm: "6,840 RPM", t1: 352, t2: 381, msg: "Engine running, 5 min 02 s" }),
+    s3low:   cl(base, { name: "P51 1100mm NO G", pw: true, ig: true, volt: "7.5 V", low: true, rpm: "1,910 RPM", t1: 214, t2: 222, msg: "Engine running, 3 min 10 s" }),
+    s3hot:   cl(base, { name: "P51 1100mm NO G", pw: true, ig: true, volt: "7.2 V", low: "red", rpm: "6,840 RPM", t1: 352, t2: 381, msg: "Engine running, 5 min 02 s" }),
     warm:    cl(base, { phase: 1, volt: "7.8 V", bigRpm: "1,910", t1: 214, t2: 222, run: "2 min 10 s" }),
-    warmLow: cl(base, { phase: 1, volt: "6.9 V", low: true, bigRpm: "1,910", t1: 214, t2: 222, run: "2 min 10 s" })
+    warmLow: cl(base, { phase: 1, volt: "7.5 V", low: true, bigRpm: "1,910", t1: 214, t2: 222, run: "2 min 10 s" })
   };
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function section(id, title, intro) { var s = el("section", "sec"); s.id = id; s.appendChild(el("h2", null, title));
@@ -161,22 +164,23 @@
     "Your words: \"The voltage should be in the ON button when the airplane is on. The RPM should be in the ignition button when ignition is active.\"\n" +
     "Plane power button: when on, the plane battery voltage sits on the right of the button. Ignition button: when live, the engine RPM, with no \"RPM\" label (the button already says Ignition). Updated after your note \"Larger font... Bold as well\": the values are drawn with the same bold Rounded digits as the timer, about twice the height of ON (Ethos's biggest font is 49 px and has no bold), with V in bold. When a switch is off, its button shows only OFF.\n" +
     "No reading yet (receiver not talking, or no sensor): the value shows as dimmed dashes, \"--\" (the button label says what is missing). Engine not turning: \"0\", which also tells you the sensor is alive. Longest values checked: \"8,888\" RPM and \"Low 12.6 V\".\n" +
-    "Low battery: the button stays green, because the switch is still on, and the voltage gets a yellow pill with the word \"Low\", so colour never stands alone.\n" +
+    "Low battery, same levels as today's live screen: 7.6 V and up plain; 7.4 to 7.6 V a yellow pill with \"Low\"; under 7.4 V a red pill with \"Very low\". The button stays green because the switch is still on, and the word means colour never stands alone.\n" +
     "The separate Plane battery tile on Start goes: it would repeat the button. The radio battery moves to a small line beside the plane name, which gives the picture and buttons the bottom row. On Warm-up, the Power on chip carries the voltage and the footer drops it; the big RPM there is unchanged. Flight and Report are unchanged.\n" +
     "Planned for the version after 4.1.1. Mock-ups only; nothing is built from this.");
   var s1 = section("night", "Start at night: full screen 800x480",
     "Off, power on, both live (engine not turning), engine running, low battery, and no reading yet.");
   set(s1, [["off", "Both off"], ["power", "Plane on, ignition off"], ["ready", "Both live, ready to start"]], 800, 480, "dark");
-  set(s1, [["running", "Engine running"], ["low", "Plane battery low"], ["norx", "No reading yet"]], 800, 480, "dark");
-  set(s1, [["radioLow", "Radio battery low"], ["longest", "Longest values: 8,888 and Low 12.6 V"]], 800, 480, "dark");
+  set(s1, [["running", "Engine running"], ["low", "Plane battery low (7.4 to 7.6 V)"], ["norx", "No reading yet"]], 800, 480, "dark");
+  set(s1, [["vlow", "Plane battery very low (under 7.4 V)"], ["radioLow", "Radio battery low"], ["longest", "Longest values: 8,888 and Low 12.6 V"]], 800, 480, "dark");
   var s2 = section("day", "Start in day mode: full screen 800x480", "The same states in the day palette.");
   set(s2, [["off", "Both off"], ["power", "Plane on, ignition off"], ["ready", "Both live, ready to start"]], 800, 480, "light");
-  set(s2, [["running", "Engine running"], ["low", "Plane battery low"], ["norx", "No reading yet"]], 800, 480, "light");
+  set(s2, [["running", "Engine running"], ["low", "Plane battery low (7.4 to 7.6 V)"], ["vlow", "Very low (under 7.4 V)"]], 800, 480, "light");
   var s3 = section("std", "Standard 784x294, night and day", "At this size the digits are about 58 px tall, still more than twice the size of ON.");
   set(s3, [["ready", "Night, ready"], ["running", "Night, engine running"], ["low", "Night, battery low"]], 784, 294, "dark");
   set(s3, [["norx", "Night, no reading yet"], ["power", "Night, ignition off"], ["radioLow", "Night, radio battery low"]], 784, 294, "dark");
   set(s3, [["longest", "Night, longest values"]], 784, 294, "dark");
-  set(s3, [["ready", "Day, ready"], ["running", "Day, engine running"], ["low", "Day, battery low"]], 784, 294, "light");
+  set(s3, [["ready", "Day, ready"], ["low", "Day, battery low"], ["vlow", "Day, battery very low"]], 784, 294, "light");
+  set(s3, [["vlow", "Night, battery very low"]], 784, 294, "dark");
   var s4 = section("warm", "Warm-up: the chips carry the voltage",
     "The only change on Warm-up: \"Power on, 7.8 V\" in the green chip (yellow \"Power on, low 6.9 V\" when low), and the footer keeps just the running time.");
   set(s4, [["warm", "Night", warm], ["warmLow", "Night, battery low", warm]], 800, 480, "dark");
@@ -188,16 +192,18 @@
     "Picture: this is the picture from your P51 photo, standing in for each plane's own Ethos model picture (the radio copies on the Mac hold the model files but not the pictures, which live in the radio's bitmaps folder). The drawn plane is gone.");
   function set3(sec, list, w, h, th) { var r = row(sec); list.forEach(function (x) { shot(r, x[1], w, h, start3, x[0], th); }); }
   set3(s6, [["s3off", "Both off"], ["s3ready", "Ready to start"], ["s3cold", "Engine running, still cold"]], 800, 480, "dark");
-  set3(s6, [["s3warm", "Warm, ready to fly"], ["s3hot", "Hot cylinder 2, battery low"]], 800, 480, "dark");
+  set3(s6, [["s3warm", "Warm, ready to fly"], ["s3low", "Battery low (yellow)"], ["s3hot", "Hot cylinder 2, battery very low (red)"]], 800, 480, "dark");
   set3(s6, [["s3ready", "Day, ready"], ["s3cold", "Day, still cold"], ["s3warm", "Day, warm"]], 800, 480, "light");
-  set3(s6, [["s3cold", "Standard, night, cold"], ["s3warm", "Standard, night, warm"], ["s3hot", "Standard, night, hot + low"]], 784, 294, "dark");
-  set3(s6, [["s3ready", "Standard, day, ready"], ["s3warm", "Standard, day, warm"]], 784, 294, "light");
+  set3(s6, [["s3low", "Day, battery low"], ["s3hot", "Day, hot + very low"]], 800, 480, "light");
+  set3(s6, [["s3cold", "Standard, night, cold"], ["s3warm", "Standard, night, warm"], ["s3hot", "Standard, night, hot + very low"]], 784, 294, "dark");
+  set3(s6, [["s3ready", "Standard, day, ready"], ["s3low", "Standard, day, low"], ["s3hot", "Standard, day, very low"]], 784, 294, "light");
+  set3(s6, [["s3low", "Standard, night, low"]], 784, 294, "dark");
   var s7 = section("lost", "What goes with the Warm-up screen",
     "Kept on Start: RPM (already in the Ignition button, same big digits), both cylinder temps with the bar to the limit and the red tick, the cold cue (grey temps and bars), the running time (in the status line), plane voltage (in the ON button).\n" +
     "Smaller than before: the temps (XXL 49 px instead of the big Warm-up tiles) and their bars.\n" +
     "Gone: the Warm-up screen itself and its Power on / Ignition live chips (the big buttons say the same). The model name and picture now stay up until takeoff, not only before the engine starts.\n" +
     "Low idle switch: its only job is moving Start to Warm-up, so with no Warm-up it would do nothing. Recommendation: drop that settings row (a saved switch is simply ignored). The 1,000 RPM fallback goes too.");
   var s5 = section("words", "New words for copy",
-    "\"Engine running\" (Start message once the RPM is above zero; today it would still say Ready to start). \"Low\" in the voltage pill. No \"RPM\" label in the Ignition button. \"--\" for no reading. \"Radio battery low 6.9 V\" in yellow. (Copy checked these: F03.) \"Radio battery 7.6 V\" on the name row. \"Power on, 7.8 V\" and \"Power on, low 6.9 V\" on the Warm-up chip.");
+    "\"Engine running\" (Start message once the RPM is above zero; today it would still say Ready to start). \"Low\" (yellow) and \"Very low\" (red) in the voltage pill. No \"RPM\" label in the Ignition button. \"--\" for no reading. \"Radio battery low 6.9 V\" in yellow. (Copy checked these: F03.) \"Radio battery 7.6 V\" on the name row. \"Power on, 7.8 V\" and \"Power on, low 6.9 V\" on the Warm-up chip.");
   }
 })();
