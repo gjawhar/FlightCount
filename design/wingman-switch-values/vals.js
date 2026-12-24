@@ -205,12 +205,6 @@
   set3(s6, [["s3cold", "Standard, night, cold"], ["s3warm", "Standard, night, warm"], ["s3hot", "Standard, night, hot + very low"]], 784, 294, "dark");
   set3(s6, [["s3ready", "Standard, day, ready"], ["s3low", "Standard, day, low"], ["s3hot", "Standard, day, very low"]], 784, 294, "light");
   set3(s6, [["s3low", "Standard, night, low"]], 784, 294, "dark");
-  var s8 = section("startmode", "Tuning mode on Start (to show you; not approved to build)",
-    "If a tuning mode switch is on, its words show as the same blue badge as on Flight, right beside the plane name, so you see it before takeoff. Two or more on: the first one plus \"+1\". Shown with the longest words allowed (12 characters).");
-  set3(s8, [["s3mode1", "One mode on, night"], ["s3mode2", "Two on, night"]], 800, 480, "dark");
-  set3(s8, [["s3mode1", "One mode on, day"], ["s3mode2", "Two on, day"]], 800, 480, "light");
-  set3(s8, [["s3mode1", "Standard, night, one on"], ["s3mode2", "Standard, night, two on"]], 784, 294, "dark");
-  set3(s8, [["s3mode1", "Standard, day, one on"], ["s3mode2", "Standard, day, two on"]], 784, 294, "light");
   var s7 = section("lost", "What goes with the Warm-up screen",
     "Kept on Start: RPM (already in the Ignition button, same big digits), both cylinder temps with the bar to the limit and the red tick, the cold cue (grey temps and bars), the running time (in the status line), plane voltage (in the ON button).\n" +
     "Smaller than before: the temps (XXL 49 px instead of the big Warm-up tiles) and their bars.\n" +

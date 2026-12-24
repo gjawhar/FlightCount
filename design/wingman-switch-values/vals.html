@@ -16,7 +16,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
 </style></head><body>
 <header><h1>Wingman flight screen: voltage and RPM in the switch buttons</h1>
 <p class="lede">For the version after 4.1.1. Starts from what 4.1.1 draws today (the same screens as 4.1.0) and changes only Start and the Warm-up chips.</p></header>
-<nav><a href="#about">What changes</a><a href="#night">Night</a><a href="#day">Day</a><a href="#std">Standard</a><a href="#warm">Warm-up</a><a href="#notemp">Temps on Start</a><a href="#startmode">Tuning on Start</a><a href="#lost">What goes</a><a href="#words">Words</a></nav>
+<nav><a href="#about">What changes</a><a href="#night">Night</a><a href="#day">Day</a><a href="#std">Standard</a><a href="#warm">Warm-up</a><a href="#notemp">Temps on Start</a><a href="#lost">What goes</a><a href="#words">Words</a></nav>
 <main id="app"></main>
 <footer>Mock-ups for discussion, 24 Dec. Nothing is built. Current screens: https://claude.ai/artifact/DyU2nxbUbStNTzf5JoEC4z</footer>
 <script>/* @ds-bundle: {"format":4,"namespace":"EthosDS","components":[]} */
@@ -1338,12 +1338,6 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   set3(s6, [["s3cold", "Standard, night, cold"], ["s3warm", "Standard, night, warm"], ["s3hot", "Standard, night, hot + very low"]], 784, 294, "dark");
   set3(s6, [["s3ready", "Standard, day, ready"], ["s3low", "Standard, day, low"], ["s3hot", "Standard, day, very low"]], 784, 294, "light");
   set3(s6, [["s3low", "Standard, night, low"]], 784, 294, "dark");
-  var s8 = section("startmode", "Tuning mode on Start (to show you; not approved to build)",
-    "If a tuning mode switch is on, its words show as the same blue badge as on Flight, right beside the plane name, so you see it before takeoff. Two or more on: the first one plus \"+1\". Shown with the longest words allowed (12 characters).");
-  set3(s8, [["s3mode1", "One mode on, night"], ["s3mode2", "Two on, night"]], 800, 480, "dark");
-  set3(s8, [["s3mode1", "One mode on, day"], ["s3mode2", "Two on, day"]], 800, 480, "light");
-  set3(s8, [["s3mode1", "Standard, night, one on"], ["s3mode2", "Standard, night, two on"]], 784, 294, "dark");
-  set3(s8, [["s3mode1", "Standard, day, one on"], ["s3mode2", "Standard, day, two on"]], 784, 294, "light");
   var s7 = section("lost", "What goes with the Warm-up screen",
     "Kept on Start: RPM (already in the Ignition button, same big digits), both cylinder temps with the bar to the limit and the red tick, the cold cue (grey temps and bars), the running time (in the status line), plane voltage (in the ON button).\n" +
     "Smaller than before: the temps (XXL 49 px instead of the big Warm-up tiles) and their bars.\n" +
