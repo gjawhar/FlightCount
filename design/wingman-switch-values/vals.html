@@ -1222,7 +1222,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     var p = d.p, c = v == null ? p.sub : v >= 375 ? p.bad : v < 150 ? p.sub : p.text;
     H.box(d, x, y, w, h, 10);
     d.text(x + 12, y + 8, label, p.sub, tall ? "s" : "xs");
-    d.text(x + 12, y + (tall ? 30 : 22), v == null ? "--" : v + "\u00b0", c, tall ? "xxl" : "l");
+    d.text(x + 12, y + (tall ? 30 : 22), v == null ? "--" : v + "\u00b0", c, tall || h >= 90 ? "xxl" : "l");
     var bx = x + 12, bw = w - 24, bh = tall ? 8 : 6, by = y + h - (tall ? 18 : 12), frac = v == null ? 0 : Math.max(0, Math.min(1, (v - 100) / 275));
     d.rect(bx, by, bw, bh, p.bar); d.rect(bx, by, Math.round(bw * frac), bh, v != null && v < 150 ? p.sub : p.acc); d.rect(bx + bw - 2, by - 4, 2, bh + 8, p.bad);
   }
@@ -1231,7 +1231,20 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     d.text(14, top, s.name, p.text, tall ? "l" : "std");
     d.textRight(w - 14, top + (tall ? 8 : 4), (s.txLow ? "Radio battery low " : "Radio battery ") + s.txv, s.txLow ? p.warn : p.sub, tall ? "s" : "xs");
     top += tall ? 40 : 28;
-    var avail = h - top - 8, lw = Math.floor((w - 24 - gap) * (tall ? 0.40 : 0.36));
+    var avail = h - top - 8;
+    if (!tall) {   // Gihad 24 Dec: standard size, narrower buttons, temps between them and the picture
+      var pw3 = 236, tw3 = 150, px3 = 12, tx3 = px3 + pw3 + gap, bx3 = tx3 + tw3 + gap, bw3 = w - bx3 - 12;
+      photo(d, px3, top, pw3, avail);
+      var th3 = Math.floor((avail - gap) / 2);
+      temp(d, tx3, top, tw3, th3, "Cyl 1", s.t1, false); temp(d, tx3, top + th3 + gap, tw3, avail - th3 - gap, "Cyl 2", s.t2, false);
+      var sh3 = Math.floor((avail - 26 - gap) / 2);
+      vsw(d, bx3, top, bw3, sh3, "Plane power", s.pw, "ON", s.volt, s.low, false);
+      vsw(d, bx3, top + sh3 + gap, bw3, sh3, "Ignition", s.ig, "LIVE", s.rpm, false, false);
+      var msg3 = s.msg || (s.pw && s.ig ? "Ready to start" : s.pw ? "Ignition off" : "Power off");
+      d.text(bx3 + 4, top + 2 * sh3 + gap + 2, msg3, s.pw && s.ig ? p.acc : p.sub, msg3.length > 20 ? "s" : "std");
+      return;
+    }
+    var lw = Math.floor((w - 24 - gap) * 0.40);
     var th = tall ? 118 : 72, ph = avail - th - gap;
     photo(d, 12, top, lw, ph);
     var tw = Math.floor((lw - gap) / 2);
@@ -1304,6 +1317,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   set(s4, [["warm", "Standard 784x294", warm]], 784, 294, "dark");
   var s6 = section("notemp", "Option: temps on Start, no Warm-up screen",
     "Your question: \"If we add temp, can we get rid of the next screen?\" Yes. The two cylinder temps move under the model picture, with the same bar up to the limit (red tick), grey while cold, red over the limit. The status line carries the running time. The phase strip becomes Start, Flight, Report, and the screen goes Start to Flight when the timer starts (or the flight count switch, with no timer picked).\n" +
+    "Standard size (your note): the buttons are narrower and the temps sit in their own column between the picture and the buttons.\n" +
     "Picture: this is the picture from your P51 photo, standing in for each plane's own Ethos model picture (the radio copies on the Mac hold the model files but not the pictures, which live in the radio's bitmaps folder). The drawn plane is gone.");
   function set3(sec, list, w, h, th) { var r = row(sec); list.forEach(function (x) { shot(r, x[1], w, h, start3, x[0], th); }); }
   set3(s6, [["s3off", "Both off"], ["s3ready", "Ready to start"], ["s3cold", "Engine running, still cold"]], 800, 480, "dark");
