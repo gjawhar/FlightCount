@@ -35,8 +35,12 @@
     var w = Math.round(h * 0.5), gap = Math.round(h * 0.16), half = h / 2;
     for (var i = 0; i < str.length; i++) {
       var ch = str[i];
-      if (ch === ":" || ch === ",") {
+      if (ch === ":" || ch === "," || ch === ".") {
         var r = Math.max(3, Math.round(h * (k === "lcd" ? 0.045 : 0.06)));
+        if (ch === "." || (ch === "," && k === "round")) { var r3 = Math.max(3, Math.round(h * 0.07)); circ(d, x + r3, y + h - r3, r3, col);
+          if (ch === ",") { d.c.save(); d.c.strokeStyle = col; d.c.lineWidth = Math.max(2, r3 * 0.9); d.c.lineCap = "round"; d.c.beginPath();   // tail: a comma, never a decimal point
+            d.c.moveTo(x + r3 * 1.6, y + h - r3 * 0.4); d.c.lineTo(x + r3 * 0.5, y + h + r3 * 1.6); d.c.stroke(); d.c.restore(); }
+          x += 2 * r3 + Math.round(gap * 0.8); continue; }
         if (ch === ",") { d.rect(x, y + h - 2 * r, 2 * r, 2 * r + 4, col); x += 2 * r + gap; continue; }
         if (k === "lcd") { d.rect(x, y + h * 0.28, 2 * r, 2 * r, col); d.rect(x, y + h * 0.66, 2 * r, 2 * r, col); }
         else { circ(d, x + r, y + h * 0.3, r, col); circ(d, x + r, y + h * 0.7, r, col); }
