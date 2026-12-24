@@ -1147,12 +1147,12 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
       d.text(px + 26 + lw, wy, val, "#1b1f26", f);
       return;
     }
-    d.text(vx, wy, val, val.indexOf("--") === 0 ? (on ? "rgba(0,0,0,0.45)" : p.sub) : ink, f);
+    d.text(vx, wy, val, val === "--" ? (on ? "rgba(0,0,0,0.45)" : p.sub) : ink, f);
   }
   function start(d, w, h, s) {
     var p = d.p, tall = h >= 400, top = H.strip(d, w, s, tall), gap = 12;
     d.text(14, top, s.name, p.text, tall ? "l" : "std");
-    d.textRight(w - 14, top + (tall ? 8 : 4), "Radio battery " + s.txv, p.sub, tall ? "s" : "xs");
+    d.textRight(w - 14, top + (tall ? 8 : 4), (s.txLow ? "Radio battery low " : "Radio battery ") + s.txv, s.txLow ? p.warn : p.sub, tall ? "s" : "xs");
     top += tall ? 40 : 28;
     var avail = h - top - 8, pw = Math.floor((w - 24 - gap) * (tall ? 0.42 : 0.36));
     H.pic(d, 12, top, pw, avail);
@@ -1193,7 +1193,8 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     ready:   cl(base, { pw: true, ig: true, volt: "7.9 V", rpm: "0 RPM" }),
     running: cl(base, { pw: true, ig: true, volt: "7.8 V", rpm: "2,340 RPM", msg: "Engine running" }),
     low:     cl(base, { pw: true, ig: true, volt: "6.9 V", low: true, rpm: "0 RPM" }),
-    norx:    cl(base, { pw: true, ig: true, volt: "-- V", rpm: "-- RPM" }),
+    norx:    cl(base, { pw: true, ig: true, volt: "--", rpm: "--" }),
+    radioLow: cl(base, { pw: true, ig: true, volt: "7.9 V", rpm: "0 RPM", txv: "6.9 V", txLow: true }),
     warm:    cl(base, { phase: 1, volt: "7.8 V", bigRpm: "1,910", t1: 214, t2: 222, run: "2 min 10 s" }),
     warmLow: cl(base, { phase: 1, volt: "6.9 V", low: true, bigRpm: "1,910", t1: 214, t2: 222, run: "2 min 10 s" })
   };
@@ -1213,7 +1214,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   var a = section("about", "What changes",
     "Your words: \"The voltage should be in the ON button when the airplane is on. The RPM should be in the ignition button when ignition is active.\"\n" +
     "Plane power button: when on, the plane battery voltage sits on the right of the button, as big as ON. Ignition button: when live, the engine RPM sits on the right, as big as LIVE. When a switch is off, its button shows only OFF.\n" +
-    "No reading yet (receiver not talking, or no sensor): the value shows as dashes, \"-- V\" and \"-- RPM\", dimmed. Engine not turning: \"0 RPM\", which also tells you the sensor is alive.\n" +
+    "No reading yet (receiver not talking, or no sensor): the value shows as dimmed dashes, \"--\" (the button label says what is missing). Engine not turning: \"0 RPM\", which also tells you the sensor is alive.\n" +
     "Low battery: the button stays green, because the switch is still on, and the voltage gets a yellow pill with the word \"Low\", so colour never stands alone.\n" +
     "The separate Plane battery tile on Start goes: it would repeat the button. The radio battery moves to a small line beside the plane name, which gives the picture and buttons the bottom row. On Warm-up, the Power on chip carries the voltage and the footer drops it; the big RPM there is unchanged. Flight and Report are unchanged.\n" +
     "Planned for the version after 4.1.1. Mock-ups only; nothing is built from this.");
@@ -1221,12 +1222,13 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
     "Off, power on, both live (engine not turning), engine running, low battery, and no reading yet.");
   set(s1, [["off", "Both off"], ["power", "Plane on, ignition off"], ["ready", "Both live, ready to start"]], 800, 480, "dark");
   set(s1, [["running", "Engine running"], ["low", "Plane battery low"], ["norx", "No reading yet"]], 800, 480, "dark");
+  set(s1, [["radioLow", "Radio battery low"]], 800, 480, "dark");
   var s2 = section("day", "Start in day mode: full screen 800x480", "The same states in the day palette.");
   set(s2, [["off", "Both off"], ["power", "Plane on, ignition off"], ["ready", "Both live, ready to start"]], 800, 480, "light");
   set(s2, [["running", "Engine running"], ["low", "Plane battery low"], ["norx", "No reading yet"]], 800, 480, "light");
   var s3 = section("std", "Standard 784x294, night and day", "At this size the values use the L font, like ON and LIVE.");
   set(s3, [["ready", "Night, ready"], ["running", "Night, engine running"], ["low", "Night, battery low"]], 784, 294, "dark");
-  set(s3, [["norx", "Night, no reading yet"], ["power", "Night, ignition off"]], 784, 294, "dark");
+  set(s3, [["norx", "Night, no reading yet"], ["power", "Night, ignition off"], ["radioLow", "Night, radio battery low"]], 784, 294, "dark");
   set(s3, [["ready", "Day, ready"], ["running", "Day, engine running"], ["low", "Day, battery low"]], 784, 294, "light");
   var s4 = section("warm", "Warm-up: the chips carry the voltage",
     "The only change on Warm-up: \"Power on, 7.8 V\" in the green chip (yellow \"Power on, low 6.9 V\" when low), and the footer keeps just the running time.");
@@ -1234,7 +1236,7 @@ footer{padding:20px 32px 40px;color:#8f98a8;font-size:13px}
   set(s4, [["warm", "Day", warm], ["warmLow", "Day, battery low", warm]], 800, 480, "light");
   set(s4, [["warm", "Standard 784x294", warm]], 784, 294, "dark");
   var s5 = section("words", "New words for copy",
-    "\"Engine running\" (Start message once the RPM is above zero; today it would still say Ready to start). \"Low\" in the voltage pill. \"-- V\" and \"-- RPM\" for no reading. \"Radio battery 7.6 V\" on the name row. \"Power on, 7.8 V\" and \"Power on, low 6.9 V\" on the Warm-up chip.");
+    "\"Engine running\" (Start message once the RPM is above zero; today it would still say Ready to start). \"Low\" in the voltage pill. \"--\" for no reading. \"Radio battery low 6.9 V\" in yellow. (Copy checked these: F03.) \"Radio battery 7.6 V\" on the name row. \"Power on, 7.8 V\" and \"Power on, low 6.9 V\" on the Warm-up chip.");
 })();
 </script>
 </body></html>
