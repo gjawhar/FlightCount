@@ -9,9 +9,10 @@ in place, before main.lua loads. "Held" is after a full collection once the log 
 the widget is steady. "Peak" is the highest figure seen every 500 VM instructions through
 create, the log read, steady wakeups, the re-read after another app's row, and a paint in every
 slot size. A second run adds paints while the log loads and a counted flight (switch on, the
-delay, switch off); its peak is printed but not yet gated.
+delay, switch off); the peak limit covers both runs.
 
-Limits (KB): 220 flights 225 held / 325 peak; 1,000 flights 350 / 620. Exits 1 when one passes.
+Limits (KB): 220 flights 225 held / 380 peak; 1,000 flights 350 / 710 (peaks raised from 325 and
+620 by Gihad 2026-12-25 to cover the moment a flight is counted). Exits 1 when one passes.
 """
 import os
 import sys
@@ -20,7 +21,7 @@ import lupa.lua54 as lupa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist", "FlightCount4")
-LIMITS = {220: (225, 325), 1000: (350, 620)}
+LIMITS = {220: (225, 380), 1000: (350, 710)}
 if "--limit-held" in sys.argv:
     v = int(sys.argv[sys.argv.index("--limit-held") + 1])
     LIMITS = {k: (v, p) for k, (h, p) in LIMITS.items()}
@@ -93,15 +94,15 @@ os.chdir(DIST)
 bad = []
 # "power-up": build's fc_budget sequence (create, log read, steady, another app's row, every slot
 # size); the approved limits were measured on it. "a counted flight": the same plus paints while
-# the log loads and a flight counted by the trigger. Its peak is REPORTED, not gated, until a
-# limit for it is approved (QA, 2026-12-23: 343 KB at 220 flights, 642 KB at 1,000).
+# the log loads and a flight counted by the trigger. Both runs' peaks are gated by the same
+# limit since Gihad approved 380 / 710 KB (2026-12-25; QA measured 343 and 642 on 2026-12-23).
 for flights, (lh, lp) in sorted(LIMITS.items()):
     for fly in (False, True):
         lua = lupa.LuaRuntime(unpack_returned_tuples=True)
         held, peak, before, after, err = lua.execute(PRELUDE + BODY, flights, fly)
         print("== %d flights, %s%s" % (flights, "a counted flight (lifetime %d -> %d)" % (before, after) if fly else "power-up",
                                        ("  ERROR " + err) if err else ""))
-        rows = [("memory peak, report only (KB)", peak, None)] if fly else \
+        rows = [("memory peak with a counted flight (KB)", peak, lp)] if fly else \
                [("memory held after power-up (KB)", held, lh), ("memory peak (KB)", peak, lp)]
         for name, v, lim in rows:
             ok = lim is None or v <= lim
