@@ -68,6 +68,15 @@ Ethos's `io` is a restricted subset, not standard Lua.
   boot [TT RX sensor], or let Ethos persist it through the widget's
   `read()/write()` with `storage.read/write` [FC2 trigger switch]. Throw
   Trainer's CHANGE/UNDO switches still have this bug open.
+- **`storage.read` is positional: read in exactly the write order.** Widget
+  storage hands values back in the order `write()` stored them and ignores the
+  key passed. Read every stored value in `write()`'s order, one statement each
+  (not inside a table constructor), and never drop, insert or reorder one; a
+  new setting goes at the end of both. Check what each value holds before using
+  it as a switch or sensor (keep it only if it is userdata). One skipped read in
+  a Wingman 4 build shifted every later setting, so booleans landed in source
+  slots and `src:state()` faulted every wakeup. [Wingman 4, 2026-12-21; approved
+  by the pilot 2026-12-21]
 - **Re-resolve any nil source every wakeup.** A boot-time lookup that fails
   once otherwise kills capture for the whole session. [TT]
 - **A pulse can be missed.** The template's `ALT_CALL` is a 100 ms pulse;
@@ -256,6 +265,19 @@ This is what "making the scripts lighter" came down to.
   on the radio. Hard limits, at every slot size, both themes, worst-case data:
   create 3k, wakeup 5k steady and 10k for any tick, paint 10k, event 3k, settings
   page 8k. CI fails above them. [research, adjusted to build/BUDGETS.md]
+- **Memory limits per app.** Measured with `collectgarbage("count")` in the worst-case
+  run: held after power-up (400 boot ticks, then a full collection) and the peak during
+  a whole flight. Wingman: 650 KB held and 1,450 KB peak on history shaped like the
+  pilot's; 750 KB held and 1,750 KB peak on a 1,000-flight log (about 10% above 4.0.0,
+  which measured 580/1,304 and 676/1,561; 3.1.0 measured 480/1,239; the peak raised from
+  1,700 by Gihad on 2026-12-24 for Wingman 4.2.0). CI fails above them
+  (Wingman: `qa/budget/wm_4f.py`). Flight Count memory (`qa/fc_mem.py`, fc_budget's
+  made-up logs): held after power-up / peak, 220 flights 225 / 380 KB, 1,000 flights
+  350 / 710 KB; the peak covers power-up, the log read, another app's row, paints and a
+  counted flight (raised from 325 / 620 on 2026-12-25, which left out the counted flight;
+  4.0.1 measured 203/343 and 312/642). These figures stop growth; they do not mark the
+  radio's ceiling, which is not known yet. [Gihad, 2026-12-22; Flight Count's 2026-12-23
+  and 2026-12-25]
 
 ## 5. Time and debouncing
 

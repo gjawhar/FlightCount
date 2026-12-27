@@ -10,11 +10,37 @@ root). **QA and build sign against the "Limit" column below**: create 3k, wakeup
 steady and 10k for any tick, paint 10k, event 3k, settings page 8k. The older figures
 (wakeup 10k, paint 12k) no longer apply.
 
+## Memory limits (BEST_PRACTICES 4f, Gihad 2026-12-22)
+
+| App | Held after power-up | Peak during a flight | Data | Check |
+| --- | --- | --- | --- | --- |
+| Wingman | 650 KB | 1,450 KB | history shaped like the pilot's | `qa/budget/wm_4f.py` (Wingman repo) |
+| Wingman | 750 KB | 1,750 KB (was 1,700; Gihad 2026-12-24 for 4.2.0) | 1,000-flight log | same |
+| Flight Count | 225 KB | 380 KB (power-up, log read, other app's row, paints, a counted flight; was 325, Gihad 2026-12-25) | 220-flight made-up log | `qa/fc_mem.py` (Gihad 2026-12-23) |
+| Flight Count | 350 KB | 710 KB (was 620, Gihad 2026-12-25) | 1,000-flight made-up log | same |
+
+Wingman 4.1.1 measured 625/1,395 (pilot-shaped) and 721/1,690 (1,000 flights), held and
+peak after a settings and Compare visit (the check opens both before it measures). 10 KB of
+peak headroom at 1,000 flights: the next feature that holds more finds its own room or asks
+for a higher limit.
+
+Peak grows faster than held (Wingman 4.2.0, 2026-12-24): under the lupa harness the 1,000-flight
+flight peak rose about 2.8 KB for each KB held more (41 KB of padding added 114 KB of peak;
+4.2.0's 11 KB of extra code added about 50 KB). Budget a feature's held memory at roughly a
+third of the peak room it needs. Wingman 4.2.0 measured 628/1,419 and 724/1,710.
+
+Flight Count 4.0.1 measured 203/272 and 312/551. A run that also counts a flight peaks at
+343 KB (220) and 642 KB (1,000), mostly garbage from the append and re-read. Since
+2026-12-25 (Gihad) the peak limits 380 / 710 KB cover that run too, and `qa/fc_mem.py` gates it.
+
 ## Instruction limits per callback
 
 Ethos aborts a callback past an instruction budget ("Max instructions count reached").
-Measured limits differ: 20k (Rotorflight), about 26k (an X20 on 1.6), 33-40k (paint,
-26.1.2 simulator). Our limits keep a wide margin under the tightest.
+Measured limits differ: 20k (Rotorflight), about 26k (paint, another pilot's X20 on 1.6),
+33-40k (paint, 26.1.2 simulator). Our own probe P6 on Gihad's X20RS, Ethos 1.6.6
+(2026-12-21): **paint stops between 20k and 25k; wakeup ran 200k without a stop**; an
+aborted paint does not kill the script. Our paint limit (10k) keeps half the 1.6.6 cap
+in reserve; the wakeup limits are our own margin and the guard against 26.2's caps.
 
 | Callback | 3.1.0 today (smoke, lupa, 2026-12-21) | Old limit (before 4f) | Limit (BEST_PRACTICES 4f) | Where measured |
 | --- | --- | --- | --- | --- |

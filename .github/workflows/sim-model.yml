@@ -46,7 +46,7 @@ jobs:
         run: cd qa-sim-out/model-X20RS && python3 ../../qa/sim/shots_to_notes.py page-outputs.png page-logic-switches.png
       - name: Screenshots as notes, 2
         if: always()
-        run: cd qa-sim-out/model-X20RS && python3 ../../qa/sim/shots_to_notes.py page-vars.png page-trims.png
+        run: cd qa-sim-out/model-X20RS && python3 ../../qa/sim/shots_to_notes.py m-03-sticks-up.png page-outputs.png
       - name: Keep everything
         if: always()
         uses: actions/upload-artifact@v4
