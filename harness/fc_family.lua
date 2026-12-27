@@ -449,6 +449,40 @@ check("switch while loading: no row on the old model", fRows("M1") == 1000, fRow
 check("switch while loading: the new model is bound and read", a.S.key == "M2" and life(a) == 0 and not a.S.job,
   tostring(a.S.key) .. " " .. tostring(life(a)))
 
+-- 19 hardening: a stored switch that is not a source (true, false, a number, a string; e.g.
+-- a value read back out of order) means "no switch", with no error, and a real switch
+-- still counts
+for _, bad in ipairs({ true, false, 42, "SA" }) do
+  reset()
+  local M = widgetApp()
+  local saved = { switch = bad, delay = 0, onePerCycle = false, cfgAt = BASE - 100 }
+  storage = { read = function(k) return saved[k] end, write = function() end }
+  local widget = {}
+  M.widget.create(widget)
+  M.widget.read(widget)
+  local ok, err = true, nil
+  for _ = 1, 4 do
+    tick(1)
+    local o, e = pcall(M.widget.wakeup, widget)
+    if not o then ok, err = false, e end
+  end
+  check("stored switch " .. tostring(bad) .. ": no error on wakeup", ok, err)
+  check("stored switch " .. tostring(bad) .. ": shows no switch", M.core.counter().state == "noswitch", M.core.counter().state)
+end
+reset()
+do
+  local M = widgetApp()
+  local saved = { switch = switch, delay = 0, onePerCycle = false, cfgAt = BASE - 100 }
+  storage = { read = function(k) return saved[k] end, write = function() end }
+  local widget = {}
+  M.widget.create(widget); M.widget.read(widget)
+  for _ = 1, 3 do tick(1); M.widget.wakeup(widget) end
+  SW.on = false; tick(1); M.widget.wakeup(widget)
+  SW.on = true; tick(1); M.widget.wakeup(widget)
+  SW.on = false; tick(1); M.widget.wakeup(widget)
+  check("stored real switch: still counts", fRows("M1") == 1 and M.core.view(clock).lifetime == 1, fRows("M1"))
+end
+
 print(string.format("\n%d checks, %d failed", checks, failures))
 if failures > 0 then error(failures .. " TEST(S) FAILED") end
 print("ALL TESTS PASSED")
