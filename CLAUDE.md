@@ -11,7 +11,12 @@ The contract between them is `FLIGHTCOUNTDATA_SPEC.md` (owned by build, byte-ide
 which run Wingman 3.1.0 exactly as released (`qa/fixtures/Wingman-3.1.0/`, never shipped,
 never edited). Wingman's repo keeps the same spec and tests.
 
-**Read [`BEST_PRACTICES.md`](BEST_PRACTICES.md) first** (repo root; identical copy in the Wingman repo; approved additions 2026-12-21).
+**Everything but the page visitors see lives in `dev/`** (Gihad, 2027-01-02). The top level
+holds only `README.md`, `docs/screenshots/`, this file and `.github/`. **Every path below is
+inside `dev/`, and every command runs from there (`cd dev`).** Keep new working files out of the
+top level. Commits before that date have the same tree at the top.
+
+**Read [`BEST_PRACTICES.md`](dev/BEST_PRACTICES.md) first** (in `dev/`; identical copy in the Wingman repo; approved additions 2026-12-21).
 Several rules cost failed field tests; don't "correct" them back to standard Lua idioms.
 In particular: create loads modules only (under 3k instructions whatever the log size);
 configure and write never read the log; paint never computes.

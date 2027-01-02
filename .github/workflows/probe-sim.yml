@@ -5,11 +5,15 @@ name: Probes
 on:
   push:
     branches-ignore: [main]
-    paths: ["probe/**", ".github/workflows/probe-sim.yml"]
+    paths: ["dev/probe/**", ".github/workflows/probe-sim.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: dev   # everything but the page itself lives in dev/
 
 jobs:
   probe-e:
@@ -48,4 +52,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: probe-e-${{ matrix.radio }}
-          path: qa-sim-out/
+          path: dev/qa-sim-out/

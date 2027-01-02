@@ -8,18 +8,41 @@ turns on and stays on for the delay you set. Every flight is its own line, so
 the widget shows today, this month, this year, a 12-month chart and a
 lifetime total. Counts follow a model through a rename.
 
-Flight Count 4.0.0 is Flight Counter 2 as its own app: the same counter, the
-same screens and the same settings. It shares its counts with Wingman.
+![Full page: Today 4 in large green digits, Lifetime 254 including 250 earlier flights, September 4, since 9/26 4, a 12-month chart with "250 earlier" in the months before logging began, and a green "Flight 254 logged" pill](docs/screenshots/full-page.png)
 
-> Wingman, the gas-plane health widget, now lives at
-> [github.com/gjawhar/Wingman](https://github.com/gjawhar/Wingman). Wingman 3.x
-> releases stay on this repo's [Releases page](https://github.com/gjawhar/FlightCount/releases).
+## Download and install
 
-Flight Count 4.0.0 is tested on the Ethos 26.2.1 simulator (X20RS and X20S).
-Flight Counter 2, whose behaviour it keeps, was tested on an X20RS (Ethos 1.6)
-and in the FrSky Suite X20RS simulator on Ethos 1.6.8 and 26.1.2.
+### Install with FrSky Suite
 
-## Screenshots
+1. [Download the latest Flight Count](https://github.com/gjawhar/FlightCount/releases/latest):
+   on that page, pick `FlightCount-v4.0.1.zip` (not "Source code").
+2. In FrSky Suite 2.0 or later, connect the radio, open the Lua page, choose
+   **Install Lua scripts** and select the ZIP.
+3. Restart the radio, add **Flight Count** to a model screen and set the
+   trigger switch.
+
+### Install by copying files
+
+Ethos radios keep scripts on the SD card or in internal storage; use
+whichever your radio uses.
+
+1. Connect the radio to your computer.
+2. Unzip `FlightCount-v4.0.1.zip` and copy the `FlightCount4` folder into
+   `scripts/`, so the path is `scripts/FlightCount4/main.lua`.
+3. Eject, restart the radio, and add the widget to a model screen.
+
+## Does it fit your radio?
+
+FrSky Ethos 1.6 or 26 on a color-screen radio. Flight Count 4 is tested on the
+Ethos 26.2.1 simulator (X20RS and X20S). Flight Counter 2, whose behaviour it
+keeps, was tested on an X20RS (Ethos 1.6) and in the FrSky Suite X20RS
+simulator on Ethos 1.6.8 and 26.1.2. Other color-screen radios should work,
+but slot layouts were measured on the X20RS.
+
+Flying a gas plane with telemetry? [Wingman](https://github.com/gjawhar/Wingman)
+counts flights too, and watches the engine. Use one of the two per model.
+
+## More screenshots
 
 Captured from the FrSky Suite X20RS simulator with Flight Counter 2, whose
 screens Flight Count keeps unchanged.
@@ -86,7 +109,7 @@ ever counted once.
 | Border | A frame around the widget |
 | Undo last flight | Removes an accidental count. Pick the flight it names ("Undo flight 263 (9/26/26 9:43 PM)") |
 | Erase this model's flights | Starts the model over at zero |
-| Version | Shows "Flight Count 4.0.0" |
+| Version | The installed version |
 
 Undo and Erase happen when you leave the settings page, so each takes two
 deliberate steps. Neither deletes anything from the log: both are recorded as
@@ -107,6 +130,8 @@ correction lines, so an accidental erase can still be recovered by hand.
   the trigger switch, trigger delay and one count per power cycle again
   (Ethos keeps those per app). Your counts and "Flights before Flight Counter"
   carry over.
+- **Older Wingman downloads.** Wingman 3.x releases stay on this repo's
+  [Releases page](https://github.com/gjawhar/FlightCount/releases).
 
 ## Renames and clones
 
@@ -145,7 +170,7 @@ scripts/
 Flight Count is a **separate install**: a new folder and a new widget. It
 never changes the old one.
 
-1. Install Flight Count (below) and **leave Flight Counter 1.x installed**
+1. Install Flight Count (above) and **leave Flight Counter 1.x installed**
    for now.
 2. On each model, add the **Flight Count** widget. The first time a model
    loads, it reads that model's 1.x counts (read-only) and fills in
@@ -169,65 +194,7 @@ flights: Today starts at 0 and the chart starts on the day you install.
 Coming from Flight Counter 2 or Wingman instead? Your counts are already in
 `scripts/FlightCountData`; see "Moving a model to Flight Count" above.
 
-## Installation
-
-### Install with FrSky Suite
-
-1. Download `FlightCount-v4.0.0.zip` (not "Source code") from the
-   [Releases page](https://github.com/gjawhar/FlightCount/releases).
-2. In FrSky Suite 2.0 or later, connect the radio, open the Lua page, choose
-   **Install Lua scripts** and select the ZIP.
-3. Restart the radio, add **Flight Count** to a model screen and set the
-   trigger switch.
-
-### Install by copying files
-
-Ethos radios keep scripts on the SD card or in internal storage; use
-whichever your radio uses.
-
-1. Connect the radio to your computer.
-2. Unzip `FlightCount-v4.0.0.zip` and copy the `FlightCount4` folder into
-   `scripts/`, so the path is `scripts/FlightCount4/main.lua`.
-3. Eject, restart the radio, and add the widget to a model screen.
-
-## Flight Count
-
-Flight Count counts your flights on any model. It is Flight Counter 2 as its own app: the same counter, screens and settings, with no assistant.
-
-Pick any switch, switch position, logic switch or function switch as the trigger. A flight counts when it turns on and stays on for the trigger delay you set (0 = count at once); while it waits, the widget shows the seconds left and a filling bar. The widget shows **Today** (the big green number), **Lifetime** ("incl. 250 earlier" when you entered earlier flights), this month, this year, a 12-month chart, the last flight time and a status line such as "Flight 254 logged" or "Counted - power-cycle to count again". Counts follow a renamed model, a copied model starts at zero, and a storage glitch cannot zero them.
-
-### Flight Count and Wingman
-
-- **Same counts.** Both apps keep flights in `scripts/FlightCountData`, one history per model. A model shows the same Today and Lifetime in either app, and neither app ever deletes that folder.
-- **Install side by side.** Flight Count lives in `scripts/FlightCount4` and shows as "Flight Count" in the widget list; Wingman stays in `scripts/Wingman`. Installing one changes nothing in the other.
-- **One app per model for now.** If both are on the same model, one flight can be counted twice. Use Flight Count on counter-only models and Wingman on gas planes with telemetry.
-- **Moving a model to Flight Count.** Add the Flight Count widget, then pick the trigger switch, trigger delay and one count per power cycle again (Ethos keeps those per app). Your counts and "Flights before Flight Counter" carry over.
-
-### Settings
-
-| Row on the radio | What it does |
-|---|---|
-| Trigger switch | The switch that counts a flight |
-| Trigger delay | How long the switch must stay on before the flight counts |
-| One count per power cycle | At most one flight per radio power-up (On by default) |
-| Flights before Flight Counter | Flights flown before you started counting; added to Lifetime only |
-| Border | A thin frame around the widget |
-| Undo last flight | Removes the last flight, named by number and time, when you leave Settings |
-| Erase this model's flights | Clears this model's count when you leave Settings |
-| Version | Shows "Flight Count 4.0.0" |
-
-Settings are the same on every Flight Count widget of a model.
-
-### Installation
-
-Download `FlightCount-v4.0.0.zip` from Releases (not "Source code"). Install it with FrSky Suite 2.0+, or unzip it and copy the `FlightCount4` folder into the radio's `scripts` folder so the path is `scripts/FlightCount4/main.lua`. Restart the radio afterwards.
-
-## Requirements
-
-- FrSky Ethos 1.6 or 26. Flight Count 4.0.0 is tested on the 26.2.1 simulator
-  (X20RS and X20S); Flight Counter 2 was tested on an X20RS (Ethos 1.6) and the
-  X20RS simulator (1.6.8, 26.1.2); other color-screen radios should
-  work, but slot layouts were measured on the X20RS.
+The code, design notes and tests are in [`dev`](dev).
 
 ## Feedback
 

@@ -3,8 +3,12 @@ name: Simulator model round trip
 on:
   push:
     branches-ignore: [main]
-    paths: ["qa/sim/model/**", ".github/workflows/sim-model.yml", "qa/sim/files_to_notes.py"]
+    paths: ["dev/qa/sim/model/**", ".github/workflows/sim-model.yml", "dev/qa/sim/files_to_notes.py"]
   workflow_dispatch:
+defaults:
+  run:
+    working-directory: dev   # everything but the page itself lives in dev/
+
 jobs:
   model:
     name: Model settings round trip (X20RS)
@@ -52,4 +56,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: simulator-model-roundtrip
-          path: qa-sim-out/model-X20RS
+          path: dev/qa-sim-out/model-X20RS
